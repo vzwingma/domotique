@@ -119,6 +119,14 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 
 [![Build Tydom Bridge ARM Docker Image](https://github.com/vzwingma/domotique/actions/workflows/build-tydom.yml/badge.svg?branch=master)](https://github.com/vzwingma/domotique/actions/workflows/build-tydom.yml)
 
+#### Tests et couverture (périmètre : `tydom-bridge/app.js` uniquement)
+
+- **Commande locale** : `npm run test:coverage --prefix tydom-bridge` ; les résultats sont écrits dans `tydom-bridge/coverage/` (`lcov.info`, `coverage-summary.json`, `jest-results.json`, sans rapport HTML ; dossier ignoré par git).
+- **CI** : le job `test` de [`build-tydom.yml`](.github/workflows/build-tydom.yml) publie un résumé dans le *Job Summary* GitHub Actions et l'artefact `tydom-bridge-coverage` (14 jours) ; le job `scan-sonar` transmet le LCOV à [SonarCloud](https://sonarcloud.io/dashboard?id=tydom_bridge) (projet `tydom_bridge`).
+- **Seuils** : aucun seuil de couverture bloquant pour l'instant ; ils seront définis après observation des valeurs SonarCloud.
+- **Limites** : seul `tydom-bridge/app.js` est mesuré. Les scripts dzVents (Lua), les plugins Python et les configurations Docker ne sont ni testés ni mesurés : ce taux n'est **pas** une couverture globale du dépôt.
+- Décision : [ADR 009](docs/adr/009-visibilite-tests-couverture-par-composant.md).
+
 ### Proxy HTTPD
 
 [![Build httpd ARM Docker Image](https://github.com/vzwingma/domotique/actions/workflows/build-httpd.yml/badge.svg?branch=master)](https://github.com/vzwingma/domotique/blob/master/.github/workflows/build-httpd.yml)

@@ -87,7 +87,7 @@ domoticz.log(marker .. msg, domoticz.LOG_INFO)
 - Pas modifier IDs Tydom hors `TYDOM_DEVICES` dans `global_data.lua`
 - Pas écrire directement `globalData.scenePhase` — émettre événement `Scene Phase` uniquement
 - Avant une évolution dzVents, lire `docs/RETROCONCEPTION_dzVents.md`; avant refactor/roadmap, lire `.github/tasks/todo/PLAN_ACTIONS_dzVents.md`.
-- Les tests Jest du bridge se lancent avec `npm test --prefix tydom-bridge`. Le dépôt ne fournit pas de commande commune de build/lint ni de suite unitaire dzVents; ne pas annoncer de vérifications non exécutées.
+- Les tests Jest du bridge se lancent avec `npm test --prefix tydom-bridge`; la couverture avec `npm run test:coverage --prefix tydom-bridge` (résultats dans `tydom-bridge/coverage/`, ignoré par git ; périmètre `app.js` uniquement, aucun seuil bloquant pour l'instant, `jest.config.js` sans `coverageThreshold`). Ne jamais présenter ce taux comme une couverture dzVents ou globale. Le dépôt ne fournit pas de commande commune de build/lint ni de suite unitaire dzVents; ne pas annoncer de vérifications non exécutées.
 
 ## Règle d'index des plans (obligatoire)
 
