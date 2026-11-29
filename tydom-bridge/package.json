@@ -11,7 +11,8 @@
     "tydom-client": "0.16.1"
   },
   "scripts": {
-    "test": "jest --runInBand --forceExit"
+    "test": "jest --runInBand --forceExit",
+    "test:coverage": "jest --runInBand --forceExit --coverage --json --outputFile=coverage/jest-results.json"
   },
   "devDependencies": {
     "jest": "^30.0.0",
