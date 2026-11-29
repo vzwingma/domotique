@@ -77,7 +77,7 @@ Option B : résumé GitHub Actions et artefact de couverture, puis transmission 
   - exclure `node_modules/**` et `coverage/**`
 - **Acceptation :** chemins relatifs à `projectBaseDir=tydom-bridge`; jobs Docker inchangés.
 
-### Phase 2 — Vérification — 🔄 En cours
+### Phase 2 — Vérification — ✅ Complété
 **Contexte :** valider la publication sans changer les tests ni le code applicatif.
 **Critères de réussite :**
 - ✅ 33/33 tests verts et rapports de couverture produits.
