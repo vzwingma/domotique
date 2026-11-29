@@ -120,6 +120,7 @@ jobs:
             -Dsonar.sources=.
             -Dsonar.tests=tests
             -Dsonar.exclusions=node_modules/**,coverage/**,tests/**
+            -Dsonar.coverage.exclusions=jest.config.js
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

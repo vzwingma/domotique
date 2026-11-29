@@ -156,4 +156,5 @@ Phase 3 (docs)    → Gate #4
 | #0 | 2026-11-29 | Choix de solution | ✅ GO | Option B : résumé/artefact GitHub + LCOV SonarCloud. |
 | #1 | 2026-11-29 | Validation plan | ✅ GO | Priorité : faire apparaître les valeurs dans SonarCloud ; aucun seuil bloquant dans ce lot. ADR 009 acceptée. |
 | #2 | 2026-11-29 | Validation code | ✅ GO | Tests locaux 33/33 ; YAML valide ; code-review : aucun problème significatif. |
-| #3 | — | Validation tests | ⏳ En attente | — |
+| #3 | 2026-11-29 | Validation tests | 🔁 AJUSTER | Retour 👤 : Sonar compte `jest.config.js` à 0 %. Correctif : `sonar.coverage.exclusions=jest.config.js` (PR `ci/sonar-coverage-exclusions`). |
+| #3 | — | Validation tests (après ajustement) | ⏳ En attente | — |

@@ -40,6 +40,14 @@
 - L'écart lignes Jest/Sonar (83,33 % vs 82,4 %) vient du dénombrement Sonar (136 lignes à couvrir contre 132 pour Jest). Le critère de cohérence ±0,5 point est donc non atteint sur les lignes, mais les branches sont identiques.
 - La détection d'une régression par seuil n'est plus dans le périmètre : aucun seuil bloquant n'a été retenu au Gate #1.
 
+**Ajustement Gate #3 (`jest.config.js` compté à 0 % par Sonar) :**
+- Après la fusion de la PR #243, Sonar mesurait sur `master` : 80,8 % de couverture, avec `jest.config.js` à 0 % (2 lignes non couvertes).
+- Correctif : `-Dsonar.coverage.exclusions=jest.config.js` dans `scan-sonar`, branche `ci/sonar-coverage-exclusions`, commit `8775301`.
+- `npm run test:coverage --prefix tydom-bridge` : ✅ 33/33 tests, pourcentages Jest inchangés.
+- Run [46310276672](https://github.com/vzwingma/domotique/actions/runs/46310276672) : ✅ vert, sans publication `latest` hors `master`.
+- API SonarCloud, branche `ci/sonar-coverage-exclusions` : ✅ couverture 81,7 %, lignes 83,6 %, branches 75,6 %, 134 lignes à couvrir, 22 non couvertes.
+- L'écart sur les lignes entre Jest et Sonar passe à 0,27 point (83,33 % contre 83,6 %) : critère ±0,5 point atteint.
+
 ---
 
 ## 📊 Synthèse de Phase
@@ -50,5 +58,5 @@
 - ✅ Résumé, artefact et import Sonar vérifiés en CI.
 
 **Bloqueurs :** Aucun
-**❓ Questions pour 👤 :** Fusionner vers `master` pour afficher les valeurs sur la branche principale SonarCloud ? Cette fusion déclenche aussi la publication de l'image `latest`.
+**❓ Questions pour 👤 :** Fusionner la PR de `ci/sonar-coverage-exclusions` vers `master` ? Cette fusion déclenche aussi la publication de l'image `latest`.
 **Prochaine phase :** Phase 3 après validation 👤 (Gate #3)
