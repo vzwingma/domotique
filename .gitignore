@@ -4,6 +4,7 @@ domoticz/logs
 *.log
 domoticz/database/domocookie.txt
 tydom-bridge/node_modules
+tydom-bridge/coverage/
 _docker/build_tydom/app.js
 _docker/build_tydom/package-lock.json
 _docker/build_tydom/package.json

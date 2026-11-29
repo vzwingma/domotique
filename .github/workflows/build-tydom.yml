@@ -29,6 +29,8 @@ jobs:
   test:
     name: Tests unitaires
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - 
         name: Checkout the code  
@@ -45,9 +47,49 @@ jobs:
         working-directory: tydom-bridge
         run: npm ci
       - 
-        name: Run unit tests
+        name: Run unit tests with coverage
         working-directory: tydom-bridge
-        run: npm test
+        run: npm run test:coverage
+      - 
+        name: Publish test and coverage summary
+        if: always()
+        working-directory: tydom-bridge
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const read = (file) => {
+            try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; }
+          };
+          const results = read('coverage/jest-results.json');
+          const total = (read('coverage/coverage-summary.json') || {}).total;
+          const out = ['### Tests et couverture : tydom-bridge', ''];
+          out.push(results
+            ? '- Tests réussis : **' + results.numPassedTests + ' / ' + results.numTotalTests + '**'
+            : '- Tests réussis : _résultats indisponibles (`coverage/jest-results.json` absent ou illisible)_');
+          if (total) {
+            const fmt = (m) => total[m].pct + ' % (' + total[m].covered + '/' + total[m].total + ')';
+            out.push('', '| Métrique | Couverture |', '|---|---|',
+              '| Lignes | ' + fmt('lines') + ' |',
+              '| Branches | ' + fmt('branches') + ' |',
+              '| Fonctions | ' + fmt('functions') + ' |',
+              '| Instructions | ' + fmt('statements') + ' |');
+          } else {
+            out.push('- Couverture : _rapport indisponible (`coverage/coverage-summary.json` absent ou illisible)_');
+          }
+          out.push('', 'Périmètre mesuré : `tydom-bridge/app.js` uniquement. Les scripts dzVents ne sont pas mesurés (aucune couverture dzVents).');
+          const text = out.join('\n') + '\n';
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+          else console.log(text);
+          NODE
+      - 
+        name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tydom-bridge-coverage
+          path: tydom-bridge/coverage/
+          if-no-files-found: warn
+          retention-days: 14
 
   scan-sonar:
     name: SonarCloud Scan
@@ -62,6 +104,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '26' 
+      - 
+        name: Download coverage report
+        uses: actions/download-artifact@v8
+        with:
+          name: tydom-bridge-coverage
+          path: tydom-bridge/coverage
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@v8
         with:
@@ -69,6 +117,10 @@ jobs:
           args: >
             -Dsonar.organization=vzwingma-github
             -Dsonar.projectKey=tydom_bridge
+            -Dsonar.sources=.
+            -Dsonar.tests=tests
+            -Dsonar.exclusions=node_modules/**,coverage/**,tests/**
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
