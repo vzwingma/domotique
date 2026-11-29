@@ -8,7 +8,6 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 ## Plans planifiés / en cours
 
 - [011 — Plugin Linky : source de données Conso API (Enedis V2)](./011_linky_source_conso_api_v2.plan.md) — **PLANIFIÉ**
-- [012 — Visibilité des tests et de la couverture](./012_visibilite-tests-couverture.plan.md) — **EN COURS**
 
 ## Plans suspendus
 
@@ -25,3 +24,4 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 - [008 — Harmonisation des consignes et migration des plans](./008_harmonisation-templates-et-plans.plan.md) — **COMPLÉTÉ**
 - [009 — Rétrodocumentation technique du plugin DomoticzLinky](./009_retrodoc_domoticzlinky.plan.md) — **COMPLÉTÉ**
 - [010 — Plugin Linky : provenance CI épinglée, correctifs, sécurité des logs, supervision](./010_linky_suites.plan.md) — **COMPLÉTÉ**
+- [012 — Visibilité des tests et de la couverture](./012_visibilite-tests-couverture.plan.md) — **COMPLÉTÉ**

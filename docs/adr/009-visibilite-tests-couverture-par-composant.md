@@ -34,6 +34,7 @@ Précisions :
 - **Aucune nouvelle dépendance** (Jest produit déjà la couverture).
 - **Libellé par composant** : le résumé GitHub Actions indique explicitement le composant et le périmètre mesuré (`tydom-bridge`, `app.js`) ; il ne présente aucun taux « global ».
 - **Aucun plancher Jest bloquant dans ce lot** : décision du Gate #1, priorité à l'import des valeurs dans SonarCloud ; les seuils seront définis après observation.
+- **`jest.config.js` exclu de la couverture Sonar** (`sonar.coverage.exclusions=jest.config.js`) : ajustement du Gate #3, ce fichier de configuration était compté à 0 % alors qu'il n'est pas du code applicatif.
 
 ---
 
@@ -80,7 +81,7 @@ Précisions :
 
 ### Neutres
 - La couverture des scripts dzVents (Lua) nécessitera une **initiative et un ADR dédiés** ; SonarCloud n'est pas le canal de couverture pour Lua.
-- Mettre à jour `docs/ARCHITECTURE.md` et le `README.md` de `tydom-bridge` si le fonctionnement de la CI y est décrit.
+- Mettre à jour `docs/ARCHITECTURE.md` et le `README.md` de `tydom-bridge` si le fonctionnement de la CI y est décrit (`docs/ARCHITECTURE.md` ne décrit ni Jest ni SonarCloud : inchangé ; `tydom-bridge/README.md` mis à jour).
 
 ---
 
@@ -88,12 +89,21 @@ Précisions :
 
 Voir le plan d'action [`docs/plans/012_visibilite-tests-couverture.plan.md`](../plans/012_visibilite-tests-couverture.plan.md).
 
-- **Fichiers impactés** : `tydom-bridge/jest.config.js`, `tydom-bridge/package.json`, `.gitignore`, `.github/workflows/build-tydom.yml`.
+- **Fichiers impactés** : `tydom-bridge/jest.config.js`, `tydom-bridge/package.json`, `.gitignore`, `.github/workflows/build-tydom.yml` ; documentation : `README.md`, `tydom-bridge/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`.
 - **Tâches de suivi** :
   - 🔵 DEVon — configurer la couverture Jest (LCOV + JSON, sans HTML, sans seuil bloquant), le script de résumé et le workflow (résumé, artefact, transmission du LCOV à Sonar, `sonar.sources`, `sonar.tests`, exclusions) ;
   - 🟢 QALvin — vérifier les 33 tests, les taux mesurés et l'import SonarCloud ;
-  - 🟣 DOCly — mettre à jour la documentation concernée après stabilisation du code.
+  - 🟣 DOCly — mettre à jour la documentation concernée après stabilisation du code (✅ réalisé en Phase 3).
 - **Date d'effet** : à partir de la livraison du plan 012 (après Gate #1).
+
+### Résultats constatés
+
+Livré par les PR #243 (couverture Jest, résumé/artefact CI, LCOV vers SonarCloud) et #244 (exclusion de `jest.config.js`) :
+
+- 33/33 tests Jest verts.
+- SonarCloud, projet `tydom_bridge`, branche `master` après fusion : couverture **81,7 %**, lignes **83,6 %**, branches **75,6 %**, 22 lignes non couvertes.
+- Périmètre mesuré : `tydom-bridge/app.js` uniquement ; aucune couverture dzVents ni globale du dépôt.
+- Aucun seuil bloquant en place : à définir après observation des valeurs SonarCloud (étape suivante de la trajectoire du plan 012).
 
 ---
 

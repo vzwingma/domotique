@@ -132,6 +132,19 @@ La suite Jest + supertest couvre les cas nominaux et dégradés :
 - headers de corrélation `X-CorrId` ;
 - route inconnue → `404`.
 
+### Couverture
+
+```bash
+npm run test:coverage --prefix tydom-bridge   # depuis la racine du dépôt
+# ou, depuis tydom-bridge/ : npm run test:coverage
+```
+
+- **Périmètre** : uniquement `app.js` (`collectCoverageFrom` dans [`jest.config.js`](jest.config.js)). Les scripts dzVents (Lua) du dépôt ne sont ni testés ni mesurés : ce taux n'est pas une couverture globale.
+- **Résultats locaux** : `coverage/lcov.info`, `coverage/coverage-summary.json` et `coverage/jest-results.json` (pas de rapport HTML). Le dossier `coverage/` est ignoré par git.
+- **CI** ([`build-tydom.yml`](../.github/workflows/build-tydom.yml)) : le job `test` publie un résumé (tests réussis, lignes, branches, fonctions, instructions) dans le *Job Summary* GitHub Actions et l'artefact `tydom-bridge-coverage` (14 jours) ; le job `scan-sonar` envoie `coverage/lcov.info` à [SonarCloud](https://sonarcloud.io/dashboard?id=tydom_bridge) (`jest.config.js` est exclu de la couverture Sonar).
+- **Seuils** : aucun seuil bloquant pour l'instant (`jest.config.js` n'en définit pas) ; ils seront fixés après observation des valeurs SonarCloud.
+- Décision : [ADR 009](../docs/adr/009-visibilite-tests-couverture-par-composant.md).
+
 ---
 
 ## Arrêt propre

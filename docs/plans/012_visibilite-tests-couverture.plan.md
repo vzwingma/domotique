@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/012_visibilite-tests-couverture.plan.md`
 **Date de création :** 2026-11-29
-**Statut :** 🔄 En cours
+**Statut :** ✅ Complété (2026-11-29) — Gates #0 à #4 ✅ GO
 **Objectif Prioritaire :** HIGH
 **ADR associé :** `docs/adr/009-visibilite-tests-couverture-par-composant.md` — `Acceptée` au Gate #1
 
@@ -95,7 +95,7 @@ Option B : résumé GitHub Actions et artefact de couverture, puis transmission 
 - **Couvrir :** résumé, artefact, log Sonar, tableau de bord et build Docker.
 - **Acceptation :** LCOV lu sans chemin non résolu ; couverture Sonar non nulle, cohérente à ±0,5 point.
 
-### Phase 3 — Documentation — ⏳ Planifié
+### Phase 3 — Documentation — ✅ Complété
 **Contexte :** documenter la commande, les rapports et le périmètre réel.
 **Critères de réussite :**
 - ✅ Les README et consignes citent la commande de couverture.
@@ -157,4 +157,5 @@ Phase 3 (docs)    → Gate #4
 | #1 | 2026-11-29 | Validation plan | ✅ GO | Priorité : faire apparaître les valeurs dans SonarCloud ; aucun seuil bloquant dans ce lot. ADR 009 acceptée. |
 | #2 | 2026-11-29 | Validation code | ✅ GO | Tests locaux 33/33 ; YAML valide ; code-review : aucun problème significatif. |
 | #3 | 2026-11-29 | Validation tests | 🔁 AJUSTER | Retour 👤 : Sonar compte `jest.config.js` à 0 %. Correctif : `sonar.coverage.exclusions=jest.config.js` (PR `ci/sonar-coverage-exclusions`). |
-| #3 | — | Validation tests (après ajustement) | ⏳ En attente | — |
+| #3 | 2026-11-29 | Validation tests (après ajustement) | ✅ GO | PR #244 fusionnée ; SonarCloud `master` : couverture 81,7 %, lignes 83,6 %, branches 75,6 %, 22 lignes non couvertes. |
+| #4 | 2026-11-29 | Validation documentation | ✅ GO | README, README bridge, consignes DEV/QA, ADR 009, plan et index synchronisés. Plan clôturé. |

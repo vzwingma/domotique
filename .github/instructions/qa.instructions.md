@@ -22,7 +22,7 @@ Le dépôt ne fournit pas suite unitaire Lua standardisée pour dzVents. QA s'ap
 - **Validation runtime** : logs Domoticz, événements émis, états devices
 - **Vérification flux cross-scripts** : événements `Scene Phase`, `Presence Domicile`, `Scenario Nuit`, réalignements groupes
 - **Non-régression** : règles DEV-1, DEV-2, DEV-4, DEV-5 (voir `.github/copilot-instructions.md`)
-- **Bridge Tydom** : exécuter Jest/Supertest avec `npm test --prefix tydom-bridge`; viser ≥ 80 % si une mesure de couverture est disponible. Ne pas inventer de couverture dzVents.
+- **Bridge Tydom** : exécuter Jest/Supertest avec `npm test --prefix tydom-bridge`; mesurer la couverture avec `npm run test:coverage --prefix tydom-bridge` (produit `lcov.info`, `coverage-summary.json` et `jest-results.json` dans `tydom-bridge/coverage/`, ignoré par git). Périmètre : `app.js` uniquement. Sorties en CI : résumé du job `test` (*Job Summary*), artefact `tydom-bridge-coverage` et projet SonarCloud `tydom_bridge`. Aucun seuil bloquant pour l'instant (seuils à définir après observation Sonar) : ≥ 80 % reste un repère indicatif. Ne pas inventer de couverture dzVents ni de couverture globale du dépôt.
 
 ## Cas à couvrir systématiquement
 
