@@ -2,9 +2,9 @@
 
 **Document :** `docs/plans/015_tableau-de-bord-couverture.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** ⏳ Planifié (Gate #1 en attente)
+**Statut :** 🔄 En cours (Phase 1)
 **Objectif Prioritaire :** MEDIUM
-**ADR associé :** `docs/adr/012-tableau-de-bord-couverture-github-actions.md` — `Proposée` → `Acceptée` au Gate #1
+**ADR associé :** `docs/adr/012-tableau-de-bord-couverture-github-actions.md` — `Acceptée` (Gate #1)
 **Plan précédent :** [014 — Socle de tests des scripts dzVents](./014_socle-tests-dzvents.plan.md)
 
 ---
@@ -41,7 +41,7 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 
 ## 🛠️ Phases
 
-### Phase 1 — Résumés enrichis et tableau de bord — ⏳ Planifié
+### Phase 1 — Résumés enrichis et tableau de bord — 🔄 En cours
 **Contexte :** `domoticz/tests/tools/coverage_summary.lua` produit déjà un tableau par fichier ; le résumé `tydom-bridge` est un script Node inline dans `build-tydom.yml` (texte « aucune couverture dzVents » devenu faux). Artefacts conservés 14 j. `workflow_run` ne se déclenche qu'une fois le workflow présent sur `master` : avant fusion, validation par essai à blanc sur `pull_request`.
 **Critères de réussite :**
 - ✅ Les deux builds publient le tableau cible, le badge et `component-summary.json` v1 ; comportement « fichier absent → message, code 0 » conservé.
@@ -174,4 +174,4 @@ Après fusion sur `master` : premier déclenchement réel par `workflow_run` à 
 | Gate | Date | Objet | Décision 👤 | Notes |
 |---|---|---|---|---|
 | #0 | 2026-12-01 | Choix de solution | ✅ GO | B + C retenus ; A (SonarCloud Lua) et D (Pages) écartés ; écart vs `master` reporté ; badges pour les deux composants, paliers 80/50/1/0 validés ; format « Summary » de `luacov.report.out` ; démarrage après clôture du plan 014. |
-| #1 | — | Validation plan | ⏳ En attente | — |
+| #1 | 2026-12-01 | Validation plan | ✅ GO | PR #251 ; ADR 012 → Acceptée (tri par nom aligné sur le format luacov) ; Phase 1 lancée (🔵 DEVon). |

@@ -8,7 +8,7 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 ## Plans planifiés / en cours
 
 - [011 — Plugin Linky : source de données Conso API (Enedis V2)](./011_linky_source_conso_api_v2.plan.md) — **PLANIFIÉ**
-- [015 — Tableau de bord de couverture (GitHub Actions)](./015_tableau-de-bord-couverture.plan.md) — **PLANIFIÉ**
+- [015 — Tableau de bord de couverture (GitHub Actions)](./015_tableau-de-bord-couverture.plan.md) — **EN COURS**
 
 ## Plans suspendus
 

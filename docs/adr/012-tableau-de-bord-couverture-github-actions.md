@@ -3,7 +3,7 @@
 ---
 
 **Date :** 2026-12-01  
-**Statut :** Proposée
+**Statut :** Acceptée
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
@@ -44,7 +44,7 @@ Une décision est nécessaire pour **donner une vue commune, lisible et sûre de
 Précisions (décision de 👤 au Gate #0, 2026-12-01, qui prime sur la recommandation initiale d'ARCos « B + C + D ») :
 
 - **B + C uniquement** : voir [Alternatives](#alternatives-considérées).
-- **Format d'affichage** : pour chaque composant, un tableau calqué sur la section « Summary » de `luacov.report.out` : colonnes **Fichier | Lignes couvertes (Hits) | Manquées (Missed) | Couverture**, plus une **ligne Total** ; une colonne **Statut** s'y ajoute, par paliers validés par 👤 : 🟢 ≥ 80 % · 🟡 50–79 % · 🟠 1–49 % · ⚪ 0 % (non testé). Tri par taux, fichiers à 0 % dans un `<details>`, légende, noms de fichiers échappés dans le markdown (`|`, `` ` ``, `<`, `>`).
+- **Format d'affichage** : pour chaque composant, un tableau calqué sur la section « Summary » de `luacov.report.out` : colonnes **Fichier | Lignes couvertes (Hits) | Manquées (Missed) | Couverture**, plus une **ligne Total** ; une colonne **Statut** s'y ajoute, par paliers validés par 👤 : 🟢 ≥ 80 % · 🟡 50–79 % · 🟠 1–49 % · ⚪ 0 % (non testé). Tri par nom de fichier comme luacov, tous les fichiers dans le même tableau (y compris à 0 %), légende, noms de fichiers échappés dans le markdown (`|`, `` ` ``, `<`, `>`).
 - **Jamais de taux global** : chaque composant garde son périmètre, ses métriques et ses seuils ; le tableau de bord ne calcule aucun total commun.
 - **Format `component-summary.json` v1**, lu seul par le tableau de bord (il ne relit ni les formats Jest ni luacov) :
   - `schemaVersion: 1`, `component` (`tydom-bridge` | `dzvents`), `label`, `scope`, `tool` ;
