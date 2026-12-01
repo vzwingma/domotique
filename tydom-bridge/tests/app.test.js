@@ -318,9 +318,11 @@ describe('G. Headers de corrélation', () => {
     // H. Reconnexion avec backoff exponentiel
     // ===========================================================================
     describe('H. Reconnexion avec backoff exponentiel', () => {
-        afterEach(() => {
+        afterEach(async () => {
             jest.clearAllTimers();
             jest.useRealTimers();
+            // retryClient reste sinon le client interne du module : on réinstalle mockClient
+            await restoreSharedMockClient();
         });
 
         test.each([
@@ -385,4 +387,202 @@ describe('G. Headers de corrélation', () => {
         expect(res.status).toBe(200);
         expect(res.headers['x-corrid']).toBe('undefined');
     });
+});
+
+// ===========================================================================
+// I. POST /reconnect — reconnexion manuelle
+// ===========================================================================
+
+/**
+ * Réinstalle `mockClient` comme client interne du module (les tests de la section H
+ * ont pu le remplacer) afin que les sections suivantes retrouvent la référence partagée.
+ */
+async function restoreSharedMockClient() {
+    tydomMod.createClient.mockReturnValueOnce(mockClient);
+    await connectTydom();
+}
+
+describe('I. POST /reconnect', () => {
+    let previousClient;
+
+    beforeEach(async () => {
+        jest.spyOn(console, 'log').mockImplementation(() => undefined);
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        // Client « courant » identifiable : il doit être fermé par la reconnexion.
+        previousClient = {
+            connect: jest.fn().mockResolvedValue(undefined),
+            close:   jest.fn(),
+        };
+        tydomMod.createClient.mockReturnValueOnce(previousClient);
+        await connectTydom();
+        tydomMod.createClient.mockClear();
+    });
+
+    afterEach(async () => {
+        jest.restoreAllMocks();
+        // Laisse l'instance partagée sur mockClient, connecté, pour la suite du fichier.
+        await restoreSharedMockClient();
+    });
+
+    test('→ 202 { resultat, status: "connecting" } puis retour à connected', async () => {
+        tydomMod.createClient.mockReturnValueOnce(mockClient);
+        mockClient.connect.mockClear();
+
+        const res = await request(app).post('/reconnect').set('Authorization', VALID_AUTH);
+
+        // La route répond sans attendre la fin de la reconnexion
+        expect(res.status).toBe(202);
+        expect(res.body).toEqual({ resultat: 'Reconnexion en cours', status: 'connecting' });
+
+        // La reconnexion en arrière-plan aboutit
+        await new Promise(setImmediate);
+        expect(mockClient.connect).toHaveBeenCalledTimes(1);
+        expect(backendState.status).toBe('connected');
+        expect(backendState.lastError).toBeNull();
+    });
+
+    test('ferme l\'ancien client et en recrée un via createClient', async () => {
+        tydomMod.createClient.mockReturnValueOnce(mockClient);
+
+        await request(app).post('/reconnect').set('Authorization', VALID_AUTH);
+        await new Promise(setImmediate);
+
+        expect(previousClient.close).toHaveBeenCalledTimes(1);
+        expect(tydomMod.createClient).toHaveBeenCalledTimes(1);
+    });
+
+    test('le nouveau client est utilisé par les routes métier après reconnexion', async () => {
+        tydomMod.createClient.mockReturnValueOnce(mockClient);
+        mockClient.get.mockResolvedValue([{ id: 'apres-reconnexion' }]);
+
+        await request(app).post('/reconnect').set('Authorization', VALID_AUTH);
+        await new Promise(setImmediate);
+        const res = await request(app).get('/info').set('Authorization', VALID_AUTH);
+
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual([{ id: 'apres-reconnexion' }]);
+        expect(mockClient.get).toHaveBeenCalledWith('/info');
+    });
+
+    test('sans authentification → 401 et aucune reconnexion lancée', async () => {
+        const res = await request(app).post('/reconnect');
+
+        expect(res.status).toBe(401);
+        expect(tydomMod.createClient).not.toHaveBeenCalled();
+        expect(previousClient.close).not.toHaveBeenCalled();
+    });
+
+    test('client.close() de l\'ancien client lève une exception → journalisée, reconnexion poursuivie', async () => {
+        const closeError = new Error('close KO');
+        previousClient.close.mockImplementation(() => { throw closeError; });
+        tydomMod.createClient.mockReturnValueOnce(mockClient);
+
+        const res = await request(app).post('/reconnect').set('Authorization', VALID_AUTH);
+        await new Promise(setImmediate);
+
+        expect(res.status).toBe(202);
+        expect(console.error).toHaveBeenCalledWith(
+            '[tydom] Erreur lors de la fermeture du client :', closeError
+        );
+        expect(backendState.status).toBe('connected');
+    });
+});
+
+// ===========================================================================
+// J. Erreurs qui ne sont pas des instances d'Error
+// ===========================================================================
+describe('J. Erreurs non-Error', () => {
+    beforeEach(async () => {
+        jest.spyOn(console, 'log').mockImplementation(() => undefined);
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
+        // asyncRoute utilise le client interne : on repart de mockClient
+        await restoreSharedMockClient();
+        backendState.status = 'connected';
+    });
+
+    afterEach(async () => {
+        jest.clearAllTimers();
+        jest.useRealTimers();
+        jest.restoreAllMocks();
+        // flakyClient reste sinon le client interne du module (sans get/put/post)
+        await restoreSharedMockClient();
+    });
+
+    test.each([
+        ['un objet sans message', { code: 42 }],
+        ['une chaîne',            'Tydom a refusé'],
+        ['null',                  null],
+        ['undefined',             undefined],
+    ])('GET /info — client.get() rejette %s → 500 avec message "Erreur interne"', async (_label, reason) => {
+        mockClient.get.mockRejectedValue(reason);
+
+        const res = await request(app).get('/info').set('Authorization', VALID_AUTH);
+
+        expect(res.status).toBe(500);
+        expect(res.body.error).toBe('internal_error');
+        expect(res.body.message).toBe('Erreur interne');
+        expect(res.body.status).toBe('connected');
+    });
+
+    test('GET /info — rejet d\'un objet portant un message → message conservé', async () => {
+        mockClient.get.mockRejectedValue({ message: 'Message sans Error' });
+
+        const res = await request(app).get('/info').set('Authorization', VALID_AUTH);
+
+        expect(res.status).toBe(500);
+        expect(res.body.message).toBe('Message sans Error');
+    });
+
+    test.each([
+        ['une chaîne',            'Tydom injoignable',  'Tydom injoignable'],
+        ['un objet sans message', { code: 42 },         '[object Object]'],
+        ['null',                  null,                 'null'],
+        ['undefined',             undefined,            'undefined'],
+    ])('connectTydom — connect() rejette %s → lastError = %s converti en chaîne puis retry', async (_label, reason, expectedLastError) => {
+        jest.useFakeTimers();
+        const flakyClient = {
+            connect: jest.fn().mockRejectedValueOnce(reason).mockResolvedValue(undefined),
+            close:   jest.fn(),
+        };
+        // Une création de client par tentative (échec puis succès)
+        tydomMod.createClient
+            .mockReturnValueOnce(flakyClient)
+            .mockReturnValueOnce(flakyClient);
+
+        const connection = connectTydom();
+        await jest.advanceTimersByTimeAsync(0);
+
+        expect(backendState.status).toBe('degraded');
+        expect(backendState.lastError).toBe(expectedLastError);
+
+        // Le retry (5 s) aboutit et remet l'état à connected
+        await jest.advanceTimersByTimeAsync(5_000);
+        await connection;
+        expect(backendState.status).toBe('connected');
+        expect(backendState.lastError).toBeNull();
+        expect(flakyClient.connect).toHaveBeenCalledTimes(2);
+    });
+});
+
+// ===========================================================================
+// K. GET /_info — backend non connecté (branche du guard requireConnected)
+// ===========================================================================
+describe('K. GET /_info — backend non connecté', () => {
+    test.each(['disconnected', 'connecting', 'degraded'])(
+        'état %s → 503 tydom_not_connected avec état et dernière erreur',
+        async status => {
+            backendState.status    = status;
+            backendState.lastError = 'dernière erreur';
+
+            const res = await request(app).get('/_info').set('Authorization', VALID_AUTH);
+
+            expect(res.status).toBe(503);
+            expect(res.body).toEqual(expect.objectContaining({
+                error:     'tydom_not_connected',
+                status,
+                lastError: 'dernière erreur',
+            }));
+        }
+    );
 });

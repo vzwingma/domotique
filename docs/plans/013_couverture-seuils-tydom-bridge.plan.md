@@ -2,9 +2,9 @@
 
 **Document :** `docs/plans/013_couverture-seuils-tydom-bridge.plan.md`
 **Date de création :** 2026-11-29
-**Statut :** 📋 Planifié — en attente du Gate #1
+**Statut :** 🔄 En cours — Phase 1
 **Objectif Prioritaire :** HIGH
-**ADR associé :** `docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md` — `Proposée`
+**ADR associé :** `docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md` — `Acceptée` au Gate #1
 **Plan précédent :** [012 — Visibilité des tests et de la couverture](./012_visibilite-tests-couverture.plan.md)
 
 ---
@@ -39,7 +39,7 @@ La revue automatique avant le Gate #2 porte sur le diff des tests.
 
 ## 🛠️ Phases
 
-### Phase 1 — Tests complémentaires et mesure — ⏳ Planifié
+### Phase 1 — Tests complémentaires et mesure — ✅ Complété
 **Contexte :** couvrir les zones atteignables sans modifier `app.js` et mesurer la base qui fixera les seuils.
 **Critères de réussite :**
 - ✅ Les 33 tests existants restent verts et inchangés dans leur intention.
@@ -156,4 +156,5 @@ Phase 3 (docs)            → Gate #4
 | Gate | Date | Objet | Décision 👤 | Notes |
 |---|---|---|---|---|
 | #0 | 2026-11-29 | Choix de solution | ✅ GO | A (tests seuls) + S4 (cliquet Jest, Sonar informatif), phases séparées. Options `coverageProvider` explicite et ligne « Seuils » au résumé CI écartées. |
-| #1 | — | Validation plan | ⏳ En attente | — |
+| #1 | 2026-12-01 | Validation plan | ✅ GO | ADR 010 acceptée. Phase 1 lancée (🟢 QALvin). |
+| #2 | — | Validation tests et choix des seuils | ⏳ En attente | — |
