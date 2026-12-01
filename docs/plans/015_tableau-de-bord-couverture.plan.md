@@ -88,25 +88,28 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
   - contenu des artefacts parsé en Node uniquement, jamais injecté dans `${{ }}` ni dans le shell.
 - **Acceptation :** essai à blanc vert sur la PR ; les chiffres affichés égalent ceux des résumés des builds pour le même sha.
 
-### Phase 2 — Tests et validation — 🔄 En cours
+### Phase 2 — Tests et validation — ✅ Complété — Gate #3 en attente
 **Contexte :** valider les trois scripts sur des fichiers d'exemple, sans réseau, et la sécurité du workflow.
 **Critères de réussite :**
 - ✅ Tests verts en local et en CI ; régressions détectées (mutation).
 - ✅ Revue des permissions et du filtre `workflow_run` consignée.
 
 #### T2.1 - Tester le résumé dzVents
+- **Statut :** ✅ Complété (busted 349/349 = 286 + 63 ; Summary luacov inchangé 820/630 sur 1450, 32 fichiers ; 6 mutations Lua détectées)
 - **Agent :** 🟢 QALvin
 - **Fichier(s) :** `domoticz/tests/spec/coverage_summary_spec.lua`, fixtures sous `domoticz/tests/spec/fixtures/`
 - **Couvrir :** nominal (Total = luacov), paliers aux bornes (0 / 1 / 49.99 / 50 / 79.99 / 80 / 100), rapport absent, TAP avec échec, nom de fichier avec `|`, `<`, `` ` ``, JSON v1.
 - **Acceptation :** suite busted complète verte ; mutation sur un palier détectée.
 
 #### T2.2 - Tester les scripts Node
+- **Statut :** ✅ Complété (`node --test` 127/127 en local et en CI, étape ajoutée à `coverage-dashboard.yml` ; couverture 98.83 % lignes ; 5 mutations Node détectées)
 - **Agent :** 🟢 QALvin
 - **Fichier(s) :** `.github/scripts/coverage/*.test.js` (`node --test`, sans dépendance), fixtures associées ; exécution ajoutée au workflow concerné
 - **Couvrir :** `tydom-summary.js` (nominal, fichiers absents, seuils/marges, échappement) ; `dashboard.js` (deux composants, un composant indisponible, données périmées, run en échec, JSON invalide ou schéma inconnu, aucun total global).
 - **Acceptation :** `node --test` vert en local et en CI.
 
 #### T2.3 - Valider le workflow
+- **Statut :** ✅ Complété (essai à blanc run 46643774758 relancé après les builds 46643774517 / 46643774572, chiffres identiques ; permissions, filtre, concurrency, 0 `secrets.` ; actionlint 0, zizmor : `workflow_run` atténué + actions non épinglées = convention du dépôt)
 - **Agent :** 🟢 QALvin
 - **Fichier(s) :** `docs/plans/015_reports/PHASE_2_COMPLETION_REPORT.md`
 - **Couvrir :** essai à blanc sur la PR (n° de run) ; comparaison chiffrée dashboard / résumés ; contrôle permissions, filtre et absence de `secrets.` (actionlint/zizmor si disponibles, sinon relecture consignée).
