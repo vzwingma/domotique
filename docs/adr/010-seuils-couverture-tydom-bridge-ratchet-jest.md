@@ -39,7 +39,7 @@ Précisions :
 - **Option A + S4**, retenues par 👤 au Gate #0 (2026-11-29), en **phases séparées** (tests d'abord, seuils ensuite).
 - **Complément de couverture (option A)** : `jest.isolateModules`, espions sur `process.exit`, capture du listener `SIGTERM`, nouveau fichier `tydom-bridge/tests/lifecycle.test.js` et test de `POST /reconnect` dans `tydom-bridge/tests/app.test.js`.
 - **Règle de ratchet (option S4)** : seuil = valeur mesurée après le lot de tests, **arrondie à l'entier inférieur, moins 2 points** ; relevé à chaque lot de tests ; toute baisse du seuil est **justifiée dans la PR**.
-- **Valeurs provisoires** : 93 % lignes / 93 % instructions / 90 % branches / 84 % fonctions. Elles seront **confirmées sur la mesure réelle** lors de la phase dédiée (gate dédié) et ne descendront **jamais sous la base actuelle**.
+- **Valeurs provisoires (Gate #0/#1)** : 93 % lignes / 93 % instructions / 90 % branches / 84 % fonctions. Elles ont été **confirmées sur la mesure réelle** au Gate #2, avec un ajustement : branches **93 %** au lieu de 90 % (voir [Résultats constatés](#résultats-constatés)). Elles ne descendent **jamais sous la base de départ**.
 - **Référence bloquante = Jest** ; **SonarCloud = indicateur** : la Quality Gate partagée reste inchangée.
 - **Périmètre** : `tydom-bridge/app.js` uniquement. Les scripts dzVents sont hors périmètre (initiative séparée, cf. ADR 009).
 
@@ -106,10 +106,29 @@ Voir le plan d'action [`docs/plans/013_couverture-seuils-tydom-bridge.plan.md`](
 - **Fichiers impactés** : `tydom-bridge/tests/app.test.js`, `tydom-bridge/tests/lifecycle.test.js` (nouveau), `tydom-bridge/jest.config.js` ; documentation : `README.md`, `tydom-bridge/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`.
 - **Tâches de suivi** :
   - 🟢 QALvin — compléter les tests (`jest.isolateModules`, espions `process.exit`, listener `SIGTERM`, `lifecycle.test.js`, test `/reconnect`) sans modifier `app.js` ;
-  - 🟢 QALvin — mesurer la couverture réelle après le lot de tests et confirmer les seuils (provisoires : 93 / 93 / 90 / 84) selon la règle de ratchet, sans descendre sous la base actuelle ;
+  - 🟢 QALvin — mesurer la couverture réelle après le lot de tests et confirmer les seuils (provisoires : 93 / 93 / 90 / 84) selon la règle de ratchet, sans descendre sous la base actuelle ; *fait : seuils retenus 93 / 93 / 93 / 84 (lignes / instructions / branches / fonctions)* ;
   - 🔵 DEVon — déclarer `coverageThreshold.global` dans `tydom-bridge/jest.config.js` (phase séparée, gate dédié) ;
   - 🟣 DOCly — mettre à jour la documentation concernée après stabilisation du code, et ajouter le renvoi depuis l'ADR 009 (Phase 3).
 - **Date d'effet** : à partir de la livraison du plan 013 (après Gate #1) ; seuils bloquants actifs après validation de la phase dédiée.
+
+---
+
+## Résultats constatés
+
+Mesures après le lot de tests du plan 013 (64 tests : 33 historiques + 31 ; `app.js` non modifié, aucun `istanbul ignore`), validées au Gate #2 puis confirmées en CI au Gate #3 :
+
+| Métrique (Jest, `app.js`) | Base de départ | Mesure réelle | Règle (entier inférieur − 2) | Seuil retenu |
+|---|---|---|---|---|
+| Lignes | 83,33 % | 95,45 % | 93 | **93** |
+| Instructions | 81,25 % | 95,13 % | 93 | **93** |
+| Branches | 75,6 % | 95,12 % | 93 | **93** (provisoire : 90) |
+| Fonctions | 75,86 % (22/29) | 86,2 % (25/29) | 84 | **84** |
+
+- **Branches à 93 au lieu de 90** : la mesure réelle (95,12 %) applique la règle de ratchet à 93 ; la valeur provisoire de 90 % était une estimation avant mesure.
+- **SonarCloud (branche)** : couverture **95,4 %**, 6 lignes non couvertes (base `master` : 81,7 %, 22 lignes). Indicateur seulement ; la Quality Gate partagée est inchangée.
+- **Blocage vérifié** : seuil `functions` porté temporairement à 100 → `npm run test:coverage` sort en code 1 alors que `npm test` reste vert ; run CI 46603769270 vert. L'arrêt de la chaîne CI (`scan-sonar`, `build-tydom`, `publish-tydom`) est établi par lecture des `needs` du workflow, sans run rouge.
+- **Non couverts acceptés** : bootstrap `require.main === module` (`app.listen`, non exécutable sous Jest), `webServer.close` (`webServer` vaut `null` sous Jest) et `.catch` de `/reconnect` (inatteignable).
+- **Marge** : d'un seul élément sur les fonctions (25/29 ; 24/29 = 82,76 % < 84 %) et les branches ; toute nouvelle fonction ou branche de `app.js` doit être testée.
 
 ---
 

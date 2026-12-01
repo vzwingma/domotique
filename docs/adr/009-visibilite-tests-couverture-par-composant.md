@@ -4,6 +4,7 @@
 
 **Date :** 2026-11-29  
 **Statut :** Acceptée
+**Suite :** [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) — seuils de couverture bloquants (ratchet Jest)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
