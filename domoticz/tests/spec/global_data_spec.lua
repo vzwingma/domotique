@@ -16,14 +16,39 @@ describe('T2.2 — helpers de global_data.lua', function()
 
   -- -------------------------------------------------------------------------------------------
   describe('uuid', function()
-    -- Q3 (ADR 011) : uuid() n'est PAS un UUID v4 conforme (pas de chiffre de version 4, pas de
-    -- variante) ; on ne teste que la forme 8-4-4-4-12 hexadécimale minuscule et l'unicité.
-    it('respecte la forme 8-4-4-4-12 hexadécimale minuscule', function()
+    -- T2b.4 (B1, B3) : uuid() renvoie UNE valeur (la chaîne, pas le compteur de string.gsub) et un
+    -- UUID v4 : chiffre de version `4` au 3e groupe, variante 8..b au 4e groupe, hexadécimal minuscule.
+    -- Motif écrit ici en clair (indépendant de support.isUuidShape) : `%x` accepte aussi les majuscules,
+    -- d'où le contrôle de casse séparé.
+    local V4_PATTERN = '^%x%x%x%x%x%x%x%x%-%x%x%x%x%-4%x%x%x%-[89ab]%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$'
+
+    it('respecte la forme UUID v4 (8-4-4-4-12, version 4, variante 8..b, minuscules)', function()
       for i = 1, 50 do
         local value = helpers.uuid()
         assert.is_true(support.isUuidShape(value), 'forme invalide au tirage ' .. i .. ' : ' .. tostring(value))
         assert.are.equal(36, #value)
       end
+    end)
+
+    it('renvoie une seule valeur (pas le compteur de remplacements de string.gsub)', function()
+      assert.are.equal(1, select('#', helpers.uuid()))
+      assert.is_string((helpers.uuid()))
+    end)
+
+    it('200 tirages : tous conformes v4 (version 4, variante 8..b, minuscules)', function()
+      for i = 1, 200 do
+        local value = helpers.uuid()
+        assert.is_true(value:match(V4_PATTERN) ~= nil, 'non v4 au tirage ' .. i .. ' : ' .. tostring(value))
+        assert.are.equal(value:lower(), value, 'majuscules au tirage ' .. i)
+        assert.is_true(support.isUuidShape(value), 'isUuidShape divergent au tirage ' .. i)
+      end
+    end)
+
+    it('une valeur d\'ancien format (version 8, non v4) est rejetée par le validateur du support', function()
+      assert.is_false(support.isUuidShape('bc10a3e7-b9c1-85ae-f968-f582b2a115fc'), 'version 8 acceptée')
+      assert.is_false(support.isUuidShape('bc10a3e7-b9c1-45ae-c968-f582b2a115fc'), 'variante c acceptée')
+      assert.is_false(support.isUuidShape('BC10A3E7-B9C1-45AE-B968-F582B2A115FC'), 'majuscules acceptées')
+      assert.is_true(support.isUuidShape('bc10a3e7-b9c1-45ae-b968-f582b2a115fc'), 'v4 valide rejeté')
     end)
 
     it('produit des valeurs distinctes sur 1000 tirages', function()
@@ -96,10 +121,37 @@ describe('T2.2 — helpers de global_data.lua', function()
       assert.are.equal('', helpers.getPresenceDomicile(dz))
     end)
 
-    -- Caractérisation du comportement actuel (non corrigé dans ce plan) : l'absence du device
-    -- n'est pas gérée par le helper ; Config_check.lua signale ce prérequis manquant au boot.
-    it('getPresenceDomicile : lève une erreur si le device Présence est absent (comportement actuel)', function()
-      assert.has_error(function() helpers.getPresenceDomicile(dz) end)
+    -- B2 (plan 014 T2b.1) : device absent -> suffixe par défaut '' (Présents / Normal) + LOG_ERROR
+    -- portant le nom du device ; plus d'erreur Lua. Config_check signale aussi ce prérequis au boot.
+    it('getPresenceDomicile : device Présence absent -> "" et LOG_ERROR avec le nom du device', function()
+      assert.are.equal('', helpers.getPresenceDomicile(dz))
+      local errors = support.logsAtLevel(dz, dz.LOG_ERROR)
+      assert.are.equal(1, #errors, 'un seul LOG_ERROR attendu')
+      assert.is_true(tostring(errors[1].message):find(helpers.DEVICE_PRESENCE, 1, true) ~= nil,
+        'nom du device absent du message : ' .. tostring(errors[1].message))
+    end)
+
+    it('getModeDomicile : device Mode absent -> "" et LOG_ERROR avec le nom du device', function()
+      assert.are.equal('', helpers.getModeDomicile(dz))
+      local errors = support.logsAtLevel(dz, dz.LOG_ERROR)
+      assert.are.equal(1, #errors, 'un seul LOG_ERROR attendu')
+      assert.is_true(tostring(errors[1].message):find(helpers.DEVICE_MODE_DOMICILE, 1, true) ~= nil,
+        'nom du device absent du message : ' .. tostring(errors[1].message))
+    end)
+
+    it('device présent : aucun LOG_ERROR (Présence et Mode)', function()
+      dz.fake.addDevice(helpers.DEVICE_PRESENCE, { levelName = 'Absents' })
+      dz.fake.addDevice(helpers.DEVICE_MODE_DOMICILE, { levelName = 'Vacances' })
+      assert.are.equal('_abs', helpers.getPresenceDomicile(dz))
+      assert.are.equal('_vacs', helpers.getModeDomicile(dz))
+      assert.are.equal(0, #support.logsAtLevel(dz, dz.LOG_ERROR))
+    end)
+
+    it('levelName nil : suffixe vide sans erreur (tostring dans le log INFO)', function()
+      dz.fake.addDevice(helpers.DEVICE_PRESENCE, {})
+      dz.fake.addDevice(helpers.DEVICE_MODE_DOMICILE, {})
+      assert.are.equal('', helpers.getPresenceDomicile(dz))
+      assert.are.equal('', helpers.getModeDomicile(dz))
     end)
   end)
 

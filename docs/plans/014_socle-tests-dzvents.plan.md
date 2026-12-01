@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/014_socle-tests-dzvents.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** 🔄 En cours — Phase 2b (Gate #3 🔁 AJUSTER)
+**Statut :** 🔄 En cours — Phase 2b terminée, Gate #3 bis en attente
 **Objectif Prioritaire :** HIGH
 **ADR associé :** `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md` — `Acceptée` au Gate #1
 **Plan précédent :** [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md)
@@ -133,8 +133,8 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Couvrir :** couverture par fichier et totale (sans seuil) ; run CI vert, résumé visible ; blocage de la publication prouvé (test en échec local + lecture des `needs`).
 - **Acceptation :** mesures consignées, fichiers à 0 % expliqués (hors P1).
 
-### Phase 2b — Corrections issues des tests (ajout Gate #3) — 🔄 En cours
-**Contexte :** décisions 👤 au Gate #3 sur les anomalies remontées par QALvin. B1 et B3 (`helpers.uuid()`) : pas de changement. B5 (doc timers `JoursFeries_API`) : traité en Phase 3.
+### Phase 2b — Corrections issues des tests (ajout Gate #3) — ✅ Terminée (Gate #3 bis en attente)
+**Contexte :** décisions 👤 au Gate #3 sur les anomalies remontées par QALvin : B1, B2, B3 et B4 corrigées (B1/B3 ajoutées après précision : `helpers.uuid()` est une fonction du projet, pas de Domoticz). B5 (doc timers `JoursFeries_API`) : traité en Phase 3.
 **Critères de réussite :**
 - Changements chirurgicaux limités aux deux scripts ci-dessous ; tests mis à jour verts en local et en CI.
 - Revue automatique du diff de production.
@@ -151,10 +151,16 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Implémenter :** supprimer `uuid = { initial = "" }` de la section `logging` (jamais lue : le script utilise un `uuid` local).
 - **Acceptation :** contrôle de santé inchangé fonctionnellement.
 
+#### T2b.4 - B1 / B3 : `helpers.uuid()`
+- **Agent :** 🔵 DEVon
+- **Fichier(s) :** `domoticz/scripts/dzVents/global_data.lua` (`uuid`)
+- **Implémenter :** B1 : ne retourner que la chaîne (pas le compteur de `string.gsub`). B3 : modèle v4 `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx` (variante `y` ∈ 8..b déjà gérée).
+- **Acceptation :** une seule valeur retournée ; forme v4 conforme ; unicité conservée.
+
 #### T2b.3 - Tests des corrections
 - **Agent :** 🟢 QALvin
 - **Fichier(s) :** `domoticz/tests/spec/global_data_spec.lua`, `domoticz/tests/spec/health_check_spec.lua`, `docs/plans/014_reports/PHASE_2_COMPLETION_REPORT.md`
-- **Couvrir :** remplacer les tests de caractérisation B2 par le comportement corrigé (device absent → `''` + `LOG_ERROR`) ; vérifier que `logging` de Health_check ne contient plus que `level` et `marker`.
+- **Couvrir :** remplacer les tests de caractérisation B2 par le comportement corrigé (device absent → `''` + `LOG_ERROR`) ; vérifier que `logging` de Health_check ne contient plus que `level` et `marker` ; `uuid` : une seule valeur retournée et forme v4 (`4` en version, variante `8`-`b`).
 - **Acceptation :** suite complète verte ; couverture des fichiers touchés maintenue à 100 %.
 
 ### Phase 3 — Documentation — ⏳ À faire
@@ -214,7 +220,7 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 3. Cibles indicatives (non bloquantes) : `Device_Label_Scene_Phase.lua` 100 % des lignes, `Health_check_dzVents.lua` ≥ 90 %, `global_data.lua` ≥ 85 %.
 4. Résumé « Tests et couverture : dzVents (Lua) » avec périmètre explicite et artefact `dzvents-coverage`.
 5. Un test en échec rend `test-dzvents` rouge et empêche `build-push-domoticz`.
-6. Aucun changement sous `domoticz/scripts/dzVents/` hors corrections B2 et B4 validées au Gate #3 (Phase 2b), ni dans le `Dockerfile`.
+6. Aucun changement sous `domoticz/scripts/dzVents/` hors corrections B1 à B4 validées au Gate #3 (Phase 2b), ni dans le `Dockerfile`.
 7. Documentation, consignes et ADR alignés.
 
 ---
@@ -238,4 +244,4 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 | #0 | 2026-12-01 | Choix de solution | ✅ GO | Recommandation ARCos F1 + S1 + C2 + V1 + P1 ; réponses Q2-Q6 consignées ci-dessus. |
 | #1 | 2026-12-01 | Validation plan | ✅ GO | ADR 011 acceptée. Constat : `build-push-domoticz` s'exécute aussi sur PR (tag de ref), comportement conservé. Phase 1 lancée (🔵 DEVon). |
 | #2 | 2026-12-01 | Validation socle et CI | ✅ GO | 14/14 en local (WSL, Lua 5.3.6) et en CI (runs 46612840875 sans cache, 46613580415 avec cache, ~25 s) ; couverture de départ 9,48 % des lignes ; code-review : 0 finding. Réponses : constantes `LOG_*`/`PRIORITY_*` symboliques acceptées, garde-fou `_VERSION == 'Lua 5.3'` conservé, `actions/cache@v6` validé. Phase 2 lancée (🟢 QALvin). |
-| #3 | 2026-12-01 | Validation tests P1 | 🔁 AJUSTER | 268/268 (CI 46620485195), 100 % sur les fichiers ciblés, 6 mutations détectées ; code-review : 0 bloquant, 2 mineurs corrigés. Anomalies : B1/B3 `uuid()` inchangés (décision 👤) ; B2 et B4 à corriger → Phase 2b ; B5 → Phase 3. Demande 👤 : tableau de bord de couverture (SonarCloud si possible, sinon GitHub Actions) → analyse ARCos. |
+| #3 | 2026-12-01 | Validation tests P1 | 🔁 AJUSTER | 268/268 (CI 46620485195), 100 % sur les fichiers ciblés, 6 mutations détectées ; code-review : 0 bloquant, 2 mineurs corrigés. Anomalies : B2 et B4 à corriger → Phase 2b ; B1/B3 `uuid()` d'abord laissés tels quels, puis corrigés (T2b.4) après précision que la fonction est interne au projet ; B5 → Phase 3. Demande 👤 : tableau de bord de couverture (SonarCloud si possible, sinon GitHub Actions) → analyse ARCos. |

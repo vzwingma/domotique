@@ -66,6 +66,17 @@ describe('T2.4 — Health_check_dzVents.lua', function()
     it('timer quotidien à 08:00', function()
       assert.are.same({ 'at 08:00' }, script.on.timer)
     end)
+
+    -- B4 (plan 014 T2b.2) : la clé `uuid` inutilisée a été retirée de `logging`.
+    it('logging ne contient que level (INFO) et marker', function()
+      local keys = {}
+      for key in pairs(script.logging) do keys[#keys + 1] = key end
+      table.sort(keys)
+      assert.are.same({ 'level', 'marker' }, keys, 'clés de logging inattendues')
+      assert.are.equal(loader.constants().LOG_INFO, script.logging.level)
+      assert.are.equal('[HEALTH CHECK] ', script.logging.marker)
+      assert.is_nil(script.logging.uuid)
+    end)
   end)
 
   describe('cas nominal', function()

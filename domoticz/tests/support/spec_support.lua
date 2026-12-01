@@ -2,9 +2,9 @@
 --
 -- Contenu :
 --   * seedRandom()      : initialise math.randomseed de façon fixe (déterminisme de helpers.uuid()).
---   * isUuidShape(s)    : forme 8-4-4-4-12 hexadécimale minuscule (PAS la conformité v4 : écart connu,
---                         helpers.uuid() ne pose ni version 4 ni variante ; voir ADR 011, Q3).
---   * findUuid(text)    : première sous-chaîne de forme UUID d'un texte (ou nil).
+--   * isUuidShape(s)    : UUID v4 en hexadécimale minuscule `xxxxxxxx-xxxx-4xxx-[89ab]xxx-xxxxxxxxxxxx`
+--                         (version 4 et variante 8..b, plan 014 T2b.4 ; ADR 011, Q3 corrigée).
+--   * findUuid(text)    : première sous-chaîne de forme UUID v4 d'un texte (ou nil).
 --   * isValidTimer(s)   : validateur des formats `timer` dzVents acceptés (grammaire de la documentation
 --                         dzVents ; rejette `at HH:MM on N/M` et `at HH:MM on N`, voir copilot-instructions.md).
 --   * readScript(name)  : contenu texte d'un script dzVents (garde statique).
@@ -26,7 +26,8 @@ end
 
 local function hex(n) return ('[0-9a-f]'):rep(n) end
 
-local UUID_BODY = hex(8) .. '%-' .. hex(4) .. '%-' .. hex(4) .. '%-' .. hex(4) .. '%-' .. hex(12)
+-- v4 : 3e groupe = '4' + 3 chiffres hexadécimaux ; 4e groupe = variante [89ab] + 3 chiffres hexadécimaux.
+local UUID_BODY = hex(8) .. '%-' .. hex(4) .. '%-4' .. hex(3) .. '%-[89ab]' .. hex(3) .. '%-' .. hex(12)
 S.UUID_PATTERN = '^' .. UUID_BODY .. '$'
 
 function S.isUuidShape(value)

@@ -196,14 +196,133 @@ Limite : la détection de régression du validateur de timers n'a pas été mut�
 
 ---
 
-## 🐞 Observations et bugs de production (aucun corrigé)
+## 🛠️ Phase 2b — corrections (🔵 DEVon, T2b.1 à T2b.4)
 
-| # | Constat | Gravité | Traitement dans les tests |
+**Statut :** ✅ code livré (🔵 DEVon, T2b.1/2/4) et tests adaptés (🟢 QALvin, T2b.3) ; non commité (⚫ MAINa commite) ; validation 👤 (Gate #3) en attente. T2b.4 = extension de scope validée par 👤 (B1 + B3).
+
+**Fichiers modifiés (production uniquement ; aucun test ni doc de plan touché) :**
+- `domoticz/scripts/dzVents/global_data.lua` : `getPresenceDomicile`, `getModeDomicile` (B2), `helpers.uuid` (B1, B3)
+- `domoticz/scripts/dzVents/Health_check_dzVents.lua` : section `logging` (B4)
+
+### T2b.1 — B2 : device absent (`getPresenceDomicile` / `getModeDomicile`)
+- Le device est récupéré dans une variable locale ; s'il est `nil` : `domoticz.log("Device Présence Domicile introuvable : " .. tostring(<nom>), LOG_ERROR)` (idem « Mode Domicile ») puis `return ''`.
+- Sinon : comportement inchangé (mêmes suffixes, mêmes logs). Seule différence : `levelName` est passé par `tostring()` dans le log (identique pour une chaîne ; un `levelName` `nil` ne lève plus d'erreur et donne le suffixe `''`).
+- Sémantique vérifiée dans `fake_domoticz.lua` : `dz.devices('Nom')` renvoie `nil` si absent (comme dzVents 3.x) → pas de `pcall`.
+
+**Appelants vérifiés (grep `getPresenceDomicile|getModeDomicile` sur `domoticz/scripts`) — retour `''` sûr :**
+
+| Appelant | Usage du suffixe | Effet de `''` |
+|---|---|---|
+| `Scene_0_PreparationChauffage` | `VAR_TEMPERATURE_MATIN .. presence` | variable « Présents » |
+| `Scene_1_Reveil` | `presence == '' and (mode == '' or '_ete')` | traité comme Présent / Normal |
+| `Scene_2a_Journee` | `mode ~= ''` → ignoré ; suffixe de variables | traité comme Normal / Présent |
+| `Scene_2b_Journee_Ete` | `mode ~= '_ete'` → ignoré | scène ignorée (comme Normal) |
+| `Scene_2c_Journee_Vacs` | `mode ~= '_vacs'` → ignoré ; `presence == ''` | scène ignorée / Présent |
+| `Scene_3_Soiree` | `presence == ''` (lampe), `mode == '_ete'` | Présent / Normal |
+| `Scene_4_Nuit` | `VAR_TEMPERATURE_SOIR .. presence` | variable « Présents » |
+| `Device_Presence_Domicile` (l.23, l.35) | suffixe de variable ; `presence == ''` / `'_abs'` | voir réserve |
+
+Aucun appelant ne teste `nil` ni n'attend une erreur ; tous ne comparent qu'à `''`, `'_abs'`, `'_vacs'`, `'_ete'`. **Réserve** : dans `Device_Presence_Domicile.updatePresenceDomicile`, le même device absent est ensuite déréférencé (`presenceDomDevice.setLevel`) si `presenceTels == false` : l'erreur Lua subsiste dans ce cas précis (hors scope, signalée ; `Config_check` signale déjà le prérequis au boot). Le remplacement d'une erreur par un défaut est le comportement décidé au Gate #3 pour B2.
+
+### T2b.2 — B4 : clé `uuid` de `logging`
+- Suppression de `uuid = { initial = "" }` (et de la virgule précédente) : `logging` ne contient plus que `level` et `marker`. Le `uuid` local (`domoticz.helpers.uuid()`) n'est pas touché.
+
+### T2b.4 — B1 + B3 : `helpers.uuid()`
+- B3 : template `xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx` (version 4 littérale ; `y` ∈ `[89ab]` via le `random(8, 0xb)` déjà présent).
+- B1 : `return (string.gsub(...))` (parenthèses) : une seule valeur renvoyée (le compteur de remplacements est supprimé).
+- Rien d'autre (pas de `randomseed` ajouté ; utilisation de `math.random` inchangée).
+
+### Diff résumé (`git diff` complet fourni dans le handoff / la réponse)
+
+```
+Health_check_dzVents.lua : -        marker = '[HEALTH CHECK] ',  +        marker = '[HEALTH CHECK] '   ;  -        uuid = { initial = "" }
+global_data.lua (B2)      : +devicePresence/deviceMode locaux, +if nil → log LOG_ERROR + return '' ; tostring(levelName) dans le log
+global_data.lua (B1, B3)  : template '…-4xxx-yxxx-…' ; return (string.gsub(...))
+```
+
+### Vérifications
+Commandes (WSL Ubuntu-24.04, utilisateur `docker`, `~/qa-run.sh busted -o TAP`, depuis `domoticz/tests/`) :
+
+| Commande | Résultat |
+|---|---|
+| `busted -o TAP` après T2b.1 + T2b.2 | 267 `ok`, **1 `not ok`**, `1..268` |
+| `busted -o TAP` après T2b.4 | 267 `ok`, **1 `not ok`** (inchangé), `1..268` |
+| Contrôle direct (20 000 tirages, `loader.load('global_data').helpers.uuid`) | 0 non conforme à `^%x{8}-%x{4}-4%x{3}-[89ab]%x{3}-%x{12}$` ; `select('#', uuid()) == 1` |
+| `busted --coverage` + `luacov` + `coverage_summary.lua` (après T2b.1/2) | `Total 803 / 1459 (55.04 %)` ; `global_data.lua` 236 / 237 (99.58 %) : la ligne du log `LOG_ERROR` de la branche « device absent » de `getModeDomicile` n'est plus couverte (non testée device absent ; la branche Présence l'est par le test de caractérisation, qui échoue) |
+
+### Tests à adapter (🟢 QALvin, T2b.3 + T2b.4) — constat de DEVon, traité ci-dessous (§ T2b.3)
+
+**Échec(s) constaté(s) du fait des changements — 1 seul cas :**
+1. `spec/global_data_spec.lua` @ l.101 — « T2.2 — helpers de global_data.lua getModeDomicile / getPresenceDomicile getPresenceDomicile : lève une erreur si le device Présence est absent (comportement actuel) » (`Expected a different error. Caught: (no error)`) → à remplacer par : device absent → `''` + un log `LOG_ERROR` ; ajouter le cas équivalent pour `getModeDomicile` (non couvert aujourd'hui, nécessaire pour maintenir 100 % de `global_data.lua`).
+
+**Aucun cas ne casse du fait de B1/B3** (les tests `uuid` n'assertent que la forme 8-4-4-4-12 et l'unicité, volontairement sans v4) : ils restent verts mais ne détectent plus ni une régression v4 ni le retour double. À adapter :
+- `spec/global_data_spec.lua` l.19-20 (commentaire Q3 devenu faux) et le cas « respecte la forme 8-4-4-4-12 » (l.21) : asserter la forme v4 `^%x{8}-%x{4}-4%x{3}-[89ab]%x{3}-%x{12}$` (en Lua : motifs explicites, pas de quantificateur `{n}`), sur ≥ 50 tirages ;
+- ajouter un cas « une seule valeur retournée » : `assert.are.equal(1, select('#', helpers.uuid()))` (B1) ;
+- `tests/support/spec_support.lua` (`UUID_PATTERN` / `isUuidShape`, commentaire l.5-6 « PAS la conformité v4 ») : durcir en v4 ou ajouter `isUuidV4` ; usages : `health_check_spec.lua:332`, `scene_nuit_spec.lua:99`, `global_data_spec.lua:24`.
+- `Health_check_dzVents` : ajouter l'assertion `logging` = `{ level, marker }` uniquement (B4).
+
+**Observation (code de sortie) :** DEVon avait observé un code 0 malgré 1 `not ok` avec certaines redirections WSL. Reconfirmé par QALvin (§ T2b.3, preuve 5) : avec un échec volontaire, `set -o pipefail; busted -o TAP | tee coverage/tap.txt` et la variante `--coverage` renvoient **rc = 1** (script `.sh` en LF lancé par `wsl -d Ubuntu-24.04 -- bash <script>`, sans passer de commande composée à travers le quoting PowerShell → wsl).
+
+### T2b.3 — Tests des corrections (🟢 QALvin) — ✅
+
+**Fichiers modifiés (tests uniquement ; aucun script de production ni doc hors ce rapport) :**
+- `domoticz/tests/spec/global_data_spec.lua` : bloc `uuid` (v4) et bloc `getModeDomicile / getPresenceDomicile` (B2)
+- `domoticz/tests/spec/health_check_spec.lua` : cas `logging` (B4)
+- `domoticz/tests/support/spec_support.lua` : `UUID_PATTERN` / `isUuidShape` / `findUuid` durcis en v4 (usages inchangés : `health_check_spec` `findUuid`/`isUuidShape`, `scene_nuit_spec` `isUuidShape`) ; en-tête mis à jour
+
+**Cas modifiés / ajoutés : 268 → 275 (+7).**
+
+| Fichier | Cas | Contrôle |
+|---|---|---|
+| `global_data_spec` | `uuid` « respecte la forme UUID v4 » (50 tirages, remplace l'ancien « 8-4-4-4-12 ») | `support.isUuidShape` v4 + longueur 36 ; commentaire Q3 (« non-v4 toléré ») supprimé |
+| `global_data_spec` | `uuid` « renvoie une seule valeur » (+1) | `select('#', helpers.uuid()) == 1` (B1) |
+| `global_data_spec` | `uuid` « 200 tirages : tous conformes v4 » (+1) | motif explicite `^%x%x%x%x%x%x%x%x%-%x%x%x%x%-4%x%x%x%-[89ab]%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$` + minuscules (B3) |
+| `global_data_spec` | `uuid` « ancien format rejeté par le validateur » (+1) | contrôle du contrôle : version 8, variante `c`, majuscules rejetés ; v4 valide accepté |
+| `global_data_spec` | `getPresenceDomicile` device absent → `''` + 1 `LOG_ERROR` contenant le nom du device (remplace le test de caractérisation qui attendait une erreur) | B2 |
+| `global_data_spec` | `getModeDomicile` device absent → `''` + 1 `LOG_ERROR` contenant le nom du device (+1) | B2 (seule ligne de `global_data.lua` non couverte → 100 %) |
+| `global_data_spec` | device présent : aucun `LOG_ERROR` (+1) ; `levelName` nil → `''` sans erreur (+1) | non-régression nominale / `tostring()` du log INFO |
+| `health_check_spec` | `logging` ne contient que `level` (INFO) et `marker` ; `uuid` absent (+1) | B4 |
+
+**Preuves (WSL Ubuntu-24.04, Lua 5.3, busted 2.3.0, depuis `domoticz/tests/`, scripts `.sh` en LF) :**
+
+| # | Commande | Résultat |
+|---|---|---|
+| 1 | `busted -o TAP` | 275 `ok`, 0 `not ok`, `1..275`, rc = 0 ; aucun avertissement ni dépréciation |
+| 2 | 2 × `busted --shuffle -o TAP` | 2 × (275 `ok`, 0 échec, rc = 0) |
+| 3 | `set -o pipefail; mkdir -p coverage; busted --coverage -o TAP \| tee coverage/tap.txt` ; `luacov` ; `lua5.3 tools/coverage_summary.lua` (étapes CI, `coverage/` vierge) | rc = 0, 0 ; `Tests réussis : 275 / 275` ; **Total 790 / 1445 (54.67 %)** ; `global_data.lua` **224 / 224 (100 %)** ; `Health_check_dzVents.lua` **68 / 68 (100 %)** |
+| 4 | Mutations sur copie (ci-dessous) | 9 mutations, 9 détectées (rc = 1) ; témoin non muté rc = 0 |
+| 5 | Échec volontaire (spec temporaire, supprimée) : `set -o pipefail; busted -o TAP \| tee coverage/tap.txt` et `busted --coverage -o TAP \| tee …` | **rc = 1** dans les deux cas ; TAP : 275 `ok` + 1 `not ok` ; le résumé indique `Tests réussis : 275 / 276`, `Tests en échec : 1` |
+
+Couverture : `Device_Label_Scene_Phase`, `Scene_4_Nuit`, `Scene_4_Nuit_2` restent à 100 %. Le total 54.67 % est celui d'une mesure **vierge** : `luacov.stats.out` s'**accumule** d'un run à l'autre (un premier run sur un `coverage/` ancien donnait 805 / 1460 = 55.14 %, valeur faussée par des statistiques périmées, de même que le 803 / 1459 relevé avant adaptation). Toujours supprimer `coverage/` (ou `luacov.stats.out`) avant une mesure.
+
+**Preuve de détection de régression (mutations).** Copies de `scripts/dzVents` dans `/tmp` (WSL) lues via `DZVENTS_SCRIPTS_DIR`, jamais le dépôt ; copies supprimées ensuite (`git diff -- domoticz/scripts/dzVents` inchangé).
+
+| # | Mutation (copie) | rc | Cas en échec |
+|---|---|---:|---|
+| M7 | `uuid()` : parenthèses retirées (retour double, B1) | 1 | 1 : `renvoie une seule valeur` |
+| M8 | ancien template `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx` (B3) | 1 | 7 : 2 cas `uuid` v4, 3 cas `Health_check` (uuid dans les journaux), 2 cas `Scene_4_Nuit` / `Scene_4_Nuit_2` (uuid de forme valide) |
+| M9 | variante hors 8..b (`random(8, 0xb)` → `random(0, 0xf)`) | 1 | 7 (mêmes cas que M8 : 200 tirages) |
+| M10 | version `5` au lieu de `4` | 1 | 7 (mêmes cas que M8) |
+| M11 | `getModeDomicile` : garde nil désactivée | 1 | 1 : `device Mode absent` |
+| M12 | `getPresenceDomicile` : garde nil désactivée | 1 | 1 : `device Présence absent` |
+| M13 | `getPresenceDomicile` : `LOG_ERROR` → `LOG_INFO` | 1 | 1 : `device Présence absent` |
+| M14 | `getModeDomicile` : `LOG_ERROR` → `LOG_INFO` | 1 | 1 : `device Mode absent` |
+| M15 | `Health_check` : `uuid = { initial = "" }` remis dans `logging` (B4) | 1 | 1 : `logging ne contient que level et marker` |
+
+Détail méthodologique : une première version de M7 (sed cassant la syntaxe, fichiers en CRLF) faisait échouer 156 cas par erreur de chargement ; elle a été corrigée et seule la mutation valide (1 cas) est retenue.
+
+Limites : le test `isUuidShape` de `scene_nuit_spec` / `health_check_spec` couvre désormais aussi la forme v4 (M8–M10), mais l'unicité sur 1000 tirages (inchangée) reste le seul garde contre une dégradation de l'aléa (ex. `random` constant) ; `Device_Presence_Domicile.updatePresenceDomicile` n'est pas testé (hors périmètre, voir réserve ci-dessus).
+
+---
+
+## 🐞 Observations et bugs de production (B1–B4 corrigés en Phase 2b ; B5 = doc, Phase 3)
+
+| # | Constat | Gravité | Statut / traitement dans les tests |
 |---|---|---|---|
-| B1 | `helpers.uuid()` renvoie **2 valeurs** (le résultat de `string.gsub` n'est pas encapsulé). Inoffensif aujourd'hui : tous les appels sont affectés ou concaténés, mais un appel en dernier argument d'une fonction variadique transmettrait le compteur. | Faible | Non testé (hors comportement attendu) ; à signaler |
-| B2 | `getPresenceDomicile` (et probablement `getModeDomicile`) lève une erreur si le device est absent ; protégé par `Config_check` au boot. | Faible | Test de caractérisation (comportement actuel figé) |
-| B3 | L'uuid n'est pas conforme UUID v4 (log prod : `bc10a3e7-b9c1-85ae-f968-f582b2a115fc`, version `8`). | Faible (écart connu, Q3) | Seule la forme 8-4-4-4-12 hexadécimale minuscule et l'unicité sont testées |
-| B4 | `Health_check_dzVents.lua` déclare `uuid = { initial = "" }` dans `logging` au lieu de `data` (cosmétique, le `uuid` n'est pas dans `data`). | Faible | Non testé |
+| B1 | `helpers.uuid()` renvoyait **2 valeurs** (compteur de `string.gsub` non encapsulé). | Faible | ✅ Corrigé (T2b.4). Testé : `select('#', helpers.uuid()) == 1` (mutation M7) |
+| B2 | `getPresenceDomicile` / `getModeDomicile` levaient une erreur si le device était absent ; protégé par `Config_check` au boot. | Faible | ✅ Corrigé (T2b.1) : `''` + `LOG_ERROR`. Testé pour les deux helpers (M11–M14). **Réserve hors périmètre (maintenue)** : `Device_Presence_Domicile.updatePresenceDomicile` appelle `setLevel` sur un device Présence absent quand `presenceTels == false` → l'erreur Lua subsiste dans ce cas |
+| B3 | L'uuid n'était pas conforme UUID v4 (log prod : `bc10a3e7-b9c1-85ae-f968-f582b2a115fc`, version `8`). | Faible (écart connu, Q3) | ✅ Corrigé (T2b.4) : version 4 + variante 8..b. Testé sur 50 puis 200 tirages + validateur du support (M8–M10) |
+| B4 | `Health_check_dzVents.lua` déclarait `uuid = { initial = "" }` dans `logging` (jamais lu). | Faible | ✅ Corrigé (T2b.2). Testé : `logging` = `level` + `marker` (M15) |
 | B5 | Doc obsolète : `domoticz/README.md:158` et `docs/ARCHITECTURE.md:274` citent `JoursFeries_API.lua` avec `at 00:05 on 1/1` et `at 00:10 on 1` (formats invalides) ; le script réel a `timer = { 'at 00:05' }`. | Doc | À corriger par 🟣 DOCly (Phase 3) |
 
 ---
@@ -212,21 +331,19 @@ Limite : la détection de régression du validateur de timers n'a pas été mut�
 
 **Tâches complétées :** 6/6
 **Critères de réussite :**
-- ✅ `busted` : 268 cas (266 + 2 post-revue), 0 échec, stable (3 exécutions + 3 `--shuffle` après correctifs) — exécution locale WSL ; CI : 266/266 au commit `c4a4f23`, 268 attendus après poussée des correctifs (non commités). Les chiffres « 266 » de T2.6 décrivent l'état livré au commit `c4a4f23`.
-- ✅ Cibles de couverture : `Device_Label_Scene_Phase` 100 % (cible 100 %), `Health_check_dzVents` 100 % (≥ 90 %), `global_data` 100 % (≥ 85 %) ; total 54.45 % (sans seuil)
+- ✅ `busted` : 275 cas (268 + 7 de la Phase 2b), 0 échec, stable (1 exécution + 2 `--shuffle` après T2b.3) — exécution locale WSL ; CI : 266/266 au commit `c4a4f23`, 275 attendus après poussée (non commité). Les chiffres « 266 » de T2.6 décrivent l'état livré au commit `c4a4f23`.
+- ✅ Cibles de couverture : `Device_Label_Scene_Phase` 100 % (cible 100 %), `Health_check_dzVents` 100 % (≥ 90 %), `global_data` 100 % (≥ 85 %) ; total 54.67 % (mesure vierge après Phase 2b, sans seuil)
 - ✅ Régressions détectées : 4 mutations, chacune fait échouer ≥ 2 cas
 - ✅ Invariant DEV-2 croisé sans liste recopiée
-- ✅ `git diff -- domoticz/scripts/dzVents _docker .github` vide
+- ✅ `git diff -- _docker .github` vide ; sous `domoticz/scripts/dzVents` : uniquement les corrections B1–B4 de DEVon (Phase 2b, Gate #3), aucune modification par QALvin
 - ✅ Tests déterministes : pas de réseau, temps du faux fixé, `math.randomseed(20260101)`
 
 **Bloqueurs :** Aucun
-**Remarque outillage :** exécution via WSL Ubuntu-24.04 (utilisateur `docker`) ; `git` uniquement côté Windows. Sous WSL, un lanceur hors dépôt positionne `PATH` et `luarocks --lua-version=5.3 path`, puis exécute `busted` depuis `domoticz/tests/`.
+**Remarque outillage :** exécution via WSL Ubuntu-24.04 (utilisateur `docker`) ; `git` uniquement côté Windows. Sous WSL, un lanceur hors dépôt positionne `PATH` et `luarocks --lua-version=5.3 path`, puis exécute `busted` depuis `domoticz/tests/`. Scripts `.sh` en LF lancés par `wsl -- bash <script>` (le quoting PowerShell → wsl fausse les codes retour).
 
 **❓ Questions pour 👤 :**
-- B1 : encapsuler `uuid()` (`return (… :gsub(…))`) dans un correctif de production séparé ?
-- B3 : faut-il rendre l'uuid conforme v4 (bits de version/variante) ou conserver le format actuel ? Les tests n'attendent que la forme.
-- B2 : lever une erreur sur device de présence absent est-il le comportement voulu (sinon retourner une valeur par défaut) ?
-- B4 : déplacer `uuid` de `logging` vers `data` dans `Health_check_dzVents.lua` ?
-- Cible couverture globale : un seuil sur le total (aujourd'hui sans seuil, 54.45 %) est-il souhaité en Phase 3 ? Il reste dominé par les `execute` des 26 scripts non testés.
+- B1–B4 : décisions prises au Gate #3 et appliquées (voir ci-dessus) ; plus de question ouverte.
+- Réserve B2 : corriger `Device_Presence_Domicile.updatePresenceDomicile` (déréférencement d'un device Présence absent si `presenceTels == false`) dans un plan ultérieur ?
+- Cible couverture globale : un seuil sur le total (aujourd'hui sans seuil, 54.67 %) est-il souhaité en Phase 3 ? Il reste dominé par les `execute` des 26 scripts non testés.
 
 **Prochaine phase :** Phase 3 (documentation, 🟣 DOCly) après validation 👤 (Gate #3)

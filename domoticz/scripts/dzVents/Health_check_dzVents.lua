@@ -4,8 +4,7 @@ return {
     },
     logging = {
         level  = domoticz.LOG_INFO,
-        marker = '[HEALTH CHECK] ',
-        uuid = { initial = "" }
+        marker = '[HEALTH CHECK] '
     },
     execute = function(domoticz, item)
         local uuid       = domoticz.helpers.uuid()
