@@ -90,7 +90,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Implémenter :** `domoticz/tests/coverage/`, `luacov.*.out`.
 - **Acceptation :** aucune sortie de couverture suivie par git.
 
-### Phase 2 — Tests du périmètre P1 — 🔄 En cours
+### Phase 2 — Tests du périmètre P1 — ✅ Complété (Gate #3 en attente)
 **Contexte :** couvrir les invariants à forte valeur avec le faux minimal, enrichi si besoin (ajouts tracés dans le rapport).
 **Critères de réussite :**
 - T2.1 à T2.5 verts ; aucun accès réseau ni horloge réelle ; aléatoire initialisé de façon fixe.
