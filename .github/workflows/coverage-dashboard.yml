@@ -1,0 +1,72 @@
+# Tableau de bord de couverture : dernier run `push` de master de chaque build, un tableau par composant
+# (ADR 012). Aucun taux global. Lecture seule : `GITHUB_TOKEN` en lecture, aucun secret.
+#
+# - workflow_run : seulement pour un push sur master du même dépôt (filtre du job).
+# - pull_request : essai à blanc (valide le workflow avant fusion), filtré par chemins ; affiche en plus le
+#   dernier run de la branche de la PR.
+# - Le contenu des artefacts est une donnée non fiable : lu par JSON.parse dans dashboard.js uniquement,
+#   jamais injecté dans une expression `${{ }}` ni dans un shell.
+
+name: Coverage Dashboard
+
+on:
+  workflow_run:
+    workflows:
+      - Build Domoticz ARM Docker Image
+      - Build Tydom Bridge ARM64 Docker Image
+    types: [ completed ]
+  workflow_dispatch:
+  pull_request:
+    branches: [ master ]
+    paths:
+      - .github/scripts/coverage/**
+      - .github/workflows/coverage-dashboard.yml
+      - domoticz/tests/tools/**
+
+permissions: {}
+
+jobs:
+  dashboard:
+    name: Tableau de bord de couverture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: >-
+      ${{ github.event_name != 'workflow_run'
+      || (github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'master'
+      && github.event.workflow_run.head_repository.full_name == github.repository) }}
+    permissions:
+      contents: read
+      actions: read
+    # Au niveau du job : un run ignoré par le filtre n'entre pas dans le groupe et n'annule pas un run master en attente.
+    concurrency:
+      group: coverage-dashboard-${{ github.event_name == 'pull_request' && github.ref || 'master' }}
+      cancel-in-progress: false
+    steps:
+      - 
+        name: Checkout the code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - 
+        name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+      - 
+        name: Test coverage scripts
+        run: node --test .github/scripts/coverage/
+      - 
+        name: Build coverage dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/coverage/dashboard.js --out coverage-dashboard
+      - 
+        name: Upload coverage dashboard
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-dashboard
+          path: coverage-dashboard/
+          if-no-files-found: warn
+          retention-days: 90

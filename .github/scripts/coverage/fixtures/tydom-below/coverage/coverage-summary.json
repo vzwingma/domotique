@@ -1,0 +1,20 @@
+{
+  "total": {
+    "lines": { "total": 132, "covered": 120, "skipped": 0, "pct": 90.91 },
+    "statements": { "total": 157, "covered": 149, "skipped": 0, "pct": 94.9 },
+    "functions": { "total": 29, "covered": 25, "skipped": 0, "pct": 86.21 },
+    "branches": { "total": 41, "covered": 39, "skipped": 0, "pct": 95.12 }
+  },
+  "app.js": {
+    "lines": { "total": 120, "covered": 111, "skipped": 0, "pct": 92.5 },
+    "statements": { "total": 145, "covered": 140, "skipped": 0, "pct": 96.55 },
+    "functions": { "total": 27, "covered": 24, "skipped": 0, "pct": 88.89 },
+    "branches": { "total": 41, "covered": 39, "skipped": 0, "pct": 95.12 }
+  },
+  "lib/b.js": {
+    "lines": { "total": 12, "covered": 9, "skipped": 0, "pct": 75 },
+    "statements": { "total": 12, "covered": 9, "skipped": 0, "pct": 75 },
+    "functions": { "total": 2, "covered": 1, "skipped": 0, "pct": 50 },
+    "branches": { "total": 0, "covered": 0, "skipped": 0, "pct": 100 }
+  }
+}

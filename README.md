@@ -115,9 +115,9 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 #### Tests et couverture (périmètre : scripts dzVents, `domoticz/scripts/dzVents/`)
 
 - **Commande locale** (Linux / WSL, Lua 5.3, busted et luacov) : `cd domoticz/tests && busted`. Prérequis, couverture, structure et pièges : [`domoticz/tests/README.md`](domoticz/tests/README.md).
-- **CI** : le job `test-dzvents` de [`build-domoticz.yml`](.github/workflows/build-domoticz.yml) publie le résumé « Tests et couverture : dzVents (Lua) » dans le *Job Summary* et l'artefact `dzvents-coverage` (14 jours). Un test en échec fait échouer le job, donc **`build-push-domoticz` n'est pas exécuté** : l'image Domoticz n'est pas publiée.
+- **CI** : le job `test-dzvents` de [`build-domoticz.yml`](.github/workflows/build-domoticz.yml) publie le résumé « Tests et couverture : dzVents (Lua) » (tableau par fichier avec statut, voir [Tableau de bord de couverture](#tableau-de-bord-de-couverture)) dans le *Job Summary* et l'artefact `dzvents-coverage` (90 jours sur `master`, 14 jours ailleurs ; il contient `component-summary.json`). Un test en échec fait échouer le job, donc **`build-push-domoticz` n'est pas exécuté** : l'image Domoticz n'est pas publiée.
 - **Couverture** : lignes uniquement, **sans seuil**, étiquetée « composant dzVents » ; le tableau par fichier est à lire plutôt que le total (les flux de bout en bout ne sont pas encore testés). Elle n'est **jamais additionnée** à la couverture du bridge Tydom ; SonarCloud ne porte que `tydom-bridge`.
-- Décision : [ADR 011](docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md).
+- Décisions : [ADR 011](docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md) (tests), [ADR 012](docs/adr/012-tableau-de-bord-couverture-github-actions.md) (tableau de bord).
 
 ### Passerelle TYDOM
 
@@ -129,16 +129,32 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 #### Tests et couverture (périmètre : `tydom-bridge/app.js` uniquement)
 
 - **Commande locale** : `npm run test:coverage --prefix tydom-bridge` ; les résultats sont écrits dans `tydom-bridge/coverage/` (`lcov.info`, `coverage-summary.json`, `jest-results.json`, sans rapport HTML ; dossier ignoré par git).
-- **CI** : le job `test` de [`build-tydom.yml`](.github/workflows/build-tydom.yml) publie un résumé dans le *Job Summary* GitHub Actions et l'artefact `tydom-bridge-coverage` (14 jours) ; le job `scan-sonar` transmet le LCOV à [SonarCloud](https://sonarcloud.io/dashboard?id=tydom_bridge) (projet `tydom_bridge`).
+- **CI** : le job `test` de [`build-tydom.yml`](.github/workflows/build-tydom.yml) publie un résumé (tableau par fichier avec statut, métriques et seuils, voir [Tableau de bord de couverture](#tableau-de-bord-de-couverture)) dans le *Job Summary* GitHub Actions et l'artefact `tydom-bridge-coverage` (90 jours sur `master`, 14 jours ailleurs ; il contient `component-summary.json`) ; le job `scan-sonar` transmet le LCOV à [SonarCloud](https://sonarcloud.io/dashboard?id=tydom_bridge) (projet `tydom_bridge`).
 - **Seuils bloquants (Jest)** : `coverageThreshold.global` dans [`tydom-bridge/jest.config.js`](tydom-bridge/jest.config.js) = lignes 93 %, instructions 93 %, branches 93 %, fonctions 84 %. Ils ne s'appliquent qu'avec `npm run test:coverage` (pas avec `npm test`) ; en CI, un seuil non atteint fait échouer le job `test`, donc `scan-sonar`, `build-tydom` et la publication de l'image `latest` ne s'exécutent pas (le résumé et l'artefact restent publiés).
 - **Cliquet** : seuil = mesure arrondie à l'entier inférieur − 2 points, relevé à chaque lot de tests ; toute baisse doit être justifiée dans la PR. Détail (relèvement, dérogation, non-couverts acceptés) : [`tydom-bridge/README.md`](tydom-bridge/README.md#couverture).
 - **Référence** : la mesure Jest fait foi ; SonarCloud reste **informatif** (Quality Gate partagée inchangée, sans condition de couverture).
 - **Limites** : seul `tydom-bridge/app.js` est mesuré ici. Les scripts dzVents ont leur propre suite et leur propre mesure (section « DomoticZ » ci-dessus, non additionnée) ; les plugins Python et les configurations Docker ne sont ni testés ni mesurés : ce taux n'est **pas** une couverture globale du dépôt.
-- Décisions : [ADR 009](docs/adr/009-visibilite-tests-couverture-par-composant.md) (visibilité) puis [ADR 010](docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md) (seuils à cliquet).
+- Décisions : [ADR 009](docs/adr/009-visibilite-tests-couverture-par-composant.md) (visibilité), [ADR 010](docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md) (seuils à cliquet) puis [ADR 012](docs/adr/012-tableau-de-bord-couverture-github-actions.md) (tableau de bord).
 
 ### Proxy HTTPD
 
 [![Build httpd ARM Docker Image](https://github.com/vzwingma/domotique/actions/workflows/build-httpd.yml/badge.svg?branch=master)](https://github.com/vzwingma/domotique/blob/master/.github/workflows/build-httpd.yml)
+
+### Tableau de bord de couverture
+
+[![Coverage Dashboard](https://github.com/vzwingma/domotique/actions/workflows/coverage-dashboard.yml/badge.svg?branch=master)](https://github.com/vzwingma/domotique/actions/workflows/coverage-dashboard.yml)
+
+Le workflow [**Coverage Dashboard**](https://github.com/vzwingma/domotique/actions/workflows/coverage-dashboard.yml) ([`coverage-dashboard.yml`](.github/workflows/coverage-dashboard.yml)) affiche, dans le *résumé* de son dernier run, la couverture des deux composants testés côte à côte : **dzVents** (Lua) et **tydom-bridge** (Node.js). Ouvrir le dernier run du workflow, puis sa page de résumé ; le même contenu est dans l'artefact `coverage-dashboard` (`dashboard.md` + `dashboard.json`, 90 jours).
+
+- **Déclenchement** : à la fin des workflows « Build Domoticz ARM Docker Image » et « Build Tydom Bridge ARM64 Docker Image » sur un *push* de `master` (même dépôt uniquement), à la demande (`workflow_dispatch`), et sur les PR qui modifient le tableau de bord (`.github/scripts/coverage/**`, `coverage-dashboard.yml`, `domoticz/tests/tools/**`) en **essai à blanc** : le run affiche alors aussi le dernier run de la branche de la PR ; relancer le run une fois les builds terminés pour voir les chiffres du commit courant. Le premier déclenchement par `workflow_run` n'a lieu qu'après la fusion du workflow sur `master` : jusqu'à un premier run `push` de `master` au format v1, la colonne `master` affiche « indisponible ».
+- **Lecture** : pour chaque composant, un en-tête (sha court, date, âge des données, conclusion du build, lien vers le run), puis un tableau au format de la section « Summary » de `luacov.report.out` : **Fichier | Lignes couvertes | Manquées | Couverture | Statut**, tri par nom de fichier, ligne **Total**. Pour `tydom-bridge`, s'ajoute le tableau **Lignes / Branches / Fonctions / Instructions** avec le seuil de [`tydom-bridge/jest.config.js`](tydom-bridge/jest.config.js) et la marge.
+- **Statut par paliers** : 🟢 ≥ 80 % · 🟡 50–79.99 % · 🟠 >0–49.99 % · ⚪ 0 % (non testé).
+- **Badge** : image shields.io **statique** par composant (« dzVents · lignes », « tydom-bridge · lignes »), présente dans les résumés uniquement ; elle ne se met pas à jour dans un `README` (pas de GitHub Pages ni d'endpoint hébergé).
+- **Fraîcheur** : ⚠️ si les données ont plus de 7 jours ; artefact absent ou expiré → « indisponible » (le workflow reste vert). Les artefacts `dzvents-coverage` et `tydom-bridge-coverage` (qui contiennent `component-summary.json`) sont conservés 90 jours sur `master`, 14 jours ailleurs.
+- **Pas de couverture globale** : aucun taux n'additionne les deux composants (périmètres, métriques et seuils différents) ; les plugins Python et les configurations Docker ne sont pas mesurés.
+- **Limites** : pas d'historique ni de tendance, pas de rapport HTML ; l'écart par rapport à `master` dans les PR est reporté.
+- **Format et scripts** : fichier commun `component-summary.json` v1 (schéma en tête de [`dashboard.js`](.github/scripts/coverage/dashboard.js)), produit par [`domoticz/tests/tools/coverage_summary.lua`](domoticz/tests/tools/coverage_summary.lua) (`--json`) et [`tydom-summary.js`](.github/scripts/coverage/tydom-summary.js). Les scripts Node sont sous `.github/scripts/coverage/` (jamais sous `tydom-bridge/`, que SonarCloud analyse) ; tests : `node --test .github/scripts/coverage/` (étape du workflow).
+- Décision : [ADR 012](docs/adr/012-tableau-de-bord-couverture-github-actions.md).
 
 ## Documentation
 

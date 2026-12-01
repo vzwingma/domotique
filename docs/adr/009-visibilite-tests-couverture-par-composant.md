@@ -4,7 +4,7 @@
 
 **Date :** 2026-11-29  
 **Statut :** Acceptée
-**Suite :** [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) — seuils de couverture bloquants (ratchet Jest) ; [ADR 011](011-tests-dzvents-busted-luacov-fake-domoticz.md) — tests des scripts dzVents (busted + luacov), initiative dédiée annoncée ici pour le Lua
+**Suite :** [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) — seuils de couverture bloquants (ratchet Jest) ; [ADR 011](011-tests-dzvents-busted-luacov-fake-domoticz.md) — tests des scripts dzVents (busted + luacov), initiative dédiée annoncée ici pour le Lua ; [ADR 012](012-tableau-de-bord-couverture-github-actions.md) — tableau de bord de couverture dans GitHub Actions (résumés enrichis, `component-summary.json` v1, workflow `coverage-dashboard.yml`)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---

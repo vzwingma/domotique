@@ -1,0 +1,4 @@
+ok 1 - premier test
+ok 2 - deuxième test
+ok 3 - troisième test
+1..3

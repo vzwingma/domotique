@@ -1,0 +1,7 @@
+ok 1 - premier test réussi
+not ok 2 - test en échec avec | pipe et `backtick` et <b>
+# spec/exemple_spec.lua:12: Expected objects to be equal.
+ok 3 - test ignoré # SKIP pas encore prêt
+ok 4 - test à faire # TODO plus tard
+ok 5 - cinquième test réussi
+1..5
