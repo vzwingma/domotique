@@ -133,6 +133,10 @@ Deux retours non bloquants appliqués (tests uniquement ; `app.js`, `jest.config
 - `npm run test:coverage --prefix tydom-bridge` : 64/64 ; **95,13 %** instructions (137/144), **95,12 %** branches (39/41), **86,2 %** fonctions (25/29), **95,45 %** lignes (126/132) — inchangé, aucun écart. `tydom-bridge/coverage/` supprimé.
 - Nombre de tests inchangé (64).
 
+**CI et SonarCloud (branche `test/tydom-coverage-phase1`) :**
+- Run [46602623500](https://github.com/vzwingma/domotique/actions/runs/46602623500) : ✅ tests, ✅ SonarCloud, ✅ build/vérification image ARM64 ; publication `latest` ignorée hors `master`.
+- API SonarCloud : couverture **95,4 %**, lignes 95,5 %, branches 95,1 %, 6 lignes non couvertes (contre 81,7 % et 22 sur `master`).
+
 ---
 
 ## 📊 Synthèse de Phase
