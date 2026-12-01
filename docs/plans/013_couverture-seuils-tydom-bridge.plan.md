@@ -2,9 +2,9 @@
 
 **Document :** `docs/plans/013_couverture-seuils-tydom-bridge.plan.md`
 **Date de création :** 2026-11-29
-**Statut :** 📋 Planifié — en attente du Gate #1
+**Statut :** ✅ Complété (2026-12-01) — Gates #0 à #4 ✅ GO
 **Objectif Prioritaire :** HIGH
-**ADR associé :** `docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md` — `Proposée`
+**ADR associé :** `docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md` — `Acceptée` au Gate #1
 **Plan précédent :** [012 — Visibilité des tests et de la couverture](./012_visibilite-tests-couverture.plan.md)
 
 ---
@@ -39,7 +39,7 @@ La revue automatique avant le Gate #2 porte sur le diff des tests.
 
 ## 🛠️ Phases
 
-### Phase 1 — Tests complémentaires et mesure — ⏳ Planifié
+### Phase 1 — Tests complémentaires et mesure — ✅ Complété
 **Contexte :** couvrir les zones atteignables sans modifier `app.js` et mesurer la base qui fixera les seuils.
 **Critères de réussite :**
 - ✅ Les 33 tests existants restent verts et inchangés dans leur intention.
@@ -77,7 +77,7 @@ La revue automatique avant le Gate #2 porte sur le diff des tests.
 - **Couvrir :** `npm test` et `npm run test:coverage --prefix tydom-bridge` (3 exécutions), quatre métriques Jest, lignes restantes non couvertes et justification.
 - **Acceptation :** seuils proposés selon la règle (entier inférieur − 2), jamais sous la base de départ.
 
-### Phase 2 — Seuils bloquants — ⏳ Planifié
+### Phase 2 — Seuils bloquants — ✅ Complété
 **Contexte :** figer les seuils validés au Gate #2.
 **Critères de réussite :**
 - ✅ `coverageThreshold.global` présent avec les valeurs validées.
@@ -96,7 +96,7 @@ La revue automatique avant le Gate #2 porte sur le diff des tests.
 - **Couvrir :** seuil temporairement porté à 100 en local (non commité) : code de sortie ≠ 0 et message Jest ; run CI de la branche : jobs verts, résumé, artefact et mesure SonarCloud.
 - **Acceptation :** preuves de blocage local et run CI vert.
 
-### Phase 3 — Documentation — ⏳ Planifié
+### Phase 3 — Documentation — ✅ Complété
 **Contexte :** remplacer « aucun seuil bloquant » par la règle de cliquet.
 **Critères de réussite :**
 - ✅ Seuils, règle de relèvement et procédure de dérogation documentés.
@@ -156,4 +156,7 @@ Phase 3 (docs)            → Gate #4
 | Gate | Date | Objet | Décision 👤 | Notes |
 |---|---|---|---|---|
 | #0 | 2026-11-29 | Choix de solution | ✅ GO | A (tests seuls) + S4 (cliquet Jest, Sonar informatif), phases séparées. Options `coverageProvider` explicite et ligne « Seuils » au résumé CI écartées. |
-| #1 | — | Validation plan | ⏳ En attente | — |
+| #1 | 2026-12-01 | Validation plan | ✅ GO | ADR 010 acceptée. Phase 1 lancée (🟢 QALvin). |
+| #2 | 2026-12-01 | Validation tests et choix des seuils | ✅ GO | 64/64 tests, 6 ordres aléatoires verts ; Jest 95,13 / 95,12 / 86,2 / 95,45 ; Sonar branche 95,4 % ; code-review : 0 bloquant, 2 mineurs corrigés. Seuils retenus : lignes 93, instructions 93, branches 93, fonctions 84. |
+| #3 | 2026-12-01 | Validation seuils | ✅ GO | Blocage local prouvé (functions=100 → sortie 1) ; `npm test` non impacté ; run 46603769270 vert ; Sonar branche 95,4 %. Arrêt de chaîne CI prouvé par lecture des `needs`. |
+| #4 | 2026-12-01 | Validation documentation | ✅ GO | README, README bridge, consignes DEV/QA, ADR 009/010, plan et index synchronisés ; PR #248 verte. Plan clôturé. |

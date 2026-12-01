@@ -142,8 +142,23 @@ npm run test:coverage --prefix tydom-bridge   # depuis la racine du dépôt
 - **Périmètre** : uniquement `app.js` (`collectCoverageFrom` dans [`jest.config.js`](jest.config.js)). Les scripts dzVents (Lua) du dépôt ne sont ni testés ni mesurés : ce taux n'est pas une couverture globale.
 - **Résultats locaux** : `coverage/lcov.info`, `coverage/coverage-summary.json` et `coverage/jest-results.json` (pas de rapport HTML). Le dossier `coverage/` est ignoré par git.
 - **CI** ([`build-tydom.yml`](../.github/workflows/build-tydom.yml)) : le job `test` publie un résumé (tests réussis, lignes, branches, fonctions, instructions) dans le *Job Summary* GitHub Actions et l'artefact `tydom-bridge-coverage` (14 jours) ; le job `scan-sonar` envoie `coverage/lcov.info` à [SonarCloud](https://sonarcloud.io/dashboard?id=tydom_bridge) (`jest.config.js` est exclu de la couverture Sonar).
-- **Seuils** : aucun seuil bloquant pour l'instant (`jest.config.js` n'en définit pas) ; ils seront fixés après observation des valeurs SonarCloud.
-- Décision : [ADR 009](../docs/adr/009-visibilite-tests-couverture-par-composant.md).
+- **Seuils bloquants** : `coverageThreshold.global` de [`jest.config.js`](jest.config.js), appliqué uniquement par `npm run test:coverage` (pas par `npm test`).
+
+  | Métrique | Seuil | Mesure de référence (`app.js`) |
+  |---|---|---|
+  | Lignes | 93 % | 95,45 % |
+  | Instructions | 93 % | 95,13 % |
+  | Branches | 93 % | 95,12 % |
+  | Fonctions | 84 % | 86,2 % (25/29) |
+
+  En CI, un seuil non atteint fait échouer le job `test` : `scan-sonar`, `build-tydom` et `publish-tydom` (image `latest`) ne s'exécutent pas. Le résumé et l'artefact sont publiés malgré tout (`if: always()`) pour le diagnostic.
+- **Référence Jest, Sonar informatif** : la mesure Jest fait foi et seule elle bloque. SonarCloud (branche à ≈ 95,4 %, 6 lignes non couvertes) est un indicateur ; sa Quality Gate « Budget-Quality Gate » est partagée par l'organisation, non versionnée et sans condition de couverture : elle n'est pas modifiée.
+- **Règle de cliquet** ([ADR 010](../docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md)) : seuil = mesure arrondie à l'entier inférieur − 2 points.
+  - *Relèvement* : à chaque lot de tests, mesurer avec `npm run test:coverage`, recalculer la règle et relever les valeurs de `jest.config.js` dans le même changement.
+  - *Dérogation* : abaisser un seuil (ou contourner la règle) est exceptionnel et doit être justifié dans la description de la PR, pour rester visible en revue.
+  - *Marge* : elle est d'un seul élément sur les fonctions (une fonction perdue : 24/29 = 82,76 % < 84 %) et les branches. Toute nouvelle fonction ou branche de `app.js` doit donc être testée.
+- **Non couvert, accepté** : le bootstrap `require.main === module` (`app.listen`, non exécutable sous Jest), `webServer.close` dans l'arrêt propre (`webServer` vaut `null` sous Jest) et le `.catch` de `POST /reconnect` (inatteignable, `connectTydom` ne rejette jamais). Aucun `istanbul ignore` n'est utilisé.
+- Décisions : [ADR 009](../docs/adr/009-visibilite-tests-couverture-par-composant.md) (visibilité) puis [ADR 010](../docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md) (seuils à cliquet).
 
 ---
 

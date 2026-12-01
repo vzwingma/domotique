@@ -123,9 +123,11 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 
 - **Commande locale** : `npm run test:coverage --prefix tydom-bridge` ; les résultats sont écrits dans `tydom-bridge/coverage/` (`lcov.info`, `coverage-summary.json`, `jest-results.json`, sans rapport HTML ; dossier ignoré par git).
 - **CI** : le job `test` de [`build-tydom.yml`](.github/workflows/build-tydom.yml) publie un résumé dans le *Job Summary* GitHub Actions et l'artefact `tydom-bridge-coverage` (14 jours) ; le job `scan-sonar` transmet le LCOV à [SonarCloud](https://sonarcloud.io/dashboard?id=tydom_bridge) (projet `tydom_bridge`).
-- **Seuils** : aucun seuil de couverture bloquant pour l'instant ; ils seront définis après observation des valeurs SonarCloud.
+- **Seuils bloquants (Jest)** : `coverageThreshold.global` dans [`tydom-bridge/jest.config.js`](tydom-bridge/jest.config.js) = lignes 93 %, instructions 93 %, branches 93 %, fonctions 84 %. Ils ne s'appliquent qu'avec `npm run test:coverage` (pas avec `npm test`) ; en CI, un seuil non atteint fait échouer le job `test`, donc `scan-sonar`, `build-tydom` et la publication de l'image `latest` ne s'exécutent pas (le résumé et l'artefact restent publiés).
+- **Cliquet** : seuil = mesure arrondie à l'entier inférieur − 2 points, relevé à chaque lot de tests ; toute baisse doit être justifiée dans la PR. Détail (relèvement, dérogation, non-couverts acceptés) : [`tydom-bridge/README.md`](tydom-bridge/README.md#couverture).
+- **Référence** : la mesure Jest fait foi ; SonarCloud reste **informatif** (Quality Gate partagée inchangée, sans condition de couverture).
 - **Limites** : seul `tydom-bridge/app.js` est mesuré. Les scripts dzVents (Lua), les plugins Python et les configurations Docker ne sont ni testés ni mesurés : ce taux n'est **pas** une couverture globale du dépôt.
-- Décision : [ADR 009](docs/adr/009-visibilite-tests-couverture-par-composant.md).
+- Décisions : [ADR 009](docs/adr/009-visibilite-tests-couverture-par-composant.md) (visibilité) puis [ADR 010](docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md) (seuils à cliquet).
 
 ### Proxy HTTPD
 

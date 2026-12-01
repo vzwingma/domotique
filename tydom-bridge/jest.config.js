@@ -9,8 +9,12 @@ module.exports = {
     // flag --runInBand passé dans le script npm test.
 
     // Couverture (activée par `npm run test:coverage` uniquement) : périmètre
-    // limité à app.js, sans seuil bloquant ni rapport HTML.
+    // limité à app.js, seuils bloquants à cliquet (mesure arrondie à l'entier
+    // inférieur − 2 points, relevés à chaque lot, ADR 010), sans rapport HTML.
     collectCoverageFrom: ['app.js'],
     coverageDirectory: 'coverage',
     coverageReporters: ['text-summary', 'lcovonly', 'json-summary'],
+    coverageThreshold: {
+        global: { lines: 93, statements: 93, branches: 93, functions: 84 },
+    },
 };
