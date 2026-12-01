@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/015_tableau-de-bord-couverture.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** 🔄 En cours (Phase 1)
+**Statut :** 🔄 En cours (Phase 2)
 **Objectif Prioritaire :** MEDIUM
 **ADR associé :** `docs/adr/012-tableau-de-bord-couverture-github-actions.md` — `Acceptée` (Gate #1)
 **Plan précédent :** [014 — Socle de tests des scripts dzVents](./014_socle-tests-dzvents.plan.md)
@@ -88,7 +88,7 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
   - contenu des artefacts parsé en Node uniquement, jamais injecté dans `${{ }}` ni dans le shell.
 - **Acceptation :** essai à blanc vert sur la PR ; les chiffres affichés égalent ceux des résumés des builds pour le même sha.
 
-### Phase 2 — Tests et validation — ⏳ Planifié
+### Phase 2 — Tests et validation — 🔄 En cours
 **Contexte :** valider les trois scripts sur des fichiers d'exemple, sans réseau, et la sécurité du workflow.
 **Critères de réussite :**
 - ✅ Tests verts en local et en CI ; régressions détectées (mutation).
@@ -178,4 +178,5 @@ Après fusion sur `master` : premier déclenchement réel par `workflow_run` à 
 | Gate | Date | Objet | Décision 👤 | Notes |
 |---|---|---|---|---|
 | #0 | 2026-12-01 | Choix de solution | ✅ GO | B + C retenus ; A (SonarCloud Lua) et D (Pages) écartés ; écart vs `master` reporté ; badges pour les deux composants, paliers 80/50/1/0 validés ; format « Summary » de `luacov.report.out` ; démarrage après clôture du plan 014. |
-| #1 | 2026-12-01 | Validation plan | ✅ GO | PR #251 ; ADR 012 → Acceptée (tri par nom aligné sur le format luacov) ; Phase 1 lancée (🔵 DEVon). |
+| #1 | 2026-12-01 | Validation plan | ✅ GO | PR #251 ; ADR 012 → Acceptée (tri par nom aligné sur le format luacov) ; Phase 1 lancée (🔵 DEVon). 👤 autorise ensuite l'enchaînement de toutes les étapes (« tu peux engager toutes les étapes ») : gates suivants consignés sur preuves, arrêt en cas de blocage. |
+| #2 | 2026-12-01 | Validation code phase 1 | ✅ GO (délégation 👤) | busted 286/286, Total 820/630/56.55 % = luacov ; jest 64 verts, 126/132 = coverage-summary.json ; actionlint 0 ; CI PR verte (builds, essai à blanc 46640233013, Sonar, CodeQL). Code-review : 0 bloquant, 1 non bloquant corrigé (concurrency déplacée au niveau du job, groupe distinct pour les PR). Phase 2 lancée (🟢 QALvin). |

@@ -25,10 +25,6 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: coverage-dashboard
-  cancel-in-progress: false
-
 jobs:
   dashboard:
     name: Tableau de bord de couverture
@@ -42,6 +38,10 @@ jobs:
     permissions:
       contents: read
       actions: read
+    # Au niveau du job : un run ignoré par le filtre n'entre pas dans le groupe et n'annule pas un run master en attente.
+    concurrency:
+      group: coverage-dashboard-${{ github.event_name == 'pull_request' && github.ref || 'master' }}
+      cancel-in-progress: false
     steps:
       - 
         name: Checkout the code

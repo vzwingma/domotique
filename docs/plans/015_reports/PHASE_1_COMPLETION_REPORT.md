@@ -120,3 +120,7 @@ Chiffres CI (artefacts téléchargés) : dzVents 820/1450, 56.55 %, 286 tests, 3
 - `docs/plans/README.md` non modifié (statut global du plan inchangé : 🔄 En cours).
 **❓ Questions pour 👤 :** —
 **Prochaine phase :** Phase 2 (🟢 QALvin) après validation 👤 (Gate #2)
+
+## 🔍 Revue automatique (avant Gate #2)
+
+- Code-review : 0 bloquant ; 1 non bloquant corrigé par MAINa — `concurrency` déplacée du workflow vers le job `dashboard` de `coverage-dashboard.yml` (un run ignoré par le filtre `workflow_run` n'annule plus un run master en attente), groupe distinct pour les essais à blanc de PR. actionlint : 0 anomalie.
