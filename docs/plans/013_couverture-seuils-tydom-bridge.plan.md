@@ -77,7 +77,7 @@ La revue automatique avant le Gate #2 porte sur le diff des tests.
 - **Couvrir :** `npm test` et `npm run test:coverage --prefix tydom-bridge` (3 exécutions), quatre métriques Jest, lignes restantes non couvertes et justification.
 - **Acceptation :** seuils proposés selon la règle (entier inférieur − 2), jamais sous la base de départ.
 
-### Phase 2 — Seuils bloquants — 🔄 En cours
+### Phase 2 — Seuils bloquants — ✅ Complété
 **Contexte :** figer les seuils validés au Gate #2.
 **Critères de réussite :**
 - ✅ `coverageThreshold.global` présent avec les valeurs validées.
