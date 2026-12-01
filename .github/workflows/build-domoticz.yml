@@ -116,7 +116,7 @@ jobs:
         name: Publish test and coverage summary
         if: always()
         working-directory: domoticz/tests
-        run: lua5.3 tools/coverage_summary.lua >> "$GITHUB_STEP_SUMMARY"
+        run: lua5.3 tools/coverage_summary.lua --json coverage/component-summary.json >> "$GITHUB_STEP_SUMMARY"
       - 
         name: Upload coverage report
         if: always()
@@ -125,7 +125,7 @@ jobs:
           name: dzvents-coverage
           path: domoticz/tests/coverage/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: ${{ github.ref == 'refs/heads/master' && 90 || 14 }}
   # Push image to DockerHub
   build-push-domoticz:
     name: Build and Push ARM Docker Image

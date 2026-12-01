@@ -41,7 +41,7 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 
 ## 🛠️ Phases
 
-### Phase 1 — Résumés enrichis et tableau de bord — 🔄 En cours
+### Phase 1 — Résumés enrichis et tableau de bord — ✅ Complété — Gate #2 en attente
 **Contexte :** `domoticz/tests/tools/coverage_summary.lua` produit déjà un tableau par fichier ; le résumé `tydom-bridge` est un script Node inline dans `build-tydom.yml` (texte « aucune couverture dzVents » devenu faux). Artefacts conservés 14 j. `workflow_run` ne se déclenche qu'une fois le workflow présent sur `master` : avant fusion, validation par essai à blanc sur `pull_request`.
 **Critères de réussite :**
 - ✅ Les deux builds publient le tableau cible, le badge et `component-summary.json` v1 ; comportement « fichier absent → message, code 0 » conservé.
@@ -49,6 +49,7 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 - ✅ Aucun fichier ajouté sous `tydom-bridge/` ; `jest.config.js`, seuils et config SonarCloud inchangés ; aucun fichier sous `domoticz/scripts/dzVents/` modifié.
 
 #### T1.1 - Enrichir le résumé dzVents
+- **Statut :** ✅ Complété
 - **Agent :** 🔵 DEVon
 - **Fichier(s) :** `domoticz/tests/tools/coverage_summary.lua`, `.github/workflows/build-domoticz.yml`
 - **Implémenter :**
@@ -59,6 +60,7 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 - **Acceptation :** total identique à `luacov.report.out` ; JSON v1 valide ; rapport absent → message et code 0.
 
 #### T1.2 - Extraire et enrichir le résumé tydom-bridge
+- **Statut :** ✅ Complété
 - **Agent :** 🔵 DEVon
 - **Fichier(s) :** `.github/scripts/coverage/tydom-summary.js` (nouveau), `.github/workflows/build-tydom.yml`
 - **Implémenter :**
@@ -68,12 +70,14 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 - **Acceptation :** valeurs identiques à `coverage-summary.json` ; SonarCloud reçoit toujours `lcov.info`.
 
 #### T1.3 - Format commun `component-summary.json` v1
+- **Statut :** ✅ Complété
 - **Agent :** 🔵 DEVon
 - **Fichier(s) :** produits par T1.1 et T1.2 (schéma documenté en tête de `.github/scripts/coverage/dashboard.js`)
 - **Implémenter :** `schemaVersion: 1`, `component`, `label`, `scope`, `tool`, `tests {passed, failed, skipped, total} | null`, `coverage.lines {covered, total, pct}` (+ `branches`, `functions`, `statements` pour tydom, `null` pour dzVents), `thresholds | null`, `files[] {path, covered, missed, pct}`, `git {sha, ref}`, `run {id, url}`, `generatedAt`.
 - **Acceptation :** les deux producteurs écrivent le même schéma.
 
 #### T1.4 - Workflow de tableau de bord
+- **Statut :** ✅ Complété (preuve CI de l'essai à blanc : voir rapport de phase)
 - **Agent :** 🔵 DEVon
 - **Fichier(s) :** `.github/scripts/coverage/dashboard.js` (nouveau), `.github/workflows/coverage-dashboard.yml` (nouveau)
 - **Implémenter :**
