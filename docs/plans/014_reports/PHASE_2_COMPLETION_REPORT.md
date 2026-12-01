@@ -5,6 +5,7 @@
 **Date Début :** 2026-12-01
 **Date Fin :** 2026-12-01
 **Statut :** ✅ COMPLÉTÉE — validation 👤 en attente (Gate #3)
+**Total de cas :** 268 (266 livrés au commit `c4a4f23` + 2 ajoutés par les corrections post-revue, voir § Corrections post-revue)
 
 ---
 
@@ -15,7 +16,7 @@
 **Statut :** ✅ DONE
 
 **Fichiers créés / modifiés :**
-- `domoticz/tests/spec/scripts_shape_spec.lua` — 103 cas : 7 rédigés à la main (découverte : 2 cas, 32 scripts et scripts structurants ; validateur de timers : 3 cas ; détection de globales : 2 cas) et 96 générés (3 par script découvert via `loader.listScripts()` : 32 × 3)
+- `domoticz/tests/spec/scripts_shape_spec.lua` — 103 cas (inchangé après revue : les cas ajoutés étendent les listes des cas existants) : 7 rédigés à la main (découverte : 2 cas, 32 scripts et scripts structurants ; validateur de timers : 3 cas ; détection de globales : 2 cas) et 96 générés (3 par script découvert via `loader.listScripts()` : 32 × 3)
 - `domoticz/tests/support/spec_support.lua` — **ajout non prévu au plan** : utilitaires partagés par les specs (`seedRandom()` avec graine 20260101, `isUuidShape`, `findUuid`, `UUID_PATTERN`, `isValidTimer`, `readScript`, `logsAtLevel`, `anyLogContains`)
 
 **Résultats (preuves) :**
@@ -55,13 +56,13 @@
 **Statut :** ✅ DONE
 
 **Fichiers créés / modifiés :**
-- `domoticz/tests/spec/device_label_scene_phase_spec.lua` — 22 cas
+- `domoticz/tests/spec/device_label_scene_phase_spec.lua` — 24 cas (22 + 2 après revue)
 
 **Résultats (preuves) :**
 - Boot : les 8 phases valides sont restaurées depuis le device `Phase` ; absent, vide, `nil` ou inconnu → `Inconnue` : ✅ atteint — runtime.
 - Événement `Scene Phase` : écrit `globalData.scenePhase`, `updateText` du device, uuid présent : ✅ atteint — runtime.
 - **Invariant DEV-2 croisé** : ✅ atteint — runtime. Quatre listes comparées, aucune recopiée en dur : `validPhases` (sondage du boot par une phase candidate), phases pour lesquelles `getMomentJournee` est non nil, `Config_check.requiredScenes` (lu via un faux `dz.scenes` espion), `on.scenes` des scripts `Scene_*`.
-- Contrôle du contrôle : ✅ atteint — runtime : une copie temporaire de `Device_Label_Scene_Phase` sans `Nuit 2` fait échouer l'invariant (voir mutations).
+- Contrôle du contrôle : ✅ atteint — runtime : une copie temporaire de `Device_Label_Scene_Phase` sans `Nuit 2` fait échouer l'invariant (voir mutations) ; **après revue**, une copie avec une phase **ajoutée** (`Matin`) rompt aussi l'invariant (voir § Corrections post-revue).
 
 ---
 
@@ -159,6 +160,42 @@ Retour à l'état initial : `git diff --stat -- domoticz/scripts/dzVents _docker
 
 ---
 
+## 🔧 Corrections post-revue (2 findings non bloquants)
+
+Constat de départ : 266/266 verts en CI (commit `c4a4f23`). Aucun fichier sous `domoticz/scripts/dzVents`, `_docker`, `.github` modifié (`git diff --stat` vide). Fichiers touchés : `tests/spec/device_label_scene_phase_spec.lua`, `tests/spec/scripts_shape_spec.lua`, `tests/support/spec_support.lua`.
+
+**Finding 1 — l'invariant DEV-2 ne détectait que la suppression d'une phase.**
+- Cause : `universe()` ne contenait que les scènes de `Config_check`, celles des `Scene_*` et 4 leurres ; une phase ajoutée à `validPhases` ou à `global_data` n'était jamais sondée.
+- Correctif : `universe()` ajoute désormais toutes les phases lues **dans le code** (`phasesDeclaredInCode` : clés `['…'] = true` du bloc `validPhases = { … }` de `Device_Label_Scene_Phase.lua` + littéraux `scenePhase == '…'` de `global_data.lua`, via `support.readScript`). `boot()` / `validPhasesFromBoot()` acceptent un script de référence (chemin d'une variante hors dépôt, `os.tmpname()`, même mécanisme que le contrôle `Nuit 2`).
+- 2 cas ajoutés : « l'univers sondé contient les phases lues dans le code » (les phases du code = les 8 scènes exigées) et contrôle du contrôle « le sondage détecte une phase AJOUTÉE à validPhases » (copie avec `['Matin'] = true` : `Matin` entre dans l'univers, est restaurée au boot, et l'égalité avec les scènes exigées est rompue).
+
+**Finding 2 — `isValidTimer` rejetait des formats dzVents valides.**
+- Correctif : réécriture en grammaire `règle [between X and Y] [on <jours>]` ou `between X and Y [on <jours>]`. Suffixe ` on <jours>` valable pour **toutes** les règles (jours = `weekdays`, `weekends` ou liste `mon..sun` ; `on 1/1`, `on 1`, `on 15` restent rejetés). Ajout de `at sunrise|sunset|solarnoon`, `at HH:*`, `between X and Y` (X, Y = `HH:MM` ou `sunrise|sunset|solarnoon`, éventuellement `N minutes before|after …` ; seul ou après une règle `every …`).
+- Cas ajoutés **aux listes** des 3 cas existants (`scripts_shape_spec.lua`, donc aucun cas de plus) : formats acceptés (`at sunset`, `at sunrise`, `at solarnoon`, `at 15:*`, `every 10 minutes on mon,tue`, `every 5 minutes between 08:00 and 12:00`, `between sunset and sunrise`, `between 2 minutes after sunset and …`, etc.) ; rejets conservés + nouveaux (`every 10 minutes on 1`, `at sunset on 1/1`, `at 24:*`, `between 25:00 and 12:00`, `between sunset and noon`, `at 08:00 between … and …`…).
+- Limite : sémantique de combinaison volontairement prudente (`between` après une règle `at …` rejeté ; `on <jours>` après `between`, pas avant). À élargir si un script réel utilise une autre forme (les 32 timers actuels restent tous valides).
+
+**Preuves (WSL Ubuntu-24.04, Lua 5.3.6, busted 2.3.0, depuis `domoticz/tests/`) :**
+
+| Commande | Résultat |
+|---|---|
+| `busted -o TAP` | 268 `ok`, 0 `not ok`, `1..268`, code 0 |
+| 3 exécutions + 3 × `busted --shuffle -o TAP` | 6 × (268 ok, 0 échec, code 0) |
+| `set -o pipefail; busted --coverage -o TAP \| tee coverage/tap.txt` ; `luacov` ; `lua5.3 tools/coverage_summary.lua` | codes 0 ; `Tests réussis : 268 / 268` ; `Total 783 / 1438 (54.45 %)` (inchangé : seuls les specs et le support changent) |
+
+Mutations « phase ajoutée » (copie hors dépôt `~/dz_mut`, `DZVENTS_SCRIPTS_DIR`, supprimée ensuite) :
+
+| # | Mutation | Code | Cas en échec |
+|---|---|---:|---|
+| M5 | `['Matin'] = true` ajouté à `validPhases` | 1 | 3 : univers sondé = phases du code, `validPhases` du boot = scènes exigées, `validPhases` du boot = phases non nil de `getMomentJournee` |
+| M6 | `or scenePhase == 'Matin'` ajouté dans `getMomentJournee` (`global_data.lua`) | 1 | 3 : univers sondé = phases du code, phases à moment non nil = scènes exigées, `validPhases` du boot = phases non nil de `getMomentJournee` |
+| M2 (rejouée) | retrait de `Nuit 2` de `validPhases` | 1 | 5 (dont le contrôle « AJOUTÉE », dont le motif d'injection disparaît : assertion explicite sur le remplacement) |
+
+Avant correctif, M5 et M6 n'étaient pas sondées (phase absente de `universe()`).
+
+Limite : la détection de régression du validateur de timers n'a pas été mutée ; elle repose sur les cas de contrôle (acceptations/rejets) verts.
+
+---
+
 ## 🐞 Observations et bugs de production (aucun corrigé)
 
 | # | Constat | Gravité | Traitement dans les tests |
@@ -175,7 +212,7 @@ Retour à l'état initial : `git diff --stat -- domoticz/scripts/dzVents _docker
 
 **Tâches complétées :** 6/6
 **Critères de réussite :**
-- ✅ `busted` : 266 cas, 0 échec, stable (3 exécutions + 3 `--shuffle`) — exécution locale WSL ; CI de Phase 2 non constatée (non poussé)
+- ✅ `busted` : 268 cas (266 + 2 post-revue), 0 échec, stable (3 exécutions + 3 `--shuffle` après correctifs) — exécution locale WSL ; CI : 266/266 au commit `c4a4f23`, 268 attendus après poussée des correctifs (non commités). Les chiffres « 266 » de T2.6 décrivent l'état livré au commit `c4a4f23`.
 - ✅ Cibles de couverture : `Device_Label_Scene_Phase` 100 % (cible 100 %), `Health_check_dzVents` 100 % (≥ 90 %), `global_data` 100 % (≥ 85 %) ; total 54.45 % (sans seuil)
 - ✅ Régressions détectées : 4 mutations, chacune fait échouer ≥ 2 cas
 - ✅ Invariant DEV-2 croisé sans liste recopiée

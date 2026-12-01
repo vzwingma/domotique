@@ -5,8 +5,8 @@
 --   * isUuidShape(s)    : forme 8-4-4-4-12 hexadécimale minuscule (PAS la conformité v4 : écart connu,
 --                         helpers.uuid() ne pose ni version 4 ni variante ; voir ADR 011, Q3).
 --   * findUuid(text)    : première sous-chaîne de forme UUID d'un texte (ou nil).
---   * isValidTimer(s)   : validateur des formats `timer` dzVents acceptés (liste blanche prudente ;
---                         rejette `at HH:MM on N/M` et `at HH:MM on N`, voir copilot-instructions.md).
+--   * isValidTimer(s)   : validateur des formats `timer` dzVents acceptés (grammaire de la documentation
+--                         dzVents ; rejette `at HH:MM on N/M` et `at HH:MM on N`, voir copilot-instructions.md).
 --   * readScript(name)  : contenu texte d'un script dzVents (garde statique).
 --   * logsAtLevel(dz, level) / anyLogContains(dz, text) : lecture des journaux enregistrés par le faux.
 
@@ -55,16 +55,21 @@ local function validClock(hh, mm)
   return hh ~= nil and mm ~= nil and tonumber(hh) <= 23 and tonumber(mm) <= 59
 end
 
---- Vrai si `timer` est un format accepté. Une fonction (timer calculé) est acceptée.
--- Accepté : every minute | every N minutes | every hour | every N hours | every other|odd|even
---   minute|hour | at HH:MM[-HH:MM] | at *:MM | N minutes after|before sunrise|sunset|solarnoon |
---   at daytime|nighttime|civildaytime|civilnighttime ; les formes `at ...` acceptent
---   ` on <weekdays|weekends|mon,tue,...>`. Tout autre suffixe `on` (`on 1/1`, `on 1`) est rejeté.
-function S.isValidTimer(timer)
-  if type(timer) == 'function' then return true end
-  if type(timer) ~= 'string' then return false end
-  local text = timer:lower()
+local function isSunEvent(name)
+  return name == 'sunrise' or name == 'sunset' or name == 'solarnoon'
+end
 
+--- Borne d'un `between` : HH:MM | sunrise|sunset|solarnoon | N minutes before|after sunrise|...
+local function validBound(bound)
+  local hh, mm = bound:match('^(%d%d?):(%d%d)$')
+  if hh then return validClock(hh, mm) end
+  if isSunEvent(bound) then return true end
+  local direction, sun = bound:match('^%d+ minutes? (%a+) (%a+)$')
+  return (direction == 'before' or direction == 'after') and isSunEvent(sun)
+end
+
+--- Règle de base (sans suffixe `between` ni `on`), hors forme `between` nue.
+local function validBaseRule(text)
   if text == 'every minute' or text == 'every hour' then return true end
   if text:match('^every %d+ minutes?$') or text:match('^every %d+ hours?$') then return true end
   local parity, unit = text:match('^every (%a+) (%a+)$')
@@ -72,26 +77,63 @@ function S.isValidTimer(timer)
     return (parity == 'other' or parity == 'odd' or parity == 'even')
       and (unit == 'minute' or unit == 'hour')
   end
-  local sunEvent = text:match('^%d+ minutes? after (%a+)$') or text:match('^%d+ minutes? before (%a+)$')
-  if sunEvent ~= nil then
-    return sunEvent == 'sunrise' or sunEvent == 'sunset' or sunEvent == 'solarnoon'
+  local direction, sun = text:match('^%d+ minutes? (%a+) (%a+)$')
+  if direction ~= nil then
+    return (direction == 'before' or direction == 'after') and isSunEvent(sun)
   end
 
-  local when, onPart = text:match('^at (.-) on (.+)$')
-  if when == nil then when = text:match('^at (.+)$') end
+  local when = text:match('^at (.+)$')
   if when == nil then return false end
-  if onPart ~= nil and not validDayList(onPart) then return false end
-
-  if when == 'daytime' or when == 'nighttime' or when == 'civildaytime' or when == 'civilnighttime' then
+  if when == 'daytime' or when == 'nighttime' or when == 'civildaytime' or when == 'civilnighttime'
+    or isSunEvent(when) then
     return true
   end
   local hh, mm = when:match('^(%d%d?):(%d%d)$')
   if hh then return validClock(hh, mm) end
   local hh1, mm1, hh2, mm2 = when:match('^(%d%d?):(%d%d)%-(%d%d?):(%d%d)$')
   if hh1 then return validClock(hh1, mm1) and validClock(hh2, mm2) end
+  local hhOnly = when:match('^(%d%d?):%*$')
+  if hhOnly then return tonumber(hhOnly) <= 23 end
   local mmOnly = when:match('^%*:(%d%d)$')
   if mmOnly then return tonumber(mmOnly) <= 59 end
   return false
+end
+
+--- Vrai si `timer` est un format accepté. Une fonction (timer calculé) est acceptée.
+-- Grammaire acceptée (documentation dzVents, règles de timer) :
+--   règle [ between X and Y ] [ on <jours> ]   ou   between X and Y [ on <jours> ]
+-- * règle : every minute | every N minutes | every hour | every N hours | every other|odd|even
+--   minute|hour | N minutes after|before sunrise|sunset|solarnoon | at HH:MM[-HH:MM] | at HH:* |
+--   at *:MM | at sunrise|sunset|solarnoon | at daytime|nighttime|civildaytime|civilnighttime ;
+-- * between X and Y : X, Y = HH:MM ou sunrise|sunset|solarnoon, éventuellement `N minutes
+--   before|after` ; réservé aux règles `every ...` ou employé seul ;
+-- * on <jours> : suffixe valable pour toutes les règles ; jours = weekdays | weekends | liste de
+--   mon..sun séparés par des virgules. Tout autre jour (`on 1/1`, `on 1`, `on 15`) est rejeté.
+function S.isValidTimer(timer)
+  if type(timer) == 'function' then return true end
+  if type(timer) ~= 'string' then return false end
+  local text = timer:lower()
+
+  -- Suffixe ` on <jours>` (toutes règles).
+  local rest, days = text:match('^(.-) on (.+)$')
+  if rest == nil then rest = text else
+    if not validDayList(days) then return false end
+  end
+
+  -- Suffixe ` between X and Y`, ou règle `between X and Y` seule.
+  local base, range = rest:match('^(.-) between (.+)$')
+  if base == nil then
+    range = rest:match('^between (.+)$')
+    if range ~= nil then base = '' else base = rest end
+  end
+  if range ~= nil then
+    local from, to = range:match('^(.-) and (.+)$')
+    if from == nil or not validBound(from) or not validBound(to) then return false end
+    if base == '' then return true end
+    return base:match('^every ') ~= nil and validBaseRule(base)
+  end
+
+  return validBaseRule(base)
 end
 
 -- ---------------------------------------------------------------------------------------------

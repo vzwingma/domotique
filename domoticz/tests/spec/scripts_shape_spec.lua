@@ -75,21 +75,36 @@ describe('T2.1 — contrôle de forme des scripts dzVents', function()
         'every 30 minutes', '30 minutes after sunrise', '10 minutes before sunset', 'at 08:00 on weekdays',
         'at 08:00 on weekends', 'at 08:00 on mon,tue,wed,thu,fri', 'at *:15', 'at 06:00-08:00',
         'every other hour', 'at nighttime',
+        -- formes nues sunrise/sunset/solarnoon, HH:*, suffixe `on <jours>` généralisé, between
+        'at sunset', 'at sunrise', 'at solarnoon', 'at 15:*', 'at sunset on weekdays',
+        'every 10 minutes on mon,tue', 'every minute on weekends', '10 minutes before sunset on sat,sun',
+        'every 5 minutes between 08:00 and 12:00', 'every 5 minutes between sunset and sunrise',
+        'between sunset and sunrise', 'between 08:00 and 12:00',
+        'every 5 minutes between 2 minutes after sunset and 10 minutes before sunrise',
+        'every hour between solarnoon and 18:00 on weekdays',
       }) do
         assert.is_true(support.isValidTimer(timer), 'devrait être valide : ' .. timer)
       end
       assert.is_true(support.isValidTimer(function() return true end), 'un timer calculé est accepté')
     end)
 
-    it('rejette `on N/M` et `on N` (crash au chargement dans Domoticz)', function()
+    it('rejette `on N/M` et `on N` (crash au chargement dans Domoticz), quelle que soit la règle', function()
       assert.is_false(support.isValidTimer('at 00:05 on 1/1'))
       assert.is_false(support.isValidTimer('at 00:10 on 1'))
       assert.is_false(support.isValidTimer('at 08:00 on 15'))
+      assert.is_false(support.isValidTimer('every 10 minutes on 1'))
+      assert.is_false(support.isValidTimer('at sunset on 1/1'))
+      assert.is_false(support.isValidTimer('every 5 minutes between 08:00 and 12:00 on 15'))
     end)
 
     it('rejette les formats mal formés ou non textuels', function()
       for _, timer in ipairs({ '', 'at 25:00', 'at 08:60', 'at 8h00', 'every', 'every x minutes',
-                               'at 08:00 on funday', 'at 08:00 on ', 'daily', 'every other week' }) do
+                               'at 08:00 on funday', 'at 08:00 on ', 'daily', 'every other week',
+                               'at 24:*', 'at midnight', 'every 5 minutes on mon,funday',
+                               'between 08:00', 'between 08:00 and', 'between 25:00 and 12:00',
+                               'between sunset and noon', 'every 5 minutes between 08:00 and 12:60',
+                               'between 2 minutes during sunset and sunrise',
+                               'at 08:00 between 08:00 and 12:00' }) do
         assert.is_false(support.isValidTimer(timer), 'devrait être invalide : "' .. timer .. '"')
       end
       assert.is_false(support.isValidTimer(nil))

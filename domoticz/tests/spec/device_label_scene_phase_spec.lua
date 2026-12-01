@@ -44,8 +44,10 @@ local function scenesFromSceneScripts()
 end
 
 --- Boot (system start) avec le texte donné pour le device Phase ; `text == false` -> device absent.
-local function boot(text)
-  local script = loader.load(SCRIPT)
+-- `scriptRef` : nom ou chemin du script (défaut : le script du dépôt ; une variante hors dépôt
+-- sert aux contrôles du contrôle).
+local function boot(text, scriptRef)
+  local script = loader.load(scriptRef or SCRIPT)
   local dz = fake.new{ script = script }
   if text ~= false then dz.fake.addDevice(dz.helpers.DEVICE_STATUT_PHASE, { text = text }) end
   script.execute(dz, fake.systemEvent('start'))
@@ -53,15 +55,38 @@ local function boot(text)
 end
 
 --- Phases restaurées par le boot parmi `candidates` (sondage de validPhases).
-local function validPhasesFromBoot(candidates)
+local function validPhasesFromBoot(candidates, scriptRef)
   local valid = {}
   for candidate in pairs(candidates) do
     -- 'Inconnue' est aussi la valeur de repli : elle ne prouve pas une restauration.
-    if candidate ~= 'Inconnue' and boot(candidate).globalData.scenePhase == candidate then
+    if candidate ~= 'Inconnue' and boot(candidate, scriptRef).globalData.scenePhase == candidate then
       valid[candidate] = true
     end
   end
   return valid
+end
+
+--- Phases déclarées dans le CODE : clés `['…'] = true` du bloc `validPhases = { … }` du script
+-- Device_Label_Scene_Phase (source passée) et littéraux `scenePhase == '…'` de global_data.lua.
+-- Lecture textuelle : une phase AJOUTÉE dans le code entre ainsi dans l'univers sondé.
+local function phasesDeclaredInCode(deviceLabelSource)
+  local phases = {}
+  local block = deviceLabelSource:match('validPhases%s*=%s*(%b{})')
+  assert(block, 'bloc validPhases introuvable dans ' .. SCRIPT)
+  for phase in block:gmatch("%['([^']+)'%]%s*=%s*true") do phases[phase] = true end
+  for phase in support.readScript('global_data'):gmatch("scenePhase%s*==%s*'([^']+)'") do
+    phases[phase] = true
+  end
+  return phases
+end
+
+--- Écrit `source` dans un fichier temporaire hors dépôt et renvoie son chemin.
+local function writeTempScript(source)
+  local path = os.tmpname()
+  local file = assert(io.open(path, 'wb'))
+  file:write(source)
+  file:close()
+  return path
 end
 
 describe('T2.3 — Device_Label_Scene_Phase.lua', function()
@@ -185,17 +210,32 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
     local requiredScenes = requiredScenesFromConfigCheck()
     local scenePhases = scenesFromSceneScripts()
 
-    -- Univers sondé : scènes connues + leurres (une phase absente de toutes les listes doit
-    -- rester rejetée par le boot comme par getMomentJournee).
-    local function universe()
+    -- Univers sondé : scènes connues + TOUTES les phases présentes dans le code (validPhases de
+    -- Device_Label_Scene_Phase, littéraux `scenePhase == '…'` de global_data) + leurres (une phase
+    -- absente de toutes les listes doit rester rejetée par le boot comme par getMomentJournee).
+    -- Ainsi une phase AJOUTÉE dans le code (et non seulement supprimée) rompt l'invariant.
+    local function universe(deviceLabelSource)
       local all = { ['Inconnue'] = true, ['Nuit 3'] = true, ['nuit'] = true, ['Journee Hiver'] = true }
       for name in pairs(requiredScenes) do all[name] = true end
       for name in pairs(scenePhases) do all[name] = true end
+      for name in pairs(phasesDeclaredInCode(deviceLabelSource or support.readScript(SCRIPT))) do
+        all[name] = true
+      end
       return all
     end
 
     it('Config_check exige 8 scènes', function()
       assert.are.equal(8, #sorted(requiredScenes), table.concat(sorted(requiredScenes), ', '))
+    end)
+
+    it('l\'univers sondé contient les phases lues dans le code (validPhases, global_data)', function()
+      local declared = phasesDeclaredInCode(support.readScript(SCRIPT))
+      assert.are.same(sorted(requiredScenes), sorted(declared),
+        'phases lues dans le code : ' .. table.concat(sorted(declared), ', '))
+      local known = universe()
+      for name in pairs(declared) do
+        assert.is_true(known[name], 'phase du code absente de l\'univers : ' .. name)
+      end
     end)
 
     it('validPhases du boot = scènes exigées par Config_check', function()
@@ -233,11 +273,8 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
 
     it('le sondage détecte une phase retirée de validPhases (contrôle du contrôle)', function()
       -- Variante synthétique du script sans la phase 'Nuit 2' : l'invariant doit être rompu.
-      local path = os.tmpname()
       local source = support.readScript(SCRIPT):gsub("%['Nuit 2'%] = true", "['Nuit 2'] = false")
-      local file = assert(io.open(path, 'wb'))
-      file:write(source)
-      file:close()
+      local path = writeTempScript(source)
 
       local script = loader.load(path)
       local dz = fake.new{ script = script }
@@ -247,6 +284,25 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
 
       assert.are.equal('Inconnue', dz.globalData.scenePhase,
         'la variante sans Nuit 2 doit retomber sur Inconnue (le sondage voit l\'écart)')
+    end)
+
+    it('le sondage détecte une phase AJOUTÉE à validPhases (contrôle du contrôle)', function()
+      -- Variante synthétique avec la phase supplémentaire 'Matin' (absente de Config_check, de
+      -- getMomentJournee et des scripts Scene_*) : l'univers lu dans le code l'inclut et le boot
+      -- la restaure, donc l'égalité validPhases = scènes exigées doit être rompue.
+      local source, replaced = support.readScript(SCRIPT):gsub("%['Nuit 2'%] = true",
+        "['Nuit 2'] = true, ['Matin'] = true")
+      assert.are.equal(1, replaced, 'variante non construite : motif [\'Nuit 2\'] = true introuvable')
+      local path = writeTempScript(source)
+
+      local all = universe(source)
+      local restored = validPhasesFromBoot(all, path)
+      os.remove(path)
+
+      assert.is_true(all['Matin'], 'la phase ajoutée doit entrer dans l\'univers lu dans le code')
+      assert.is_true(restored['Matin'], 'le boot de la variante doit restaurer Matin')
+      assert.are_not.same(sorted(requiredScenes), sorted(restored),
+        'l\'invariant validPhases = scènes exigées doit échouer quand une phase est ajoutée')
     end)
   end)
 end)
