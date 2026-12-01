@@ -69,7 +69,7 @@ Chaque indicateur dégradé produit un `LOG_ERROR` corrélé à un `uuid` et dé
 - `JoursFeries_API.lua`
   - charge les jours fériés français depuis l'API officielle `calendrier.api.gouv.fr` ;
   - persiste la table de lookup `{ ['YYYY-MM-DD'] = true }` dans `domoticz.globalData.joursFeries` ;
-  - déclenché annuellement (1er janvier 00:05), mensuellement en failsafe (1er du mois 00:10) et à la demande via l'événement `JoursFeries Refresh`.
+  - déclenché par un timer quotidien `at 00:05` (le filtrage par jour du mois est fait dans `execute()` sur `domoticz.time.day`, la syntaxe `on N/M` n'étant pas supportée) et à la demande via l'événement `JoursFeries Refresh`.
 
 Cette couche traduit les objets Domoticz en appels HTTP et inversement.
 
@@ -115,7 +115,7 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 | `global_HTTP_response.lua` | Callback HTTP générique | `httpResponses` | Logs succès/erreur |
 | `Config_check.lua` | Contrôle de prérequis Domoticz au démarrage (dont device `Linky*` par préfixe) | `systemStart` | `LOG_ERROR` par prérequis absent, résumé global |
 | `Health_check_dzVents.lua` | Contrôle quotidien de santé des automatismes (scenePhase, scènes, Freebox, Tydom, jours fériés, plugin Linky) — 6 indicateurs | timer `at 08:00` | `LOG_ERROR` + notification Signal si indicateur dégradé ; `LOG_INFO` résumé si tout est nominal |
-| `JoursFeries_API.lua` | Chargement des jours fériés français depuis l'API officielle `calendrier.api.gouv.fr` | timer annuel (1/1 00:05), timer mensuel (1er du mois 00:10), customEvent `JoursFeries Refresh` | `globalData.joursFeries` = table de lookup `{ ['YYYY-MM-DD'] = true }` |
+| `JoursFeries_API.lua` | Chargement des jours fériés français depuis l'API officielle `calendrier.api.gouv.fr` | timer quotidien `at 00:05` (filtre du jour dans `execute()`), customEvent `JoursFeries Refresh`, réponse HTTP `jours_feries_response` | `globalData.joursFeries` = table de lookup `{ ['YYYY-MM-DD'] = true }` |
 | `Freebox_login.lua` | Authentification Freebox et gestion de session | timer minute, custom events, callbacks HTTP/shell | Événement `freebox_session`, logout |
 | `Freebox_statut.lua` | Supervision du WAN Freebox | custom event `freebox_session`, callback HTTP | mise à jour capteur Freebox |
 | `Freebox_LAN_statuts.lua` | Supervision LAN et détection téléphones | custom event `freebox_session`, callback HTTP | statuts TV/NAS/Domotique, nb téléphones |
@@ -155,7 +155,7 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 - `Devices_Lampes.lua` : `30 minutes after sunrise`
 - `Supervision_IoT_devices.lua` : contrôle quotidien
 - `Health_check_dzVents.lua` : `at 08:00` (contrôle quotidien de santé des automatismes)
-- `JoursFeries_API.lua` : `at 00:05 on 1/1` (chargement annuel) + `at 00:10 on 1` (failsafe mensuel)
+- `JoursFeries_API.lua` : `at 00:05` (timer quotidien ; le filtrage par jour du mois est fait dans `execute()`, car les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents)
 
 Le système mélange donc automation événementielle et polling régulier.
 
@@ -472,7 +472,9 @@ Tous les helpers sont accessibles via `domoticz.helpers.*` dans n'importe quel s
 
 | Helper | Signature | Description |
 |---|---|---|
-| `uuid` | `uuid()` | Génère un UUID v4 utilisé comme identifiant de corrélation dans les logs et headers HTTP |
+| `uuid` | `uuid()` | Génère un UUID v4 (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, hexadécimal minuscule, `y` ∈ `8..b`) utilisé comme identifiant de corrélation dans les logs et headers HTTP. Renvoie **une seule valeur** (la chaîne) |
+| `getPresenceDomicile` | `getPresenceDomicile(domoticz)` | Suffixe de variables selon la présence : `''` (Présents), `'_abs'` (Absents). Device Présence absent → `LOG_ERROR` et suffixe par défaut `''` (pas d'erreur Lua) |
+| `getModeDomicile` | `getModeDomicile(domoticz)` | Suffixe selon le mode : `''` (Normal), `'_vacs'` (Vacances), `'_ete'` (Summer). Device Mode absent → `LOG_ERROR` et suffixe par défaut `''` (pas d'erreur Lua) |
 | `getLevelFromState` | `getLevelFromState(item)` | Retourne le niveau d'un device : `item.level` si dimmer, `100` si state == `'On'`, `0` sinon |
 | `verifyGroupeFromItem` | `verifyGroupeFromItem(groupe, items, uuid, domoticz)` | Réaligne l'état d'un groupe Domoticz en fonction des niveaux individuels de ses items |
 | `callTydomBridgeGET` | `callTydomBridgeGET(path, uuid, domoticz)` | Effectue un GET authentifié vers le bridge Tydom (`/path`) avec propagation du `X-CorrId` |
@@ -522,7 +524,7 @@ end
 
 ### 12.3 Composants de la feature jours fériés
 
-- **`JoursFeries_API.lua`** : script dzVents qui charge les jours fériés depuis l'API officielle française `calendrier.api.gouv.fr` et persiste le résultat dans `domoticz.globalData.joursFeries`. Déclencheurs : timer annuel (1er janvier 00:05), timer mensuel failsafe (1er du mois 00:10), customEvent `JoursFeries Refresh` (on-demand si liste vide).
+- **`JoursFeries_API.lua`** : script dzVents qui charge les jours fériés depuis l'API officielle française `calendrier.api.gouv.fr` et persiste le résultat dans `domoticz.globalData.joursFeries`. Déclencheurs : timer quotidien `at 00:05` (filtrage par jour du mois dans `execute()`), customEvent `JoursFeries Refresh` (on-demand si liste vide) ; la réponse HTTP `jours_feries_response` alimente `globalData.joursFeries`.
 
 - **`isJourFerie(domoticz)`** : helper défini dans `global_data.lua`, accessible via `domoticz.helpers.isJourFerie(domoticz)`. Effectue un lookup dans `globalData.joursFeries` pour la date courante. Si la liste est vide ou absente, déclenche automatiquement un rechargement via `emitEvent('JoursFeries Refresh')`.
 
@@ -539,3 +541,18 @@ Pour que les jours fériés tombant un jour de semaine déclenchent bien la vers
 | Journee | lun-ven à 10:00 |
 
 Sans ce 3e slot, un jour férié en semaine ne déclenchera pas le slot tardif, car le planificateur ne l'a pas programmé pour ce créneau en semaine.
+
+---
+
+## 13. Tests automatisés des scripts
+
+Les scripts de ce dossier sont couverts par un socle de tests **busted + luacov (Lua 5.3)** avec un faux contexte `domoticz`, situé dans [`tests/`](tests/README.md) (**jamais** sous `scripts/dzVents/` : Domoticz y charge tous les `*.lua`).
+
+```bash
+cd domoticz/tests && busted          # depuis Linux / WSL
+```
+
+- Prérequis, commandes (dont la couverture), structure, contrat du faux, ajout d'un test, mutations et pièges : [`tests/README.md`](tests/README.md).
+- CI : le job `test-dzvents` de [`build-domoticz.yml`](../.github/workflows/build-domoticz.yml) est **bloquant** : un test en échec empêche la publication de l'image Domoticz (`build-push-domoticz` en dépend). Il publie le résumé « Tests et couverture : dzVents (Lua) » et l'artefact `dzvents-coverage`.
+- Périmètre : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, non-régression DEV-1 sur les scènes Nuit. Couverture en **lignes uniquement**, sans seuil, étiquetée « composant dzVents » : elle n'est pas additionnée à celle du bridge Tydom.
+- Décision : [ADR 011](../docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md).

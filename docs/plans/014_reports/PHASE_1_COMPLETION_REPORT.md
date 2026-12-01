@@ -43,7 +43,7 @@
 
 **Notes :**
 - Hypothèse : valeurs numériques des constantes (`LOG_ERROR=1, LOG_INFO=2, LOG_DEBUG=3`, `PRIORITY_*`, `ALERTLEVEL_*`) symboliques, non vérifiées contre le runtime dzVents ; les tests doivent comparer à `dz.LOG_*`, pas à des nombres.
-- Les commandes sont enregistrées sans modifier l'état du faux (pas de simulation asynchrone) ; `domoticz.utils` (`fromJSON`, `toJSON`, `stringSplit`) hors contrat, à ajouter en Phase 2 / plan 015 si besoin (traçabilité dans le rapport concerné).
+- Les commandes sont enregistrées sans modifier l'état du faux (pas de simulation asynchrone) ; `domoticz.utils` (`fromJSON`, `toJSON`, `stringSplit`) hors contrat, à ajouter en Phase 2 / dans un plan ultérieur si besoin (traçabilité dans le rapport concerné).
 - Fichier ajouté non prévu : aucun hors fixture (voir T1.3).
 
 ---

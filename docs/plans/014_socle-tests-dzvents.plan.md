@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/014_socle-tests-dzvents.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** 🔄 En cours — Phase 2b terminée, Gate #3 bis en attente
+**Statut :** 🔄 En cours — Phase 3 (documentation) terminée, Gate #4 en attente
 **Objectif Prioritaire :** HIGH
 **ADR associé :** `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md` — `Acceptée` au Gate #1
 **Plan précédent :** [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md)
@@ -24,15 +24,15 @@ Recommandation 🟠 ARCos validée par 👤 :
 - **Emplacement `domoticz/tests/`** : aucun fichier de test sous `domoticz/scripts/dzVents/` (Domoticz y charge tout `*.lua`).
 - **C2 — job `test-dzvents` dans `build-domoticz.yml`**, dont dépend `build-push-domoticz` : un test en échec bloque la publication de l'image. Installation par `apt` (`lua5.3`, `liblua5.3-dev`, `luarocks`) puis busted et luacov épinglés ; pas d'action tierce.
 - **V1 — visibilité** : résumé GitHub Actions « Tests et couverture : dzVents (Lua) » et artefact `dzvents-coverage`. SonarCloud écarté (pas d'analyseur Lua, fichiers non indexés), conformément à l'ADR 009.
-- **Aucun seuil de couverture** dans ce plan ; les tests en échec bloquent. Le cliquet (lignes, modèle ADR 010) relève d'un plan 015.
-- **P1 — périmètre** : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, DEV-1 sur les scènes Nuit. Les flux de bout en bout (présence, Tydom, groupes, Freebox) vont au plan 015.
+- **Aucun seuil de couverture** dans ce plan ; les tests en échec bloquent. Le cliquet (lignes, modèle ADR 010) relève d'un plan ultérieur.
+- **P1 — périmètre** : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, DEV-1 sur les scènes Nuit. Les flux de bout en bout (présence, Tydom, groupes, Freebox) vont à un plan ultérieur.
 
 ### Réponses 👤 aux questions ARCos
 
 | # | Question | Décision |
 |---|---|---|
 | Q2 | Version Lua en production | Lua 5.3 confirmé |
-| Q3 | `helpers.uuid()` non conforme v4 (pas de `4` ni de variante `y`) | Logs de production : valeurs aléatoires distinctes, non v4 (ex. `bc10a3e7-b9c1-85ae-f968-f582b2a115fc`). Test de forme 8-4-4-4-12 et d'unicité ; correction dans un plan ultérieur |
+| Q3 | `helpers.uuid()` non conforme v4 (pas de `4` ni de variante `y`) | Logs de production : valeurs aléatoires distinctes, non v4 (ex. `bc10a3e7-b9c1-85ae-f968-f582b2a115fc`). Test de forme 8-4-4-4-12 et d'unicité ; correction dans un plan ultérieur (finalement corrigée en Phase 2b, voir Gate #3) |
 | Q4 | Installation CI | `apt` + luarocks, versions épinglées |
 | Q5 | Lancement local | WSL / Linux documenté ; pas d'image Docker dédiée |
 | Q6 | Essai SonarCloud | Non : V1 directement |
@@ -133,7 +133,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Couvrir :** couverture par fichier et totale (sans seuil) ; run CI vert, résumé visible ; blocage de la publication prouvé (test en échec local + lecture des `needs`).
 - **Acceptation :** mesures consignées, fichiers à 0 % expliqués (hors P1).
 
-### Phase 2b — Corrections issues des tests (ajout Gate #3) — ✅ Terminée (Gate #3 bis en attente)
+### Phase 2b — Corrections issues des tests (ajout Gate #3) — ✅ Terminée
 **Contexte :** décisions 👤 au Gate #3 sur les anomalies remontées par QALvin : B1, B2, B3 et B4 corrigées (B1/B3 ajoutées après précision : `helpers.uuid()` est une fonction du projet, pas de Domoticz). B5 (doc timers `JoursFeries_API`) : traité en Phase 3.
 **Critères de réussite :**
 - Changements chirurgicaux limités aux deux scripts ci-dessous ; tests mis à jour verts en local et en CI.
@@ -163,25 +163,25 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Couvrir :** remplacer les tests de caractérisation B2 par le comportement corrigé (device absent → `''` + `LOG_ERROR`) ; vérifier que `logging` de Health_check ne contient plus que `level` et `marker` ; `uuid` : une seule valeur retournée et forme v4 (`4` en version, variante `8`-`b`).
 - **Acceptation :** suite complète verte ; couverture des fichiers touchés maintenue à 100 %.
 
-### Phase 3 — Documentation — ⏳ À faire
+### Phase 3 — Documentation — ✅ Complété
 **Contexte :** documenter le lancement, le contrat du faux et les règles d'ajout de tests.
 **Critères de réussite :**
 - Lancement local (WSL/Linux) et CI documentés ; aucune couverture dzVents additionnée à celle du bridge.
 - ADR 011 `Acceptée` avec résultats constatés ; renvoi depuis l'ADR 009 ; plan et index synchronisés.
 
-#### T3.1 - Documenter le socle
+#### T3.1 - Documenter le socle ✅
 - **Agent :** 🟣 DOCly
 - **Fichier(s) :** `domoticz/tests/README.md` (nouveau), `domoticz/README.md`, `README.md`
 - **Implémenter :** commandes, structure, contrat du faux, ajout d'un test, sorties CI.
 - **Acceptation :** liens vérifiés.
 
-#### T3.2 - Mettre à jour les consignes
+#### T3.2 - Mettre à jour les consignes ✅
 - **Agent :** 🟣 DOCly
 - **Fichier(s) :** `.github/instructions/qa.instructions.md`, `.github/instructions/dev.instructions.md`, `.github/copilot-instructions.md`
 - **Implémenter :** remplacer « pas de suite unitaire Lua » ; interdiction des tests sous `scripts/dzVents/` ; commande busted dans « Validation attendue ».
 - **Acceptation :** consignes cohérentes avec la CI.
 
-#### T3.3 - Clôturer ADR et plan
+#### T3.3 - Clôturer ADR et plan ✅
 - **Agent :** 🟣 DOCly
 - **Fichier(s) :** `docs/adr/009-visibilite-tests-couverture-par-composant.md`, `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md`, ce plan, `docs/plans/README.md`
 - **Implémenter :** renvoi « Suite : ADR 011 », résultats constatés, statuts.
@@ -245,3 +245,4 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 | #1 | 2026-12-01 | Validation plan | ✅ GO | ADR 011 acceptée. Constat : `build-push-domoticz` s'exécute aussi sur PR (tag de ref), comportement conservé. Phase 1 lancée (🔵 DEVon). |
 | #2 | 2026-12-01 | Validation socle et CI | ✅ GO | 14/14 en local (WSL, Lua 5.3.6) et en CI (runs 46612840875 sans cache, 46613580415 avec cache, ~25 s) ; couverture de départ 9,48 % des lignes ; code-review : 0 finding. Réponses : constantes `LOG_*`/`PRIORITY_*` symboliques acceptées, garde-fou `_VERSION == 'Lua 5.3'` conservé, `actions/cache@v6` validé. Phase 2 lancée (🟢 QALvin). |
 | #3 | 2026-12-01 | Validation tests P1 | 🔁 AJUSTER | 268/268 (CI 46620485195), 100 % sur les fichiers ciblés, 6 mutations détectées ; code-review : 0 bloquant, 2 mineurs corrigés. Anomalies : B2 et B4 à corriger → Phase 2b ; B1/B3 `uuid()` d'abord laissés tels quels, puis corrigés (T2b.4) après précision que la fonction est interne au projet ; B5 → Phase 3. Demande 👤 : tableau de bord de couverture (SonarCloud si possible, sinon GitHub Actions) → analyse ARCos. |
+| #3 bis | 2026-12-01 | Validation tests P1 + corrections B1–B4 | ✅ GO | 275/275 (CI 46626967031), `global_data.lua` et `Health_check_dzVents.lua` à 100 %, 9/9 mutations détectées, échec ⇒ rc=1 via `pipefail \| tee` ; revue du diff de production : 0 finding. Réserve hors périmètre (`updatePresenceDomicile` → `setLevel` sur device absent) reportée à un plan ultérieur. Tableau de bord : Gate #0 tranché (B + C, SonarCloud et Pages écartés) → **plan 015** après clôture du 014 ; les flux critiques et le cliquet dzVents passent à un plan ultérieur. Phase 3 lancée (🟣 DOCly). |

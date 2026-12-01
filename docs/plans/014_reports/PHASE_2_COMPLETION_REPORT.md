@@ -131,7 +131,7 @@ Couverture par fichier (sortie de `tools/coverage_summary.lua`, lignes uniquemen
 | 26 autres scripts | 10 à 17 | 4 à 72 | 17.24 à 71.43 | — |
 | **Total (32 scripts)** | **783** | **655** | **54.45** | sans seuil |
 
-Les 26 autres scripts (`Device_*`, `Devices_*`, `Freebox_*`, `Groupes_*`, `JoursFeries_API`, `Scene_0..3`, `Supervision_IoT_devices`, `Tydom_*`, `global_HTTP_response`) : **aucun n'est à 0 %** car T2.1 les charge ; leur couverture ne vient que des lignes exécutées au chargement (déclarations `on` / `data` / `logging`, définitions de fonctions). Les corps de `execute` ne sont pas testés : hors périmètre du plan 014 (suite : plan 015).
+Les 26 autres scripts (`Device_*`, `Devices_*`, `Freebox_*`, `Groupes_*`, `JoursFeries_API`, `Scene_0..3`, `Supervision_IoT_devices`, `Tydom_*`, `global_HTTP_response`) : **aucun n'est à 0 %** car T2.1 les charge ; leur couverture ne vient que des lignes exécutées au chargement (déclarations `on` / `data` / `logging`, définitions de fonctions). Les corps de `execute` ne sont pas testés : hors périmètre du plan 014 (suite : un plan ultérieur).
 
 Évolution du dénominateur : 1213 lignes en Phase 1 → 1438 en Phase 2, car luacov compte désormais comme lignes exécutables celles qui s'exécutent au chargement des 32 scripts. Le total n'est donc pas comparable à celui de la Phase 1 (9.48 %).
 
