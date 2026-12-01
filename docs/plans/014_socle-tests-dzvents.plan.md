@@ -2,9 +2,9 @@
 
 **Document :** `docs/plans/014_socle-tests-dzvents.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** 📋 Planifié — Gate #1 en attente
+**Statut :** 🔄 En cours — Phase 1 (Gate #1 ✅ GO)
 **Objectif Prioritaire :** HIGH
-**ADR associé :** `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md` — `Proposée`
+**ADR associé :** `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md` — `Acceptée` au Gate #1
 **Plan précédent :** [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md)
 
 ---
@@ -17,9 +17,9 @@ Il couvre en priorité les invariants de non-régression DEV-1, DEV-2, DEV-4 et 
 
 ### Solution retenue (Gate #0)
 
-Recommandation 🟠 ARCos retenue par défaut (mode autopilot), à confirmer au Gate #1 :
+Recommandation 🟠 ARCos validée par 👤 :
 
-- **F1 — busted + luacov sous Lua 5.3**, outillage du runtime dzVents officiel. Lua 5.3 est une hypothèse (image `domoticz/domoticz:latest` non épinglée).
+- **F1 — busted + luacov sous Lua 5.3**, outillage du runtime dzVents officiel. Lua 5.3 confirmé en production par 👤.
 - **S1 — faux `domoticz` écrit à la main**, scripts chargés en environnement isolé (`loadfile` avec env dédié) ; détection des globales implicites.
 - **Emplacement `domoticz/tests/`** : aucun fichier de test sous `domoticz/scripts/dzVents/` (Domoticz y charge tout `*.lua`).
 - **C2 — job `test-dzvents` dans `build-domoticz.yml`**, dont dépend `build-push-domoticz` : un test en échec bloque la publication de l'image. Installation par `apt` (`lua5.3`, `liblua5.3-dev`, `luarocks`) puis busted et luacov épinglés ; pas d'action tierce.
@@ -27,12 +27,12 @@ Recommandation 🟠 ARCos retenue par défaut (mode autopilot), à confirmer au 
 - **Aucun seuil de couverture** dans ce plan ; les tests en échec bloquent. Le cliquet (lignes, modèle ADR 010) relève d'un plan 015.
 - **P1 — périmètre** : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, DEV-1 sur les scènes Nuit. Les flux de bout en bout (présence, Tydom, groupes, Freebox) vont au plan 015.
 
-### Hypothèses par défaut (questions ARCos)
+### Réponses 👤 aux questions ARCos
 
-| # | Question | Hypothèse retenue |
+| # | Question | Décision |
 |---|---|---|
-| Q2 | Version Lua en production | Lua 5.3, à confirmer par `_VERSION` dans les logs Domoticz |
-| Q3 | `helpers.uuid()` non conforme v4 (pas de `4` ni de variante `y`) | Constat seulement : test de forme 8-4-4-4-12 ; correction dans un plan ultérieur |
+| Q2 | Version Lua en production | Lua 5.3 confirmé |
+| Q3 | `helpers.uuid()` non conforme v4 (pas de `4` ni de variante `y`) | Logs de production : valeurs aléatoires distinctes, non v4 (ex. `bc10a3e7-b9c1-85ae-f968-f582b2a115fc`). Test de forme 8-4-4-4-12 et d'unicité ; correction dans un plan ultérieur |
 | Q4 | Installation CI | `apt` + luarocks, versions épinglées |
 | Q5 | Lancement local | WSL / Linux documenté ; pas d'image Docker dédiée |
 | Q6 | Essai SonarCloud | Non : V1 directement |
@@ -45,7 +45,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 
 ## 🛠️ Phases
 
-### Phase 1 — Socle de tests et CI — ⏳ À faire
+### Phase 1 — Socle de tests et CI — 🔄 En cours
 **Contexte :** installer l'outillage, le chargeur isolé, le faux `domoticz` et le job CI, avec une spec témoin.
 **Critères de réussite :**
 - `busted` vert en local (WSL/Linux) et en CI.
@@ -82,7 +82,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Agent :** 🔵 DEVon
 - **Fichier(s) :** `.github/workflows/build-domoticz.yml`
 - **Implémenter :** job `permissions: contents: read`, sans environnement ni secrets ; `apt` + luarocks épinglés + cache ; `busted --coverage` puis `luacov` ; résumé et artefact `dzvents-coverage` (14 jours) en `if: always()` ; `build-push-domoticz` ajoute `test-dzvents` à ses `needs`.
-- **Acceptation :** run CI vert sur la branche ; le job de publication n'est pas exécuté hors `master` comme aujourd'hui.
+- **Acceptation :** run CI vert sur la branche ; déclencheurs et comportement de publication existants inchangés (le job publie aussi sur PR avec le tag de ref, comme aujourd'hui), seul `needs` change.
 
 #### T1.6 - Ignorer les sorties
 - **Agent :** 🔵 DEVon
@@ -211,4 +211,5 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 
 | Gate | Date | Objet | Décision 👤 | Notes |
 |---|---|---|---|---|
-| #0 | 2026-12-01 | Choix de solution | ⏳ Retenue par défaut (autopilot) | Recommandation ARCos F1 + S1 + C2 + V1 + P1, hypothèses Q2-Q6 ci-dessus. À confirmer avec le Gate #1. |
+| #0 | 2026-12-01 | Choix de solution | ✅ GO | Recommandation ARCos F1 + S1 + C2 + V1 + P1 ; réponses Q2-Q6 consignées ci-dessus. |
+| #1 | 2026-12-01 | Validation plan | ✅ GO | ADR 011 acceptée. Constat : `build-push-domoticz` s'exécute aussi sur PR (tag de ref), comportement conservé. Phase 1 lancée (🔵 DEVon). |

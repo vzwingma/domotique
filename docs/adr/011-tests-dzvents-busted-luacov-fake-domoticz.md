@@ -3,7 +3,7 @@
 ---
 
 **Date :** 2026-12-01  
-**Statut :** Proposée
+**Statut :** Acceptée (Gate #1 du plan 014, 2026-12-01)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
@@ -16,7 +16,7 @@ Contraintes constatées :
 
 - **Chargement par Domoticz** : l'image copie `domoticz/scripts/dzVents/*.lua` (sans sous-dossiers) dans `generated_scripts`, et le compose NAS monte directement ce dossier. **Tout fichier placé sous `scripts/dzVents/`, même dans un sous-dossier, risque d'être chargé comme script.**
 - **Lecture de `domoticz` au chargement** : plusieurs scripts accèdent à `domoticz` dès leur chargement (par exemple `logging = { level = domoticz.LOG_DEBUG }` dans `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, `Config_check.lua`) ; `Config_check.lua` écrit aussi une globale (`commandArray = {}`). Un chargeur de test doit fournir `domoticz` et isoler l'environnement.
-- **Version Lua** : l'image part de `domoticz/domoticz:latest`, **non épinglée** ; la version ne se lit pas dans le dépôt. L'outillage de test officiel de dzVents (`dzVents/runtime/tests/README.md`, dépôt Domoticz) demande **Lua 5.3**, busted et luacov. **5.3 est une hypothèse**, à confirmer via `_VERSION` en production.
+- **Version Lua** : l'image part de `domoticz/domoticz:latest`, **non épinglée** ; la version ne se lit pas dans le dépôt. L'outillage de test officiel de dzVents (`dzVents/runtime/tests/README.md`, dépôt Domoticz) demande **Lua 5.3**, busted et luacov. **Lua 5.3 confirmé en production** par 👤 (2026-12-01).
 - **CI** : seul `.github/workflows/build-domoticz.yml` concerne `domoticz/`. Il n'a pas de filtre `paths` et enchaîne `download-linky` et `download-deconz`, puis `build-push-domoticz` (environnement PROD). **Aucun job de test.**
 - **SonarCloud** : pas d'analyseur Lua (le plugin communautaire `sonar-lua` ne tourne que sur SonarQube auto-hébergé) ; l'import générique de couverture ne s'applique qu'aux fichiers indexés, ce qui n'est très probablement pas le cas de `.lua` ; le projet `tydom_bridge` a pour base `tydom-bridge/`.
 - **Écart constaté** : `helpers.uuid()` (`global_data.lua`) utilise le modèle `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`, sans chiffre de version `4` ni marqueur de variante : le résultat **n'est pas un UUID v4 conforme**, alors que la convention projet l'exige.
@@ -30,10 +30,10 @@ Une décision est nécessaire pour **mettre en place un socle de tests Lua repro
 
 **Nous avons décidé** de tester les scripts dzVents avec **busted et luacov sous Lua 5.3**, à l'aide d'un **faux contexte `domoticz` écrit à la main** chargé en environnement isolé, depuis `domoticz/tests/`, exécutés par un job CI `test-dzvents` dont dépend la publication de l'image Domoticz ; la couverture (lignes) est visible uniquement dans le résumé GitHub Actions et en artefact, **sans seuil** dans ce plan.
 
-Précisions (décisions par défaut retenues au Gate #0, **à confirmer par 👤 au Gate #1**) :
+Précisions (validées par 👤 au Gate #1) :
 
 - **F1 + S1 + C2 + V1 + P1** : voir [Alternatives](#alternatives-considérées).
-- **Version Lua** : 5.3, **hypothèse** à confirmer par un log ponctuel de `_VERSION` en production.
+- **Version Lua** : 5.3, confirmée en production.
 - **Chargement isolé** : chaque script est chargé par `loadfile(path, 't', env)` ; l'environnement expose les constantes `domoticz` (`LOG_*`, `PRIORITY_*`, `NSS_*`) et trace les écritures de globales (utile pour la règle DEV-1).
 - **Emplacement** : `domoticz/tests/` — **jamais** sous `domoticz/scripts/dzVents/`.
 - **CI (C2)** : job `test-dzvents` dans `build-domoticz.yml`, sans secrets ni environnement PROD (`permissions: contents: read`) ; `build-push-domoticz` en dépend. Résumé et artefact `dzvents-coverage` publiés même en cas d'échec.
@@ -148,8 +148,8 @@ Précisions (décisions par défaut retenues au Gate #0, **à confirmer par 👤
 - **Pas de tableau de bord historique** ni de tendance.
 - **Installation locale pénible sous Windows** : WSL ou Linux requis, pas de commande Docker fournie.
 - **Modification d'un workflow PROD** (`build-domoticz.yml`) : limitée à un job sans secrets et au `needs` de la publication.
-- **Version Lua non confirmée** : si la production n'est pas en 5.3, les tests pourraient valider un comportement différent ; matrice 5.3 + 5.4 envisageable plus tard.
-- **Écart `uuid()`** (non v4, possible répétition des valeurs aléatoires si le générateur n'est pas initialisé) non corrigé dans ce plan : seule la forme est testée.
+- **Version Lua liée à l'image `latest`** : 5.3 confirmée aujourd'hui ; une montée de version Domoticz pourrait la changer (matrice 5.3 + 5.4 envisageable plus tard).
+- **Écart `uuid()`** non corrigé dans ce plan : les logs de production (ex. `bc10a3e7-b9c1-85ae-f968-f582b2a115fc`) confirment des valeurs aléatoires distinctes mais non v4 ; seules la forme et l'unicité sont testées.
 
 ### Neutres
 - Mettre à jour la documentation (`domoticz/tests/README.md`, `domoticz/README.md`, `README.md`) et les instructions de rôle (`qa.instructions.md`, `dev.instructions.md`, `copilot-instructions.md`, section « Validation attendue »). `docs/ARCHITECTURE.md` : inchangé, comme pour l'ADR 009, sauf avis contraire de 👤.
