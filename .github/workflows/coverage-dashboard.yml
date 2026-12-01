@@ -54,6 +54,9 @@ jobs:
         with:
           node-version: '26'
       - 
+        name: Test coverage scripts
+        run: node --test .github/scripts/coverage/
+      - 
         name: Build coverage dashboard
         env:
           GH_TOKEN: ${{ github.token }}

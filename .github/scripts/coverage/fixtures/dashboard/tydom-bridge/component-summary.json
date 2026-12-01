@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "component": "tydom-bridge",
+  "label": "tydom-bridge (Node.js)",
+  "scope": "tydom-bridge/app.js uniquement",
+  "tool": "jest (istanbul)",
+  "tests": { "passed": 63, "failed": 0, "skipped": 1, "total": 64 },
+  "coverage": {
+    "lines": { "covered": 126, "total": 132, "pct": 95.45 },
+    "branches": { "covered": 39, "total": 41, "pct": 95.12 },
+    "functions": { "covered": 25, "total": 29, "pct": 86.21 },
+    "statements": { "covered": 149, "total": 157, "pct": 94.9 }
+  },
+  "thresholds": { "lines": 93, "branches": 93, "functions": 84, "statements": 93 },
+  "files": [
+    { "path": "app.js", "covered": 126, "missed": 6, "pct": 95.45 }
+  ],
+  "git": { "sha": "1234567890abcdef1234567890abcdef12345678", "ref": "refs/heads/master" },
+  "run": { "id": "222", "url": "https://github.com/vzwingma/domotique/actions/runs/222" },
+  "generatedAt": "2026-12-01T10:05:00Z"
+}

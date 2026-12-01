@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "component": "dzvents",
+  "label": "dzVents (Lua)",
+  "scope": "domoticz/scripts/dzVents/ (tous les scripts au dénominateur)",
+  "tool": "busted + luacov",
+  "tests": { "passed": 10, "failed": 0, "skipped": 0, "total": 10 },
+  "coverage": {
+    "lines": { "covered": 15, "total": 25, "pct": 60.0 },
+    "branches": null,
+    "functions": null,
+    "statements": null
+  },
+  "thresholds": null,
+  "files": [
+    { "path": "scripts/dzVents/a.lua", "covered": 10, "missed": 0, "pct": 100.0 },
+    { "path": "scripts/dzVents/b|c.lua", "covered": 5, "missed": 5, "pct": 50.0 },
+    { "path": "scripts/dzVents/zero.lua", "covered": 0, "missed": 10, "pct": 0.0 }
+  ],
+  "git": { "sha": "1234567890abcdef1234567890abcdef12345678", "ref": "refs/heads/master" },
+  "run": { "id": "111", "url": "https://github.com/vzwingma/domotique/actions/runs/111" },
+  "generatedAt": "2026-12-01T10:00:00Z"
+}

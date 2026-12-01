@@ -1,0 +1,21 @@
+==============================================================================
+../scripts/dzVents/global_data.lua
+==============================================================================
+*0 -- ligne non couverte avant « Summary » : ne doit pas être lue comme un tableau
+1 local M = {}
+Total 1 2 3.00%
+1 return M
+
+==============================================================================
+Summary
+==============================================================================
+
+File                                                Hits Missed Coverage
+------------------------------------------------------------------------
+../scripts/dzVents/global_data.lua                  224  0      100.00%
+../scripts/dzVents/Scene_4_Nuit_2.lua               0    40     0.00%
+../scripts/dzVents/Config_check.lua                 93   2      97.89%
+../scripts/dzVents/Health_check_dzVents.lua         50   50     50.00%
+../scripts/dzVents/Device_Label_Scene_Phase.lua     32   0      100.00%
+------------------------------------------------------------------------
+Total                                               399  92     81.26%
