@@ -1,0 +1,15 @@
+-- Configuration luacov : à utiliser depuis domoticz/tests/ (`busted --coverage` puis `luacov`).
+-- Couverture en lignes uniquement (luacov ne mesure pas les branches).
+-- Les motifs `include` / `exclude` sont des patterns Lua appliqués au nom de fichier sans extension.
+return {
+  statsfile = 'coverage/luacov.stats.out',
+  reportfile = 'coverage/luacov.report.out',
+
+  -- Périmètre mesuré : les scripts dzVents uniquement.
+  include = { 'scripts/dzVents/' },
+  exclude = { 'support/', 'spec/', 'tools/' },
+
+  -- Les 32 scripts figurent au dénominateur, même sans test (taux de départ volontairement bas).
+  -- Les scripts sont hors du dossier courant : répertoire à parcourir explicite.
+  includeuntestedfiles = { '../scripts/dzVents' },
+}
