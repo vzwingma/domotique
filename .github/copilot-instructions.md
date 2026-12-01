@@ -170,6 +170,7 @@ if item.isTimer and domoticz.time.day ~= 1 then return end
 ## Validation attendue
 
 Pour toute modification dzVents, verifier au minimum:
+- suite de tests dzVents verte : depuis `domoticz/tests/` (Linux / WSL), `busted` (detail et couverture : `domoticz/tests/README.md`, ADR 011) ; CI = job `test-dzvents`, bloquant pour la publication de l'image Domoticz
 - comportement direct du script
 - flux cross-scripts impacte
 - coherence scenePhase
@@ -177,6 +178,12 @@ Pour toute modification dzVents, verifier au minimum:
 - coherence des realignements de groupes
 - seuils/indicateurs Health_check_dzVents.lua si polling modifie
 - documentation impactee : domoticz/README.md, docs/ARCHITECTURE.md, docs/scenarios.puml (diagramme d'activite des scenes), docs/adr/ si decision architecturale majeure
+
+### Tests dzVents
+
+- Suite busted + luacov (Lua 5.3) dans `domoticz/tests/` ; **aucun fichier de test sous `domoticz/scripts/dzVents/`** (Domoticz y charge tous les `*.lua`).
+- Couverture en lignes uniquement, sans seuil, jamais additionnee a celle de `tydom-bridge` (SonarCloud = `tydom-bridge` uniquement).
+- Le faux `domoticz` n'est pas le runtime dzVents : un test vert ne remplace pas la validation sur Domoticz.
 
 ## Point faible ouvert
 

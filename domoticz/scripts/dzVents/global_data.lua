@@ -153,8 +153,14 @@ return {
         -- @param domoticz.helpers.DEVICE_PRESENCE : présence au domicile
         getPresenceDomicile = function(domoticz)
             
-            local presenceDomicile = domoticz.devices(domoticz.helpers.DEVICE_PRESENCE).levelName
-            domoticz.log("Présence Domicile : [" .. presenceDomicile .. "]", domoticz.LOG_INFO)
+            local devicePresence = domoticz.devices(domoticz.helpers.DEVICE_PRESENCE)
+            if(devicePresence == nil) then
+                -- Device absent : suffixe par défaut (Présents)
+                domoticz.log("Device Présence Domicile introuvable : " .. tostring(domoticz.helpers.DEVICE_PRESENCE), domoticz.LOG_ERROR)
+                return ''
+            end
+            local presenceDomicile = devicePresence.levelName
+            domoticz.log("Présence Domicile : [" .. tostring(presenceDomicile) .. "]", domoticz.LOG_INFO)
             local suffixeMode = ''
             if(presenceDomicile == 'Présents') then
                 suffixeMode = ''
@@ -166,8 +172,14 @@ return {
         -- # Fonction de recherche du suffixe suivant le mode du Domicile
         -- @param domoticz.helpers.DEVICE_MODE_DOMICILE : mode domicile
         getModeDomicile = function(domoticz)
-            local modeDomicile = domoticz.devices(domoticz.helpers.DEVICE_MODE_DOMICILE).levelName
-            domoticz.log("Mode Domicile : [" .. modeDomicile .. "]", domoticz.LOG_INFO)
+            local deviceMode = domoticz.devices(domoticz.helpers.DEVICE_MODE_DOMICILE)
+            if(deviceMode == nil) then
+                -- Device absent : suffixe par défaut (Normal)
+                domoticz.log("Device Mode Domicile introuvable : " .. tostring(domoticz.helpers.DEVICE_MODE_DOMICILE), domoticz.LOG_ERROR)
+                return ''
+            end
+            local modeDomicile = deviceMode.levelName
+            domoticz.log("Mode Domicile : [" .. tostring(modeDomicile) .. "]", domoticz.LOG_INFO)
             local suffixeMode = ''
             if(modeDomicile == 'Normal') then
                 suffixeMode = ''
@@ -315,11 +327,12 @@ return {
         -- # Fonction de génération d'UUID
         uuid = function()
             local random = math.random
-            local template ='xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
-            return string.gsub(template, '[xy]', function (c)
+            local template ='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'
+            -- parenthèses : string.gsub renvoie 2 valeurs (chaîne, nombre de remplacements), seule la chaîne est retournée
+            return (string.gsub(template, '[xy]', function (c)
                     local v = (c == 'x') and random(0, 0xf) or random(8, 0xb)
                     return string.format('%x', v)
-                end)
+                end))
         end,
         -- ###############################################
         -- ###  FONCTIONS HTTP — HELPERS COMMUNS       ###

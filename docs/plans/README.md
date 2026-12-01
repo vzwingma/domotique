@@ -8,6 +8,7 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 ## Plans planifiés / en cours
 
 - [011 — Plugin Linky : source de données Conso API (Enedis V2)](./011_linky_source_conso_api_v2.plan.md) — **PLANIFIÉ**
+- [014 — Socle de tests des scripts dzVents](./014_socle-tests-dzvents.plan.md) — **EN COURS**
 
 ## Plans suspendus
 

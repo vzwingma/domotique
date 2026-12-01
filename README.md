@@ -112,6 +112,13 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 
 [![Build Domoticz ARM Docker Image](https://github.com/vzwingma/domotique/actions/workflows/build-domoticz.yml/badge.svg?branch=master)](https://github.com/vzwingma/domotique/actions/workflows/build-domoticz.yml)
 
+#### Tests et couverture (périmètre : scripts dzVents, `domoticz/scripts/dzVents/`)
+
+- **Commande locale** (Linux / WSL, Lua 5.3, busted et luacov) : `cd domoticz/tests && busted`. Prérequis, couverture, structure et pièges : [`domoticz/tests/README.md`](domoticz/tests/README.md).
+- **CI** : le job `test-dzvents` de [`build-domoticz.yml`](.github/workflows/build-domoticz.yml) publie le résumé « Tests et couverture : dzVents (Lua) » dans le *Job Summary* et l'artefact `dzvents-coverage` (14 jours). Un test en échec fait échouer le job, donc **`build-push-domoticz` n'est pas exécuté** : l'image Domoticz n'est pas publiée.
+- **Couverture** : lignes uniquement, **sans seuil**, étiquetée « composant dzVents » ; le tableau par fichier est à lire plutôt que le total (les flux de bout en bout ne sont pas encore testés). Elle n'est **jamais additionnée** à la couverture du bridge Tydom ; SonarCloud ne porte que `tydom-bridge`.
+- Décision : [ADR 011](docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md).
+
 ### Passerelle TYDOM
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=tydom_bridge&metric=alert_status)](https://sonarcloud.io/dashboard?id=tydom_bridge)
@@ -126,7 +133,7 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 - **Seuils bloquants (Jest)** : `coverageThreshold.global` dans [`tydom-bridge/jest.config.js`](tydom-bridge/jest.config.js) = lignes 93 %, instructions 93 %, branches 93 %, fonctions 84 %. Ils ne s'appliquent qu'avec `npm run test:coverage` (pas avec `npm test`) ; en CI, un seuil non atteint fait échouer le job `test`, donc `scan-sonar`, `build-tydom` et la publication de l'image `latest` ne s'exécutent pas (le résumé et l'artefact restent publiés).
 - **Cliquet** : seuil = mesure arrondie à l'entier inférieur − 2 points, relevé à chaque lot de tests ; toute baisse doit être justifiée dans la PR. Détail (relèvement, dérogation, non-couverts acceptés) : [`tydom-bridge/README.md`](tydom-bridge/README.md#couverture).
 - **Référence** : la mesure Jest fait foi ; SonarCloud reste **informatif** (Quality Gate partagée inchangée, sans condition de couverture).
-- **Limites** : seul `tydom-bridge/app.js` est mesuré. Les scripts dzVents (Lua), les plugins Python et les configurations Docker ne sont ni testés ni mesurés : ce taux n'est **pas** une couverture globale du dépôt.
+- **Limites** : seul `tydom-bridge/app.js` est mesuré ici. Les scripts dzVents ont leur propre suite et leur propre mesure (section « DomoticZ » ci-dessus, non additionnée) ; les plugins Python et les configurations Docker ne sont ni testés ni mesurés : ce taux n'est **pas** une couverture globale du dépôt.
 - Décisions : [ADR 009](docs/adr/009-visibilite-tests-couverture-par-composant.md) (visibilité) puis [ADR 010](docs/adr/010-seuils-couverture-tydom-bridge-ratchet-jest.md) (seuils à cliquet).
 
 ### Proxy HTTPD
@@ -140,6 +147,7 @@ Lien vers le wiki : https://github.com/vzwingma/domotique/wiki/
 - [dzVents — Rétroconception technique](docs/Retroconception.md)
 - [tydom-bridge — README détaillé](tydom-bridge/README.md)
 - [domoticz — Scripts dzVents](domoticz/README.md)
+- [domoticz — Tests des scripts dzVents (busted + luacov)](domoticz/tests/README.md)
 - [deCONZ — Capteurs Zigbee](deCONZ/README.md)
 - [Plugins Python Domoticz (Linky, deCONZ) — Architecture](docs/ARCHITECTURE.md#54-plugins-python-domoticz-linky-deconz)
 - [Plugin Linky — Rétroconception technique (fork)](https://github.com/vzwingma/DomoticzLinky/blob/master/docs/RETROCONCEPTION.md)

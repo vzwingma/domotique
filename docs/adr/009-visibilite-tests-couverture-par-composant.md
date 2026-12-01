@@ -4,7 +4,7 @@
 
 **Date :** 2026-11-29  
 **Statut :** Acceptée
-**Suite :** [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) — seuils de couverture bloquants (ratchet Jest)
+**Suite :** [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) — seuils de couverture bloquants (ratchet Jest) ; [ADR 011](011-tests-dzvents-busted-luacov-fake-domoticz.md) — tests des scripts dzVents (busted + luacov), initiative dédiée annoncée ici pour le Lua
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
@@ -81,7 +81,7 @@ Précisions :
 - Tant qu'aucun seuil n'est fixé, une baisse de couverture reste visible mais ne bloque pas la CI.
 
 ### Neutres
-- La couverture des scripts dzVents (Lua) nécessitera une **initiative et un ADR dédiés** ; SonarCloud n'est pas le canal de couverture pour Lua.
+- La couverture des scripts dzVents (Lua) nécessitera une **initiative et un ADR dédiés** (réalisés : [ADR 011](011-tests-dzvents-busted-luacov-fake-domoticz.md), plan 014) ; SonarCloud n'est pas le canal de couverture pour Lua.
 - Mettre à jour `docs/ARCHITECTURE.md` et le `README.md` de `tydom-bridge` si le fonctionnement de la CI y est décrit (`docs/ARCHITECTURE.md` ne décrit ni Jest ni SonarCloud : inchangé ; `tydom-bridge/README.md` mis à jour).
 
 ---

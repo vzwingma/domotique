@@ -16,8 +16,7 @@ return {
         -- Constante numérique : domoticz.LOG_* peut être nil lors de l'évaluation du module
         -- (cf. Config_check.lua, même convention).
         level  = domoticz.LOG_INFO,
-        marker = '[JoursFeries] ',
-        uuid = { initial = "" }
+        marker = '[JoursFeries] '
     },
     execute = function(domoticz, item)
 
@@ -36,7 +35,7 @@ return {
 
         -- ## Timer quotidien → agir uniquement le 1er du mois
         -- ## customEvent 'JoursFeries Refresh' → toujours agir (on-demand)
-        if (item.isTimer and domoticz.time.day ~= 1) or (item.isCustomEvent and item.customEvent == 'JoursFeries Refresh') then
+        if (item.isTimer and domoticz.time.day == 1) or (item.isCustomEvent and item.customEvent == 'JoursFeries Refresh') then
             local uuid = domoticz.helpers.uuid()
             domoticz.log('[' .. uuid .. '] Chargement des jours fériés déclenché ('
                 .. (item.isTimer and 'timer 1er du mois' or 'customEvent') .. ')', domoticz.LOG_INFO)

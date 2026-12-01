@@ -1,0 +1,14 @@
+-- Configuration busted : à lancer depuis domoticz/tests/ (`busted`).
+-- Les scripts testés sont lus en ../scripts/dzVents (jamais de test sous scripts/dzVents/ :
+-- Domoticz y charge tous les *.lua).
+return {
+  _all = {
+    -- require('loader'), require('fake_domoticz')
+    lpath = './support/?.lua',
+  },
+  default = {
+    ROOT = { 'spec' },
+    pattern = '_spec',
+    output = 'TAP',
+  },
+}

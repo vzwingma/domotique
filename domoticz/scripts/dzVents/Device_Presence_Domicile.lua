@@ -34,12 +34,16 @@ return {
             
             local presenceDomicile = domoticz.helpers.getPresenceDomicile(domoticz)
             local presenceDomDevice = domoticz.devices(domoticz.helpers.DEVICE_PRESENCE)
+            if(presenceDomDevice == nil) then
+                domoticz.log("[" .. tostring(domoticz.data.uuid) .. "] Device Présence Domicile introuvable : " .. tostring(domoticz.helpers.DEVICE_PRESENCE) .. " -> aucun changement de mode", domoticz.LOG_ERROR)
+                return
+            end
             -- mode domicile = absent
             if(presenceDomicile == '' and presenceTels == false) then
-                domoticz.log("[" .. domoticz.data.uuid .. "] 0 présent -> Passage en mode Absent", domoticz.LOG_INFO)
+                domoticz.log("[" .. tostring(domoticz.data.uuid) .. "] 0 présent -> Passage en mode Absent", domoticz.LOG_INFO)
                 presenceDomDevice.setLevel('Absents')
             elseif(presenceDomicile == '_abs' and presenceTels) then
-                domoticz.log("[" .. domoticz.data.uuid .. "] Au moins un présent -> Retour au mode précédent Présent " .. presenceDomDevice.lastLevel, domoticz.LOG_INFO)
+                domoticz.log("[" .. tostring(domoticz.data.uuid) .. "] Au moins un présent -> Retour au mode précédent Présent " .. tostring(presenceDomDevice.lastLevel), domoticz.LOG_INFO)
                 presenceDomDevice.setLevel(presenceDomDevice.lastLevel)
             end
         end        

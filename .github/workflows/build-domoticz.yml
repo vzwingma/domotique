@@ -65,6 +65,67 @@ jobs:
             name: deconz-plugin
             path: ${{ github.workspace }}/*.py
             if-no-files-found: error
+  # Tests des scripts dzVents (Lua 5.3, busted + luacov) : bloquants pour la publication de l'image
+  test-dzvents:
+    name: Tests dzVents (Lua)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # Versions épinglées (un seul endroit) : busted et luacov installés via luarocks
+      BUSTED_VERSION: 2.3.0-1
+      LUACOV_VERSION: 0.17.0-1
+    steps:
+      - 
+        name: Checkout the code
+        uses: actions/checkout@v7
+      - 
+        name: Install Lua 5.3 and luarocks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lua5.3 liblua5.3-dev luarocks
+      - 
+        name: Cache luarocks tree
+        id: luarocks-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.luarocks
+          key: luarocks-${{ runner.os }}-lua5.3-busted-${{ env.BUSTED_VERSION }}-luacov-${{ env.LUACOV_VERSION }}
+      - 
+        name: Install busted and luacov
+        if: steps.luarocks-cache.outputs.cache-hit != 'true'
+        run: |
+          luarocks --lua-version=5.3 --local install busted "$BUSTED_VERSION"
+          luarocks --lua-version=5.3 --local install luacov "$LUACOV_VERSION"
+      - 
+        name: Add luarocks binaries to PATH
+        run: echo "$HOME/.luarocks/bin" >> "$GITHUB_PATH"
+      - 
+        name: Run busted with coverage
+        working-directory: domoticz/tests
+        run: |
+          set -o pipefail
+          mkdir -p coverage
+          busted --coverage -o TAP | tee coverage/tap.txt
+      - 
+        name: Generate luacov report
+        if: always()
+        working-directory: domoticz/tests
+        run: luacov
+      - 
+        name: Publish test and coverage summary
+        if: always()
+        working-directory: domoticz/tests
+        run: lua5.3 tools/coverage_summary.lua >> "$GITHUB_STEP_SUMMARY"
+      - 
+        name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dzvents-coverage
+          path: domoticz/tests/coverage/
+          if-no-files-found: warn
+          retention-days: 14
   # Push image to DockerHub
   build-push-domoticz:
     name: Build and Push ARM Docker Image
@@ -73,6 +134,7 @@ jobs:
     needs: 
       - download-linky
       - download-deconz
+      - test-dzvents
     env:      
       DOCKER_REGISTRY: registry.hub.docker.com
       DOCKER_IMAGE: vzwingmadomatic/domoticz

@@ -131,7 +131,8 @@ L'architecture est organisée implicitement en cinq familles de scripts dzVents.
 
 | Helper | Description |
 |---|---|
-| `uuid()` | UUID v4 pour la corrélation des logs et headers HTTP |
+| `uuid()` | UUID v4 (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, une seule valeur retournée) pour la corrélation des logs et headers HTTP |
+| `getPresenceDomicile(domoticz)` / `getModeDomicile(domoticz)` | Suffixes de variables (`''`, `'_abs'` ; `''`, `'_vacs'`, `'_ete'`) ; device absent → `LOG_ERROR` et suffixe par défaut `''` |
 | `isJourFerie(domoticz)` | Vérifie si la date du jour est un jour férié (lookup dans `globalData.joursFeries`) ; déclenche `JoursFeries Refresh` si la liste est vide |
 | `getLevelFromState(item)` | Niveau d'un device : `item.level` (dimmer), `100` (On), `0` (Off) |
 | `verifyGroupeFromItem(groupe, items, uuid, domoticz)` | Réalignement état groupe ↔ items unitaires |
@@ -199,7 +200,7 @@ Chaque script `Scene_*` émet systématiquement un événement `Scene Phase` pou
 ### 3.1 Séquence nominale
 
 ```
-00:05 / 1er janv.  ──► JoursFeries_API ──► globalData.joursFeries
+00:05 le 1er du mois ──► JoursFeries_API ──► globalData.joursFeries
        ↓
 07:00 (sem) / 08:00 (WE/férié)
        ├──► Scene_0_PreparationChauffage
@@ -271,9 +272,9 @@ domoticz.globalData.joursFeries
 
 **Cycle de vie :**
 1. Table vide `{}` à l'initialisation.
-2. **Chargement annuel** : timer `at 00:05 on 1/1` → GET `calendrier.api.gouv.fr/jours-feries/metropole/{année}.json`.
-3. **Failsafe mensuel** : timer `at 00:10 on 1` (1er de chaque mois) → rechargement si liste vide après redémarrage.
-4. **On-demand** : événement `JoursFeries Refresh` émis par `isJourFerie()` si liste vide au moment de la vérification, ou par le health check.
+2. **Chargement par timer** : timer quotidien `at 00:05` (les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents) ; chargement le 1er du mois uniquement (filtre `domoticz.time.day == 1` dans `execute()`) → GET `calendrier.api.gouv.fr/jours-feries/metropole/{année}.json`.
+3. **On-demand** : événement `JoursFeries Refresh` émis par `isJourFerie()` si liste vide au moment de la vérification, ou par le health check.
+4. **Réponse HTTP** : le callback `jours_feries_response` construit la table de lookup et l'écrit dans `globalData.joursFeries`.
 
 Consommé par : `domoticz.helpers.isJourFerie(domoticz)` (dans `global_data.lua`), `Health_check_dzVents.lua`.
 
