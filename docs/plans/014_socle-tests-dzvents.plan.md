@@ -45,7 +45,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 
 ## 🛠️ Phases
 
-### Phase 1 — Socle de tests et CI — 🔄 En cours
+### Phase 1 — Socle de tests et CI — ✅ Complété (Gate #2 en attente)
 **Contexte :** installer l'outillage, le chargeur isolé, le faux `domoticz` et le job CI, avec une spec témoin.
 **Critères de réussite :**
 - `busted` vert en local (WSL/Linux) et en CI.

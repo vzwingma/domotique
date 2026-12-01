@@ -4,7 +4,7 @@
 **Responsable Agent :** 🔵 DEVon
 **Date Début :** 2026-12-01
 **Date Fin :** 2026-12-01
-**Statut :** ✅ COMPLÉTÉE — validation 👤 en attente (run CI sur la branche encore à constater)
+**Statut :** ✅ COMPLÉTÉE — Gate #2 en attente (run CI 46612840875 vert)
 
 ---
 
@@ -84,7 +84,7 @@
 
 ### T1.5 - Job CI `test-dzvents`
 
-**Statut :** ✅ DONE (non exécuté en CI à ce stade)
+**Statut :** ✅ DONE (run CI 46612840875 vert)
 
 **Fichiers créés / modifiés :**
 - `.github/workflows/build-domoticz.yml` — job `test-dzvents` (ubuntu-latest, `permissions: contents: read`, ni `environment` ni secrets) ; `env` du job : `BUSTED_VERSION: 2.3.0-1`, `LUACOV_VERSION: 0.17.0-1` (seul endroit) ; étapes : checkout@v7, `apt-get install lua5.3 liblua5.3-dev luarocks`, `actions/cache@v6` sur `~/.luarocks` (clé liée aux deux versions), `luarocks --lua-version=5.3 --local install` (si cache manquant), `$HOME/.luarocks/bin` dans `GITHUB_PATH`, `set -o pipefail; mkdir -p coverage; busted --coverage -o TAP | tee coverage/tap.txt`, `luacov` (`if: always()`), résumé `lua5.3 tools/coverage_summary.lua >> "$GITHUB_STEP_SUMMARY"` (`if: always()`), `upload-artifact@v7` `dzvents-coverage` (`domoticz/tests/coverage/`, 14 jours, `if: always()`, `if-no-files-found: warn`) ; `build-push-domoticz.needs` += `test-dzvents`
@@ -93,7 +93,7 @@
 - `needs` et job sans secrets/environnement : ✅ atteint — contrôle statique : `python -c "yaml.safe_load(...)"` → jobs `['download-linky','download-deconz','test-dzvents','build-push-domoticz']`, `needs` = `['download-linky','download-deconz','test-dzvents']`, `test-dzvents.environment` = `None`, `permissions` = `{'contents': 'read'}`.
 - Autres éléments inchangés : ✅ atteint — contrôle statique : `git diff --stat` → workflow 62 insertions, 0 suppression hors ligne `needs` ajoutée (déclencheurs et job de publication intacts).
 - Séquence du job rejouée en local : ✅ atteint — runtime (WSL, utilisateur non root, `luarocks --lua-version=5.3 --local install busted 2.3.0-1` puis `luacov 0.17.0-1`, `PATH` = `~/.luarocks/bin`) : `mkdir -p coverage; busted --coverage -o TAP | tee coverage/tap.txt` → 14 ok ; `luacov` code 0 ; résumé généré. Avec `set -o pipefail` et une spec en échec temporaire : code 1 conservé (nominal : 0).
-- Run CI vert sur la branche : ❌ non constaté — à vérifier au push (durée < 2 min avec cache à mesurer).
+- Run CI vert sur la branche : ✅ run 46612840875 (PR #249) — `test-dzvents` 28 s sans cache (`Cache not found`), `ok 1..14`, artefact `dzvents-coverage` (25 776 octets), `build-push-domoticz` exécuté après `test-dzvents`. Chemin avec cache restauré à constater au prochain run.
 - `actionlint` : non exécuté (indisponible : `go` absent) ; seul le parsing YAML est prouvé.
 
 **Notes :**
@@ -117,9 +117,9 @@
 
 ## 📊 Synthèse de Phase
 
-**Tâches complétées :** 6/6 (T1.5 sans run CI encore constaté)
+**Tâches complétées :** 6/6
 **Critères de réussite :**
-- ✅ `busted` vert en local (WSL Ubuntu 24.04, Lua 5.3.6) — ❌ en CI : non constaté, à voir au push
+- ✅ `busted` vert en local (WSL Ubuntu 24.04, Lua 5.3.6) — ✅ en CI (run 46612840875)
 - ✅ `git diff -- domoticz/scripts/dzVents _docker` vide (0 ligne) ; `Dockerfile` et copie `*.lua` inchangés
 - ✅ Résumé et artefact `if: always()` (statique) ; fonctionnement rejoué en local
 - ✅ `build-push-domoticz` dépend de `test-dzvents` ; job sans secrets ni environnement
@@ -132,3 +132,8 @@
 - Le garde-fou `_VERSION == 'Lua 5.3'` dans `harness_spec` est-il souhaité durablement ?
 - `actions/cache@v6` : confirmer l'usage de cette version majeure (cohérente avec checkout v7 / upload-artifact v7).
 **Prochaine phase :** Phase 2 après validation 👤 (Gate #2)
+
+
+## Revue automatique (avant Gate #2)
+
+Agent code-review sur `dbfab83` : 0 bloquant, 0 non bloquant (config luacov, parseur du résumé, cache luarocks, isolation des globales, sécurité du workflow vérifiés).
