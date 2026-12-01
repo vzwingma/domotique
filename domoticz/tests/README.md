@@ -2,7 +2,7 @@
 
 Socle de tests automatisés des scripts `domoticz/scripts/dzVents/*.lua` : **busted** (tests) et **luacov** (couverture, lignes uniquement) sous **Lua 5.3**, avec un **faux contexte `domoticz` écrit à la main**.
 
-Décision : [ADR 011](../../docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md) · plan d'action : [plan 014](../../docs/plans/014_socle-tests-dzvents.plan.md) · CI : job `test-dzvents` de [`build-domoticz.yml`](../../.github/workflows/build-domoticz.yml).
+Décision : [ADR 011](../../docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md) · tableau de bord de couverture : [ADR 012](../../docs/adr/012-tableau-de-bord-couverture-github-actions.md) · plans d'action : [plan 014](../../docs/plans/014_socle-tests-dzvents.plan.md), [plan 015](../../docs/plans/015_tableau-de-bord-couverture.plan.md) · CI : job `test-dzvents` de [`build-domoticz.yml`](../../.github/workflows/build-domoticz.yml).
 
 > **Règle absolue : aucun fichier de test sous `domoticz/scripts/dzVents/`.** Domoticz y charge tous les `*.lua` (l'image copie ce dossier, et le compose NAS le monte directement). Tout ce qui concerne les tests vit dans `domoticz/tests/`.
 
@@ -50,9 +50,12 @@ rm -rf coverage; mkdir -p coverage
 busted --coverage -o TAP | tee coverage/tap.txt
 luacov
 lua5.3 tools/coverage_summary.lua
+
+# Idem, avec en plus le fichier commun component-summary.json v1 (comme la CI)
+lua5.3 tools/coverage_summary.lua --json coverage/component-summary.json
 ```
 
-Sorties (dossier `coverage/`, ignoré par git) : `tap.txt` (TAP de busted), `luacov.stats.out` (statistiques brutes), `luacov.report.out` (rapport par fichier).
+Sorties (dossier `coverage/`, ignoré par git) : `tap.txt` (TAP de busted), `luacov.stats.out` (statistiques brutes), `luacov.report.out` (rapport par fichier), et `component-summary.json` avec `--json`. `--json` sans chemin est une erreur d'usage (code de sortie 2) ; rapport luacov absent : message et code 0 (le JSON est écrit avec `coverage.lines: null`).
 
 ### Pièges
 
@@ -82,10 +85,15 @@ domoticz/tests/
 │   ├── scene_nuit_spec.lua                # DEV-1 sur Scene_4_Nuit et Scene_4_Nuit_2
 │   ├── jours_feries_spec.lua              # JoursFeries_API : timer le 1er du mois, refresh à la demande
 │   ├── presence_domicile_spec.lua         # Device_Presence_Domicile : Absents / retour, device absent
-│   └── fixtures/writes_global.lua         # script fixture (n'est pas une spec, jamais exécuté)
-├── tools/coverage_summary.lua   # résumé Markdown (TAP + rapport luacov) pour la CI
+│   ├── presence_domicile_spec.lua         # Device_Presence_Domicile : Absents / retour, device absent
+│   ├── coverage_summary_spec.lua          # tools/coverage_summary.lua : tableau, paliers, échappement, badge, JSON v1 (63 tests)
+│   ├── fixtures/writes_global.lua         # script fixture (n'est pas une spec, jamais exécuté)
+│   └── fixtures/coverage_summary/         # rapports luacov et TAP d'exemple : report.*.txt, tap.*.txt
+├── tools/coverage_summary.lua   # résumé Markdown (TAP + rapport luacov) et JSON v1 pour la CI
 └── coverage/                    # sorties (ignoré par git)
 ```
+
+> Les fixtures de rapport luacov sont nommées `report.*.txt` et non `luacov.*.out` : `.gitignore` ignore `luacov.*.out`. `tools/` est hors du périmètre luacov (`.luacov`) : tester `coverage_summary.lua` ne modifie pas la mesure dzVents (Summary inchangé : 820 / 630 sur 1450 lignes, 32 fichiers).
 
 - **`loader.lua`** : `loader.load('nom_du_script')` charge `../scripts/dzVents/nom_du_script.lua` par `loadfile(path, 't', env)`. L'environnement fournit un `domoticz` limité aux constantes (`LOG_*`, `PRIORITY_*`, `NSS_*`, …), laisse lire les fonctions standard, et **trace toute globale écrite** par le script dans une table `writes` sans toucher à `_G` (détection des globales implicites). `loader.listScripts()` énumère les scripts présents.
 - **Dossier des scripts** : `../scripts/dzVents`, surchargeable par la variable d'environnement **`DZVENTS_SCRIPTS_DIR`** (voir § 6).
@@ -172,7 +180,7 @@ Le job **`test-dzvents`** de [`build-domoticz.yml`](../../.github/workflows/buil
 
 1. installe `lua5.3`, `liblua5.3-dev`, `luarocks` par `apt`, puis busted et luacov (`luarocks --local`, versions épinglées) ; le répertoire `~/.luarocks` est mis en cache (`actions/cache@v6`, clé liée aux deux versions) ;
 2. lance `set -o pipefail; mkdir -p coverage; busted --coverage -o TAP | tee coverage/tap.txt`, puis `luacov` ;
-3. publie, **même en cas d'échec** (`if: always()`), le résumé **« Tests et couverture : dzVents (Lua) »** dans le *Job Summary* (généré par `tools/coverage_summary.lua`) et l'artefact **`dzvents-coverage`** (`domoticz/tests/coverage/`, 14 jours).
+3. publie, **même en cas d'échec** (`if: always()`), le résumé **« Tests et couverture : dzVents (Lua) »** dans le *Job Summary* (généré par `tools/coverage_summary.lua --json coverage/component-summary.json`) et l'artefact **`dzvents-coverage`** (`domoticz/tests/coverage/`, qui contient `component-summary.json` ; **90 jours sur `master`, 14 jours ailleurs**).
 
 **Un test en échec ⇒ code de retour 1 ⇒ `test-dzvents` rouge ⇒ `build-push-domoticz` (qui en dépend par `needs`) n'est pas exécuté** : l'image Domoticz n'est pas publiée.
 
@@ -183,4 +191,23 @@ Le job **`test-dzvents`** de [`build-domoticz.yml`](../../.github/workflows/buil
 - Périmètre testé (plan 014) : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, non-régression DEV-1 sur `Scene_4_Nuit` / `Scene_4_Nuit_2`. Les flux critiques de bout en bout (présence, Tydom, groupes, Freebox…) sont hors périmètre.
 - Ce taux est celui **du composant dzVents**. **Ne jamais l'additionner ni le fusionner** avec la couverture du bridge Tydom ([`tydom-bridge/README.md`](../../tydom-bridge/README.md)) : SonarCloud ne porte que `tydom-bridge` (pas d'analyseur Lua, la couverture générique des fichiers sans langage reconnu est ignorée).
 
+### Lire le tableau du résumé
+
+`tools/coverage_summary.lua` reprend la section « Summary » de `luacov.report.out` : **Fichier | Lignes couvertes | Manquées | Couverture | Statut**, tri par nom de fichier (comme luacov), tous les fichiers dans le même tableau (y compris à 0 %), ligne **Total** égale à celle de luacov. Les noms de fichiers sont échappés pour le Markdown (`|`, `` ` ``, `<`, `>`).
+
+| Statut | Couverture du fichier |
+|:---:|---|
+| 🟢 | ≥ 80 % |
+| 🟡 | 50 – 79.99 % |
+| 🟠 | > 0 – 49.99 % |
+| ⚪ | 0 % (non testé) |
+
+Un badge shields.io **statique** « dzVents · lignes » (couleur du palier du Total) accompagne le tableau ; il n'existe que dans le résumé et ne se met pas à jour dans un `README`.
+
+### Fichier `component-summary.json` (v1) et tableau de bord
+
+Avec `--json <chemin>`, le script écrit `coverage/component-summary.json` : format commun v1 (`schemaVersion`, `component`, `tests`, `coverage.lines {covered, total, pct}`, `files[]`, `git`, `run`, `generatedAt`…) dont le schéma est documenté en tête de [`.github/scripts/coverage/dashboard.js`](../../.github/scripts/coverage/dashboard.js). Pour dzVents, `branches`, `functions` et `statements` valent `null` et `thresholds` aussi (pas de seuil). Le workflow [Coverage Dashboard](https://github.com/vzwingma/domotique/actions/workflows/coverage-dashboard.yml) lit ce fichier (artefact `dzvents-coverage`) pour afficher dzVents à côté de `tydom-bridge`, **sans taux global** ; voir [`README.md` racine § Tableau de bord de couverture](../../README.md#tableau-de-bord-de-couverture).
+
 Résultats constatés au Gate #3 (CI run 46626967031) : **275 tests verts** ; **790 / 1445 lignes (54,67 %)** ; `global_data.lua`, `Health_check_dzVents.lua`, `Device_Label_Scene_Phase.lua`, `Scene_4_Nuit.lua` et `Scene_4_Nuit_2.lua` à 100 %. Chiffres datés : relire le dernier run pour la valeur courante.
+
+Après le plan 015 (spec `coverage_summary_spec.lua`) : **349 tests verts** (286 + 63) ; la mesure dzVents est **inchangée par `tools/`** (hors périmètre luacov) : **820 / 1450 lignes (56,55 %)**, 630 manquées, 32 fichiers (run CI 46643774517).

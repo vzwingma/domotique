@@ -136,9 +136,9 @@ Précisions (décision de 👤 au Gate #0, 2026-12-01, qui prime sur la recomman
 - Modifie deux workflows de build (`build-tydom.yml`, `build-domoticz.yml`) : retrait du script de résumé du YAML, ajout de `component-summary.json` à l'artefact, `retention-days`.
 
 ### Neutres
-- **Complète** les [ADR 009](009-visibilite-tests-couverture-par-composant.md), [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) et [ADR 011](011-tests-dzvents-busted-luacov-fake-domoticz.md) **sans les remplacer** ; les renvois « Suite : ADR 012 » seront ajoutés dans ces ADR en phase de documentation du plan.
+- **Complète** les [ADR 009](009-visibilite-tests-couverture-par-composant.md), [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) et [ADR 011](011-tests-dzvents-busted-luacov-fake-domoticz.md) **sans les remplacer** ; renvois « Suite : ADR 012 » ajoutés dans les ADR 009 et 011 en phase de documentation du plan.
 - Quality Gate SonarCloud partagée et seuils Jest (`coverageThreshold.global`) **inchangés**.
-- `docs/ARCHITECTURE.md` : mise à jour éventuelle en phase de documentation, sans section dédiée par défaut.
+- `docs/ARCHITECTURE.md` : aucune section CI/tests n'existe ; non modifié.
 
 ---
 
@@ -157,6 +157,38 @@ Voir le plan d'action [`docs/plans/015_tableau-de-bord-couverture.plan.md`](../p
   - 🟢 QALvin — tests sur fichiers d'exemple sans réseau (nominal, fichier absent, test en échec, noms de fichiers contenant `|`, `<`, `` ` ``, JSON non conforme), comparaison chiffrée entre les résumés et le tableau de bord pour un même sha, vérification qu'aucun `secrets.` ni injection de contenu d'artefact dans `${{ }}` n'existe dans le workflow, revue des `permissions` ;
   - 🟣 DOCly — documentation, renvois dans les ADR 009/010/011, section « Résultats constatés » de cet ADR à la clôture, index des plans.
 - **Date d'effet** : après la clôture du plan 014 et le Gate #1 du plan 015.
+
+---
+
+## Résultats constatés
+
+Livré par le plan 015 (PR #251, branche `docs/plan-015-coverage-dashboard`), validé au Gate #3 (2026-12-01). Le statut de l'ADR reste **Acceptée**.
+
+**Livraison** :
+- Résumés enrichis dans `build-tydom.yml` et `build-domoticz.yml` : tableau `Fichier | Lignes couvertes | Manquées | Couverture | Statut` + ligne **Total** (tri par nom), badge shields.io statique par composant, `component-summary.json` v1 dans les artefacts `dzvents-coverage` et `tydom-bridge-coverage` (`retention-days` 90 sur `master`, 14 ailleurs).
+- `coverage_summary.lua` (`--json`) et `.github/scripts/coverage/{lib,tydom-summary,dashboard}.js` ; schéma v1 documenté en tête de `dashboard.js`. Aucun fichier ajouté sous `tydom-bridge/` ; `jest.config.js`, seuils Jest, configuration SonarCloud et scripts dzVents inchangés.
+- Workflow `coverage-dashboard.yml` (« Coverage Dashboard ») : `workflow_run` (push sur `master`, même dépôt), `workflow_dispatch`, `pull_request` filtré par chemins (essai à blanc, qui affiche aussi le dernier run de la branche de la PR). Étape `node --test .github/scripts/coverage/` avant la génération ; résumé et artefact `coverage-dashboard` (`dashboard.md` + `dashboard.json`, 90 jours). `permissions: {}` au niveau workflow, `contents: read` + `actions: read` sur le job, `concurrency` au niveau du job (`cancel-in-progress: false`), 0 secret.
+- **Précision des paliers** : implémentés avec des bornes décimales, 🟢 ≥ 80 % · 🟡 50–79.99 % · 🟠 >0–49.99 % · ⚪ 0 % (les formulations « 50–79 % » et « 1–49 % » de la Décision en sont l'arrondi ; un fichier à 0,5 % est 🟠).
+- **Compléments par rapport à la Décision** : en essai à blanc sur PR, le run affiche en plus le dernier run de la branche de la PR (les anciens artefacts `master` n'ont pas de JSON v1 : « indisponible ») ; l'étape `node --test .github/scripts/coverage/` est exécutée dans le workflow avant la génération.
+
+**Preuves** :
+
+| Contrôle | Résultat |
+|---|---|
+| busted | **349 tests verts** (286 + 63 dans `coverage_summary_spec.lua`) ; fixtures `report.*.txt` (`.gitignore` ignore `luacov.*.out`) |
+| Mesure dzVents après ajout de la spec (`tools/` hors périmètre luacov) | Summary **inchangé** : 820 / 630 sur 1450 lignes, **56,55 %**, 32 fichiers |
+| `node --test .github/scripts/coverage/` | **127 / 127** (local et CI) ; couverture des scripts **98,83 % lignes, 100 % branches** |
+| Mutations | **11 / 11 détectées** (6 Lua, 5 Node), sur copies hors dépôt |
+| Essai à blanc (run `46643774758`, relancé après les builds `46643774517` et `46643774572`) | Chiffres **identiques** aux artefacts du même sha : dzVents 820 / 630 / 56,55 %, 349 tests ; tydom-bridge 126 / 132 lignes, 39 / 41 branches, 25 / 29 fonctions, 137 / 144 instructions, 64 tests ; aucun taux global |
+| `actionlint` | 0 anomalie |
+| `zizmor` | `dangerous-triggers` (`workflow_run`) **atténué** (filtre strict, lecture seule, 0 secret, aucun contenu d'artefact exécuté) ; `unpinned-uses` = convention du dépôt (tags + Renovate), épinglage par hash **hors périmètre** (non retenu par défaut) |
+
+**Limites constatées** :
+- Sur un run `pull_request`, `git.sha` du JSON est le sha du commit de fusion (`GITHUB_SHA`), alors que l'en-tête du tableau de bord affiche le sha de tête du run ; sur `master` ils coïncident (cosmétique).
+- Le run du tableau de bord d'une PR démarre en même temps que les builds du même commit : relancer le run une fois les builds terminés.
+- Le résumé d'étape (`$GITHUB_STEP_SUMMARY`) n'est pas lisible via l'API : vérifié par équivalence avec `dashboard.md` et les artefacts.
+
+**À constater après fusion** : le premier déclenchement réel par `workflow_run` (fin d'un build sur `master`) n'a lieu qu'après la fusion de la PR #251 sur `master` (fusion faite par 👤) ; il n'a **pas encore été constaté**. À vérifier alors : run « Coverage Dashboard » déclenché par `workflow_run`, colonne `master` renseignée au format v1 (plus de « indisponible »), chiffres identiques aux résumés des builds du même sha. Cette section sera complétée à ce moment (preuve également ajoutée au rapport de Phase 3 du plan 015).
 
 ---
 

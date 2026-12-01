@@ -115,24 +115,27 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 - **Couvrir :** essai à blanc sur la PR (n° de run) ; comparaison chiffrée dashboard / résumés ; contrôle permissions, filtre et absence de `secrets.` (actionlint/zizmor si disponibles, sinon relecture consignée).
 - **Acceptation :** preuves (commandes, runs) dans le rapport.
 
-### Phase 3 — Documentation — 🔄 En cours
+### Phase 3 — Documentation — ✅ Complété — Gate #4 en attente
 **Contexte :** rendre le tableau de bord trouvable et documenter le format.
 **Critères de réussite :**
 - ✅ Liens vérifiés ; mention « pas de couverture globale » ; ADR 012 avec résultats constatés.
 
 #### T3.1 - Documenter le tableau de bord
+- **Statut :** ✅ Complété
 - **Agent :** 🟣 DOCly
 - **Fichier(s) :** `README.md`, `tydom-bridge/README.md`, `domoticz/tests/README.md`
 - **Implémenter :** lien vers le workflow `coverage-dashboard` (et son badge de statut), lecture du tableau et des paliers, conservation des artefacts.
 - **Acceptation :** liens vérifiés.
 
 #### T3.2 - Mettre à jour les consignes
+- **Statut :** ✅ Complété
 - **Agent :** 🟣 DOCly
 - **Fichier(s) :** `.github/instructions/qa.instructions.md`, `.github/instructions/dev.instructions.md`
 - **Implémenter :** format `component-summary.json` v1, scripts hors `tydom-bridge/`, commande `node --test`.
 - **Acceptation :** consignes cohérentes avec la CI.
 
 #### T3.3 - Clôturer ADR et plan
+- **Statut :** ✅ Complété (statut global du plan et index `docs/plans/README.md` inchangés : Gate #4 par ⚫ MAINa ; premier `workflow_run` réel « à constater après fusion », consigné dans l'ADR 012 et le rapport)
 - **Agent :** 🟣 DOCly
 - **Fichier(s) :** `docs/adr/012-*.md`, `docs/adr/009-*.md`, `docs/adr/011-*.md`, ce plan, `docs/plans/README.md`
 - **Implémenter :** résultats constatés ADR 012, renvois « Suite : ADR 012 » dans 009 et 011, statuts.

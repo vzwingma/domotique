@@ -4,6 +4,7 @@
 
 **Date :** 2026-12-01  
 **Statut :** Acceptée (Gate #1 du plan 014, 2026-12-01)
+**Suite :** [ADR 012](012-tableau-de-bord-couverture-github-actions.md) — tableau de bord de couverture dans GitHub Actions (plan 015)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 
 ---
@@ -38,7 +39,7 @@ Précisions (validées par 👤 au Gate #1) :
 - **Emplacement** : `domoticz/tests/` — **jamais** sous `domoticz/scripts/dzVents/`.
 - **CI (C2)** : job `test-dzvents` dans `build-domoticz.yml`, sans secrets ni environnement PROD (`permissions: contents: read`) ; `build-push-domoticz` en dépend. Résumé et artefact `dzvents-coverage` publiés même en cas d'échec.
 - **Installation CI** : `apt` (`lua5.3`, `liblua5.3-dev`, `luarocks`), puis busted et luacov **à versions épinglées** ; **aucune action GitHub tierce**.
-- **Couverture (V1)** : lignes uniquement (luacov ne mesure pas les branches), `includeuntestedfiles = true` (dénominateur = les 32 scripts, taux de départ volontairement bas), étiquetée « composant dzVents, lignes uniquement » et **jamais additionnée** à celle de `tydom-bridge`. SonarCloud écarté ; ce rejet est **confirmé** : le scanner ignore la couverture générique des fichiers sans langage reconnu. Un tableau de bord de couverture fera l'objet du **plan 015** et d'un futur ADR 012 (non créé à ce stade).
+- **Couverture (V1)** : lignes uniquement (luacov ne mesure pas les branches), `includeuntestedfiles = true` (dénominateur = les 32 scripts, taux de départ volontairement bas), étiquetée « composant dzVents, lignes uniquement » et **jamais additionnée** à celle de `tydom-bridge`. SonarCloud écarté ; ce rejet est **confirmé** : le scanner ignore la couverture générique des fichiers sans langage reconnu. Un tableau de bord de couverture (résumés enrichis, workflow `coverage-dashboard.yml`) est traité par le **plan 015** et l'[ADR 012](012-tableau-de-bord-couverture-github-actions.md).
 - **Seuil** : **aucun** dans le plan 014. Les **tests en échec bloquent** ; le cliquet sur les lignes (modèle [ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md)) relève d'**un plan ultérieur**.
 - **Périmètre (P1)** : socle et invariants — contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, non-régression DEV-1 sur `Scene_4_Nuit_2`. Les flux critiques sont reportés à un plan ultérieur.
 - **Scripts de production** : aucune modification prévue par le plan. Les anomalies remontées par les tests (dont l'écart `helpers.uuid()`) ont été corrigées en **Phase 2b**, sur décision de 👤 au Gate #3 (voir [Résultats constatés](#résultats-constatés)).
@@ -145,7 +146,7 @@ Précisions (validées par 👤 au Gate #1) :
 - Le **faux est à maintenir** et peut diverger du vrai dzVents (fausse confiance) ; parade : contrat écrit, faux minimal, tout ajout tracé.
 - Couverture limitée aux **lignes** (luacov ne mesure pas les branches).
 - **Taux de départ bas** (les 32 scripts sont au dénominateur, la plupart à 0 % hors périmètre P1) : choix assumé, étiqueté et sans seuil.
-- **Pas de tableau de bord historique** ni de tendance dans ce lot (visibilité limitée au résumé GitHub Actions et à l'artefact) ; un tableau de bord est prévu au plan 015.
+- **Pas de tableau de bord historique** ni de tendance dans ce lot (visibilité limitée au résumé GitHub Actions et à l'artefact) ; un tableau de bord a été traité ensuite par le plan 015 ([ADR 012](012-tableau-de-bord-couverture-github-actions.md)), sans historique non plus.
 - **Installation locale pénible sous Windows** : WSL ou Linux requis, pas de commande Docker fournie.
 - **Modification d'un workflow PROD** (`build-domoticz.yml`) : limitée à un job sans secrets et au `needs` de la publication.
 - **Version Lua liée à l'image `latest`** : 5.3 confirmée aujourd'hui ; une montée de version Domoticz pourrait la changer (matrice 5.3 + 5.4 envisageable plus tard).
@@ -188,7 +189,7 @@ Livré par le plan 014 (PR #249), validé au Gate #3 bis (2026-12-01) :
   - `helpers.uuid()` renvoie **une seule valeur**, une chaîne au format **UUID v4** (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`, `y` ∈ `8..b`) ;
   - `getPresenceDomicile` / `getModeDomicile` : device absent → `LOG_ERROR` et suffixe par défaut `''`, au lieu d'une erreur Lua ;
   - clé `uuid` inutilisée retirée de la section `logging` de `Health_check_dzVents.lua`.
-- **Tableau de bord de couverture** (résumés GitHub Actions enrichis, workflow consolidé) : traité par le **plan 015** et un futur ADR 012 ; SonarCloud (Lua) et GitHub Pages sont écartés.
+- **Tableau de bord de couverture** (résumés GitHub Actions enrichis, workflow consolidé) : traité par le **plan 015** et l'[ADR 012](012-tableau-de-bord-couverture-github-actions.md) ; SonarCloud (Lua) et GitHub Pages sont écartés.
 - **Suite** : les flux critiques de bout en bout et le cliquet sur les lignes relèvent d'**un plan ultérieur**.
 
 ---
