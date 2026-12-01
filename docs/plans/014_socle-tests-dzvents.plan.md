@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/014_socle-tests-dzvents.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** 🔄 En cours — Phase 1 (Gate #1 ✅ GO)
+**Statut :** 🔄 En cours — Phase 2 (Gate #2 ✅ GO)
 **Objectif Prioritaire :** HIGH
 **ADR associé :** `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md` — `Acceptée` au Gate #1
 **Plan précédent :** [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md)
@@ -45,7 +45,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 
 ## 🛠️ Phases
 
-### Phase 1 — Socle de tests et CI — ✅ Complété (Gate #2 en attente)
+### Phase 1 — Socle de tests et CI — ✅ Complété
 **Contexte :** installer l'outillage, le chargeur isolé, le faux `domoticz` et le job CI, avec une spec témoin.
 **Critères de réussite :**
 - `busted` vert en local (WSL/Linux) et en CI.
@@ -90,7 +90,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 - **Implémenter :** `domoticz/tests/coverage/`, `luacov.*.out`.
 - **Acceptation :** aucune sortie de couverture suivie par git.
 
-### Phase 2 — Tests du périmètre P1 — ⏳ À faire
+### Phase 2 — Tests du périmètre P1 — 🔄 En cours
 **Contexte :** couvrir les invariants à forte valeur avec le faux minimal, enrichi si besoin (ajouts tracés dans le rapport).
 **Critères de réussite :**
 - T2.1 à T2.5 verts ; aucun accès réseau ni horloge réelle ; aléatoire initialisé de façon fixe.
@@ -213,3 +213,4 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 |---|---|---|---|---|
 | #0 | 2026-12-01 | Choix de solution | ✅ GO | Recommandation ARCos F1 + S1 + C2 + V1 + P1 ; réponses Q2-Q6 consignées ci-dessus. |
 | #1 | 2026-12-01 | Validation plan | ✅ GO | ADR 011 acceptée. Constat : `build-push-domoticz` s'exécute aussi sur PR (tag de ref), comportement conservé. Phase 1 lancée (🔵 DEVon). |
+| #2 | 2026-12-01 | Validation socle et CI | ✅ GO | 14/14 en local (WSL, Lua 5.3.6) et en CI (runs 46612840875 sans cache, 46613580415 avec cache, ~25 s) ; couverture de départ 9,48 % des lignes ; code-review : 0 finding. Réponses : constantes `LOG_*`/`PRIORITY_*` symboliques acceptées, garde-fou `_VERSION == 'Lua 5.3'` conservé, `actions/cache@v6` validé. Phase 2 lancée (🟢 QALvin). |
