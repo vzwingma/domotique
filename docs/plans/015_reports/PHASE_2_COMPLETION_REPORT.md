@@ -68,6 +68,8 @@ Voir « Essai à blanc » et « Revue de sécurité » ci-dessous.
 
 Tests ignorés ou désactivés : **aucun**.
 
+Alerte CodeQL (PR #251, sha `896df87`) : `js/incomplete-url-substring-sanitization` (high) sur `lib.test.js` l. 189 (`text.includes('img.shields.io')` dans une assertion négative). Faux positif de test, corrigé en remplaçant l'assertion par l'absence d'image Markdown / de chemin `/badge/` ; `node --test` reste à 127 / 127.
+
 ### Couverture
 
 - dzVents (luacov, inchangé) : **Total 820 / 630 sur 1450 lignes, 56.55 %, 32 fichiers**.

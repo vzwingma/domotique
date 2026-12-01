@@ -186,7 +186,7 @@ test.describe('renderComponent', () => {
     const text = lib.renderComponent({ ...dzvents, coverage: { lines: null }, files: [], tests: null }).join('\n');
     assert.ok(text.includes('- Couverture : _rapport indisponible_'));
     assert.ok(text.includes('- Tests réussis : _résultats indisponibles_'));
-    assert.equal(text.includes('img.shields.io'), false);
+    assert.equal(text.includes('![') || text.includes('/badge/'), false, 'aucun badge attendu');
     assert.equal(text.includes('| Fichier |'), false);
   });
 
