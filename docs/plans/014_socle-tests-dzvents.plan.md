@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/014_socle-tests-dzvents.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** 🔄 En cours — Phase 3 (documentation) terminée, Gate #4 en attente
+**Statut :** ✅ Terminé (Gate #4 GO, 2026-12-01)
 **Objectif Prioritaire :** HIGH
 **ADR associé :** `docs/adr/011-tests-dzvents-busted-luacov-fake-domoticz.md` — `Acceptée` au Gate #1
 **Plan précédent :** [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md)
@@ -246,3 +246,4 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 | #2 | 2026-12-01 | Validation socle et CI | ✅ GO | 14/14 en local (WSL, Lua 5.3.6) et en CI (runs 46612840875 sans cache, 46613580415 avec cache, ~25 s) ; couverture de départ 9,48 % des lignes ; code-review : 0 finding. Réponses : constantes `LOG_*`/`PRIORITY_*` symboliques acceptées, garde-fou `_VERSION == 'Lua 5.3'` conservé, `actions/cache@v6` validé. Phase 2 lancée (🟢 QALvin). |
 | #3 | 2026-12-01 | Validation tests P1 | 🔁 AJUSTER | 268/268 (CI 46620485195), 100 % sur les fichiers ciblés, 6 mutations détectées ; code-review : 0 bloquant, 2 mineurs corrigés. Anomalies : B2 et B4 à corriger → Phase 2b ; B1/B3 `uuid()` d'abord laissés tels quels, puis corrigés (T2b.4) après précision que la fonction est interne au projet ; B5 → Phase 3. Demande 👤 : tableau de bord de couverture (SonarCloud si possible, sinon GitHub Actions) → analyse ARCos. |
 | #3 bis | 2026-12-01 | Validation tests P1 + corrections B1–B4 | ✅ GO | 275/275 (CI 46626967031), `global_data.lua` et `Health_check_dzVents.lua` à 100 %, 9/9 mutations détectées, échec ⇒ rc=1 via `pipefail \| tee` ; revue du diff de production : 0 finding. Réserve hors périmètre (`updatePresenceDomicile` → `setLevel` sur device absent) reportée à un plan ultérieur. Tableau de bord : Gate #0 tranché (B + C, SonarCloud et Pages écartés) → **plan 015** après clôture du 014 ; les flux critiques et le cliquet dzVents passent à un plan ultérieur. Phase 3 lancée (🟣 DOCly). |
+| #4 | 2026-12-01 | Validation documentation + clôture | ✅ GO | Phase 3 DOCly (commit 1ebf7d9) : tests/README, consignes, ADR 011 résultats, ADR 009 renvoi, B5. Correctif direct demandé par 👤 (commit c6f8f25) : B6 `JoursFeries_API` (`day == 1`), garde `updatePresenceDomicile`, §10.5 `devices()` → nil ; 286/286 (CI 46635037975), couverture dzVents 56,55 %. Plan clôturé ; suite : plan 015 (tableau de bord B + C). |
