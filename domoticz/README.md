@@ -69,7 +69,7 @@ Chaque indicateur dégradé produit un `LOG_ERROR` corrélé à un `uuid` et dé
 - `JoursFeries_API.lua`
   - charge les jours fériés français depuis l'API officielle `calendrier.api.gouv.fr` ;
   - persiste la table de lookup `{ ['YYYY-MM-DD'] = true }` dans `domoticz.globalData.joursFeries` ;
-  - déclenché par un timer quotidien `at 00:05` (le filtrage par jour du mois est fait dans `execute()` sur `domoticz.time.day`, la syntaxe `on N/M` n'étant pas supportée) et à la demande via l'événement `JoursFeries Refresh`.
+  - déclenché par un timer quotidien `at 00:05` (chargement le 1er du mois uniquement : filtre `domoticz.time.day == 1` dans `execute()`, la syntaxe `on N/M` n'étant pas supportée) et à la demande via l'événement `JoursFeries Refresh`.
 
 Cette couche traduit les objets Domoticz en appels HTTP et inversement.
 
@@ -115,7 +115,7 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 | `global_HTTP_response.lua` | Callback HTTP générique | `httpResponses` | Logs succès/erreur |
 | `Config_check.lua` | Contrôle de prérequis Domoticz au démarrage (dont device `Linky*` par préfixe) | `systemStart` | `LOG_ERROR` par prérequis absent, résumé global |
 | `Health_check_dzVents.lua` | Contrôle quotidien de santé des automatismes (scenePhase, scènes, Freebox, Tydom, jours fériés, plugin Linky) — 6 indicateurs | timer `at 08:00` | `LOG_ERROR` + notification Signal si indicateur dégradé ; `LOG_INFO` résumé si tout est nominal |
-| `JoursFeries_API.lua` | Chargement des jours fériés français depuis l'API officielle `calendrier.api.gouv.fr` | timer quotidien `at 00:05` (filtre du jour dans `execute()`), customEvent `JoursFeries Refresh`, réponse HTTP `jours_feries_response` | `globalData.joursFeries` = table de lookup `{ ['YYYY-MM-DD'] = true }` |
+| `JoursFeries_API.lua` | Chargement des jours fériés français depuis l'API officielle `calendrier.api.gouv.fr` | timer quotidien `at 00:05` (n'agit que le 1er du mois, filtre dans `execute()`), customEvent `JoursFeries Refresh`, réponse HTTP `jours_feries_response` | `globalData.joursFeries` = table de lookup `{ ['YYYY-MM-DD'] = true }` |
 | `Freebox_login.lua` | Authentification Freebox et gestion de session | timer minute, custom events, callbacks HTTP/shell | Événement `freebox_session`, logout |
 | `Freebox_statut.lua` | Supervision du WAN Freebox | custom event `freebox_session`, callback HTTP | mise à jour capteur Freebox |
 | `Freebox_LAN_statuts.lua` | Supervision LAN et détection téléphones | custom event `freebox_session`, callback HTTP | statuts TV/NAS/Domotique, nb téléphones |
@@ -155,7 +155,7 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 - `Devices_Lampes.lua` : `30 minutes after sunrise`
 - `Supervision_IoT_devices.lua` : contrôle quotidien
 - `Health_check_dzVents.lua` : `at 08:00` (contrôle quotidien de santé des automatismes)
-- `JoursFeries_API.lua` : `at 00:05` (timer quotidien ; le filtrage par jour du mois est fait dans `execute()`, car les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents)
+- `JoursFeries_API.lua` : `at 00:05` (timer quotidien ; n'agit que le 1er du mois, filtre `domoticz.time.day == 1` dans `execute()`, car les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents)
 
 Le système mélange donc automation événementielle et polling régulier.
 
@@ -453,7 +453,7 @@ if device.state == 'On' then ... end
 
 ### 10.5 Accès sécurisé aux devices
 
-`domoticz.devices(name)` **lève une exception** si le device n'existe pas. Utiliser `pcall` pour un accès sécurisé :
+`domoticz.devices(name)` renvoie `nil` (avec un log d'erreur dzVents) si le device n'existe pas : tout accès à un champ ou une commande sur ce `nil` lève alors une erreur Lua. Tester `nil` avant usage (cf. `getPresenceDomicile`, `updatePresenceDomicile`) ou, pour une vérification groupée, encapsuler dans `pcall` (cf. `Config_check.lua`) :
 
 ```lua
 local ok, device = pcall(function()
@@ -524,7 +524,7 @@ end
 
 ### 12.3 Composants de la feature jours fériés
 
-- **`JoursFeries_API.lua`** : script dzVents qui charge les jours fériés depuis l'API officielle française `calendrier.api.gouv.fr` et persiste le résultat dans `domoticz.globalData.joursFeries`. Déclencheurs : timer quotidien `at 00:05` (filtrage par jour du mois dans `execute()`), customEvent `JoursFeries Refresh` (on-demand si liste vide) ; la réponse HTTP `jours_feries_response` alimente `globalData.joursFeries`.
+- **`JoursFeries_API.lua`** : script dzVents qui charge les jours fériés depuis l'API officielle française `calendrier.api.gouv.fr` et persiste le résultat dans `domoticz.globalData.joursFeries`. Déclencheurs : timer quotidien `at 00:05` (n'agit que le 1er du mois, filtre dans `execute()`), customEvent `JoursFeries Refresh` (on-demand si liste vide) ; la réponse HTTP `jours_feries_response` alimente `globalData.joursFeries`.
 
 - **`isJourFerie(domoticz)`** : helper défini dans `global_data.lua`, accessible via `domoticz.helpers.isJourFerie(domoticz)`. Effectue un lookup dans `globalData.joursFeries` pour la date courante. Si la liste est vide ou absente, déclenche automatiquement un rechargement via `emitEvent('JoursFeries Refresh')`.
 

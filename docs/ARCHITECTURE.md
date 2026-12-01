@@ -200,7 +200,7 @@ Chaque script `Scene_*` émet systématiquement un événement `Scene Phase` pou
 ### 3.1 Séquence nominale
 
 ```
-00:05 (timer quotidien) ──► JoursFeries_API ──► globalData.joursFeries
+00:05 le 1er du mois ──► JoursFeries_API ──► globalData.joursFeries
        ↓
 07:00 (sem) / 08:00 (WE/férié)
        ├──► Scene_0_PreparationChauffage
@@ -272,7 +272,7 @@ domoticz.globalData.joursFeries
 
 **Cycle de vie :**
 1. Table vide `{}` à l'initialisation.
-2. **Chargement par timer** : timer quotidien `at 00:05` (les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents) ; le filtrage par jour du mois est fait dans `execute()` (`domoticz.time.day`) → GET `calendrier.api.gouv.fr/jours-feries/metropole/{année}.json`.
+2. **Chargement par timer** : timer quotidien `at 00:05` (les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents) ; chargement le 1er du mois uniquement (filtre `domoticz.time.day == 1` dans `execute()`) → GET `calendrier.api.gouv.fr/jours-feries/metropole/{année}.json`.
 3. **On-demand** : événement `JoursFeries Refresh` émis par `isJourFerie()` si liste vide au moment de la vérification, ou par le health check.
 4. **Réponse HTTP** : le callback `jours_feries_response` construit la table de lookup et l'écrit dans `globalData.joursFeries`.
 

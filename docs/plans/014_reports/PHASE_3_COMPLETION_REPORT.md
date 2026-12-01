@@ -69,11 +69,15 @@
 
 ---
 
-## ⚠️ Points relevés pendant la rédaction (hors périmètre, non corrigés)
+## ⚠️ Points relevés pendant la rédaction
 
-1. **B6 — condition inversée dans `JoursFeries_API.lua` (l. 39)** : `if (item.isTimer and domoticz.time.day ~= 1) or (customEvent …) then chargerJoursFeries(...)`. Le chargement a donc lieu **tous les jours sauf le 1er**, alors que le commentaire du script (« agir uniquement le 1er du mois »), le log (« timer 1er du mois »), `docs/orchestration_sequence.puml` (l. 28-30, « day == 1 ? sinon return ») et l'idiome de `.github/copilot-instructions.md` indiquent « uniquement le 1er du mois » (`== 1`). À arbitrer par 👤 (correction par 🔵 DEVon dans un plan ultérieur, ou mise à jour du puml/commentaire si le comportement actuel est voulu). Les docs produit modifiées en B5 décrivent le filtre sans citer le jour, pour ne pas figer un comportement douteux.
-2. **`domoticz/README.md` §10.5** affirme que `domoticz.devices(name)` « lève une exception » si le device est absent, alors que le faux (« nil si absent comme dzVents 3.x ») et le correctif B2 supposent `nil`. Si le runtime réel lève une exception, B2 serait inefficace en production : à vérifier sur Domoticz. `Config_check` protège déjà au démarrage.
-3. **Réserve (Gate #3 bis)** : `Device_Presence_Domicile.updatePresenceDomicile` appelle `setLevel` sur un device Présence absent quand `presenceTels == false` (erreur Lua subsistante), reportée à un plan ultérieur. Non mentionnée dans la doc produit.
+> **Mise à jour 2026-12-01** : décision 👤 « corrige tout de suite, sans faire de plan » → points 1 à 3 corrigés par ⚫ MAINa sur la même branche (PR #249).
+
+1. **B6 — condition inversée dans `JoursFeries_API.lua`** : `day ~= 1` chargeait les jours fériés tous les jours sauf le 1er. ✅ **Corrigé** : `domoticz.time.day == 1` ; clé `uuid` inutilisée retirée de `logging` (même cas que B4). `domoticz/README.md` et `docs/ARCHITECTURE.md` précisent désormais « le 1er du mois ». Tests : `spec/jours_feries_spec.lua` (6 cas) ; mutation `== 1` → `~= 1` détectée (4 échecs).
+2. **`domoticz/README.md` §10.5** : ✅ **Corrigé** — `domoticz.devices(name)` renvoie `nil` (log d'erreur dzVents) ; c'est l'accès à un champ ou une commande sur ce `nil` qui lève l'erreur Lua. Texte aligné sur le faux, B2 et `Config_check`.
+3. **Réserve `updatePresenceDomicile`** : ✅ **Corrigé** — device Présence absent → `LOG_ERROR` avec uuid et retour sans commande ; `tostring()` sur l'uuid et `lastLevel`. Tests : `spec/presence_domicile_spec.lua` (6 cas) ; suppression de la garde détectée (2 échecs).
+
+Preuves : `busted -o TAP` 286/286 (rc=0), `busted --shuffle` rc=0 ; couverture 820/1450 (56,55 %), `Device_Presence_Domicile.lua` 65,96 %, `JoursFeries_API.lua` 56,82 %.
 4. Pré-existant non vérifié : liens `docs/Orchestration.md` et `docs/Retroconception.md` du `README.md` racine ; `docs/orchestration_sequence.puml` non modifié.
 5. Contrôle runtime de la phase : **aucun** (documentation seule). La vérification en WSL des commandes documentées n'a pas été rejouée dans cette phase (essai de script interrompu par un problème de fins de ligne, sans effet sur le dépôt) ; les commandes proviennent des Phases 1/2 et du job CI vert.
 
@@ -92,6 +96,5 @@
 
 **Bloqueurs :** Aucun
 **❓ Questions pour 👤 :**
-1. B6 : faire corriger la condition `day ~= 1` de `JoursFeries_API.lua` (ou le puml) dans un plan ultérieur ?
-2. §10.5 : `domoticz.devices(name)` renvoie-t-il `nil` ou lève-t-il une exception sur le Domoticz réel (validité de B2) ?
+Aucune (B6, §10.5 et réserve `updatePresenceDomicile` corrigés).
 **Prochaine phase :** aucune — Gate #4 (MAINa : statut Terminé du plan et mise à jour de l'index `docs/plans/README.md`)

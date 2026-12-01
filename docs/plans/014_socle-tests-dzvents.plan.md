@@ -220,7 +220,7 @@ Dans la Phase 1 : T1.1 → T1.2 → T1.3 → T1.5 ; T1.4 et T1.6 indépendantes.
 3. Cibles indicatives (non bloquantes) : `Device_Label_Scene_Phase.lua` 100 % des lignes, `Health_check_dzVents.lua` ≥ 90 %, `global_data.lua` ≥ 85 %.
 4. Résumé « Tests et couverture : dzVents (Lua) » avec périmètre explicite et artefact `dzvents-coverage`.
 5. Un test en échec rend `test-dzvents` rouge et empêche `build-push-domoticz`.
-6. Aucun changement sous `domoticz/scripts/dzVents/` hors corrections B1 à B4 validées au Gate #3 (Phase 2b), ni dans le `Dockerfile`.
+6. Aucun changement sous `domoticz/scripts/dzVents/` hors corrections B1 à B4 (Phase 2b) et B6 / garde `updatePresenceDomicile` (correctif direct demandé par 👤), ni dans le `Dockerfile`.
 7. Documentation, consignes et ADR alignés.
 
 ---

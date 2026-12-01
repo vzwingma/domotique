@@ -80,6 +80,8 @@ domoticz/tests/
 │   ├── device_label_scene_phase_spec.lua  # restauration des phases, invariant DEV-2
 │   ├── health_check_spec.lua              # 6 indicateurs de Health_check_dzVents.lua, bornes
 │   ├── scene_nuit_spec.lua                # DEV-1 sur Scene_4_Nuit et Scene_4_Nuit_2
+│   ├── jours_feries_spec.lua              # JoursFeries_API : timer le 1er du mois, refresh à la demande
+│   ├── presence_domicile_spec.lua         # Device_Presence_Domicile : Absents / retour, device absent
 │   └── fixtures/writes_global.lua         # script fixture (n'est pas une spec, jamais exécuté)
 ├── tools/coverage_summary.lua   # résumé Markdown (TAP + rapport luacov) pour la CI
 └── coverage/                    # sorties (ignoré par git)
