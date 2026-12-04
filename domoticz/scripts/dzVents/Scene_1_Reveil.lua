@@ -35,7 +35,7 @@ return
             end
         end
 
-        domoticz.emitEvent('Scene Phase', { idx = 0, data = scene.name, uuid = domoticz.data.uuid })
+        domoticz.emitEvent('Scene Phase', { idx = 1, data = scene.name, uuid = domoticz.data.uuid })
         
         -- Récupération des paramètres et activation suivant le mode de domicile
         local modeDomicile = domoticz.helpers.getModeDomicile(domoticz)

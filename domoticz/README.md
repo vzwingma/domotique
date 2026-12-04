@@ -489,6 +489,8 @@ Tous les helpers sont accessibles via `domoticz.helpers.*` dans n'importe quel s
 
 ## 12. Planification des scènes
 
+Diagramme d'activité des scénarios : [ScenariosDomoticz.svg (wiki)](https://raw.githubusercontent.com/wiki/vzwingma/domotique/schema/scenarios/ScenariosDomoticz.svg)
+
 ### 12.1 Horaires et comportement jour férié
 
 Les scènes dzVents s'exécutent selon deux horaires : un slot **semaine** (tôt) et un slot **week-end / jour férié** (tardif).

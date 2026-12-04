@@ -197,6 +197,8 @@ Chaque script `Scene_*` émet systématiquement un événement `Scene Phase` pou
 
 ## 3. Orchestration des scènes — Cycle journalier
 
+Diagramme d'activité des scénarios (source : `docs/scenarios.puml`) : [ScenariosDomoticz.svg (wiki)](https://raw.githubusercontent.com/wiki/vzwingma/domotique/schema/scenarios/ScenariosDomoticz.svg)
+
 ### 3.1 Séquence nominale
 
 ```

@@ -14,8 +14,18 @@ return {
 
         -- Replay de tous les scénarios jusqu'à la phase en cours, mais en mode "Normal"
         function replaySceneInNormal(uuid, domoticz)
-            domoticz.log("[" .. uuid .. "] Réactivation du scénario [" .. domoticz.globalData.scenePhase .. "]", domoticz.LOG_DEBUG) 
-            domoticz.scenes(domoticz.globalData.scenePhase).switchOn()
+            local scenePhase = domoticz.globalData.scenePhase
+            local scene = nil
+            if scenePhase ~= nil and scenePhase ~= 'Inconnue' then
+                scene = domoticz.scenes(scenePhase)
+            end
+            if scene ~= nil then
+                domoticz.log("[" .. uuid .. "] Réactivation du scénario [" .. scenePhase .. "]", domoticz.LOG_DEBUG)
+                scene.switchOn()
+            else
+                -- Phase non restaurée au boot ('Inconnue') ou scène absente : pas de rejeu
+                domoticz.log("[" .. uuid .. "] Pas de rejeu de scénario : phase [" .. tostring(scenePhase) .. "] sans scène associée", domoticz.LOG_INFO)
+            end
             -- Thermostat
             local tempMatin = domoticz.variables(domoticz.helpers.VAR_TEMPERATURE_MATIN).value
             domoticz.log("[" .. uuid .. "] Activation pour la journée Temp=[" .. tempMatin .. "°]", domoticz.LOG_DEBUG)
