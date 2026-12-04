@@ -16,9 +16,19 @@ return {
         
         -- Replay de tous les scénarios jusqu'à la phase en cours, lors du changement de présence
         function replayScene(uuid, domoticz)
-            domoticz.log("[" .. uuid .. "] Réactivation du scénario [" .. domoticz.globalData.scenePhase .. "]", domoticz.LOG_DEBUG) 
-         --   domoticz.helpers.notify('[' .. domoticz.globalData.scenePhase .. '] Réactivation du scénario', uuid, domoticz)
-            domoticz.scenes(domoticz.globalData.scenePhase).switchOn()
+            local scenePhase = domoticz.globalData.scenePhase
+            local scene = nil
+            if scenePhase ~= nil and scenePhase ~= 'Inconnue' then
+                scene = domoticz.scenes(scenePhase)
+            end
+            if scene ~= nil then
+                domoticz.log("[" .. uuid .. "] Réactivation du scénario [" .. scenePhase .. "]", domoticz.LOG_DEBUG)
+             --   domoticz.helpers.notify('[' .. scenePhase .. '] Réactivation du scénario', uuid, domoticz)
+                scene.switchOn()
+            else
+                -- Phase non restaurée au boot ('Inconnue') ou scène absente : pas de rejeu
+                domoticz.log("[" .. uuid .. "] Pas de rejeu de scénario : phase [" .. tostring(scenePhase) .. "] sans scène associée", domoticz.LOG_INFO)
+            end
             -- Thermostat
             local presenceDomicile = domoticz.helpers.getPresenceDomicile(domoticz)
             local momentJournee = domoticz.helpers.getMomentJournee(domoticz)
