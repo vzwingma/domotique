@@ -29,6 +29,10 @@ from pathlib import Path
 
 INTERPRETER = "dzVents"
 DEFAULT_URL = "http://127.0.0.1:8080"
+IMAGE_SRC = "/opt/domoticz/dzvents-repo"  # copie de référence embarquée dans l'image
+REPO_SRC = "domoticz/scripts/dzVents"
+# Dans le conteneur, la source par défaut est la copie embarquée ; sur un poste, le dépôt.
+DEFAULT_SRC = os.environ.get("DZVENTS_SRC") or (IMAGE_SRC if Path(IMAGE_SRC).is_dir() else REPO_SRC)
 
 
 class SyncError(Exception):
@@ -223,18 +227,18 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("diff", help="compare dépôt et Domoticz")
-    p.add_argument("--src", default="domoticz/scripts/dzVents", help="dossier des .lua du dépôt")
+    p.add_argument("--src", default=DEFAULT_SRC, help=f"dossier des .lua (défaut : {DEFAULT_SRC}, env DZVENTS_SRC)")
     p.add_argument("-v", "--verbose", action="store_true", help="affiche le diff ligne à ligne")
     p.set_defaults(func=cmd_diff)
 
     p = sub.add_parser("import", help="dépôt -> Domoticz")
-    p.add_argument("--src", default="domoticz/scripts/dzVents", help="dossier des .lua du dépôt")
+    p.add_argument("--src", default=DEFAULT_SRC, help=f"dossier des .lua (défaut : {DEFAULT_SRC}, env DZVENTS_SRC)")
     p.add_argument("--backup-dir", help="où sauvegarder les versions Domoticz écrasées")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_import)
 
     p = sub.add_parser("export", help="Domoticz -> dépôt")
-    p.add_argument("--dest", default="domoticz/scripts/dzVents", help="dossier cible dans le dépôt")
+    p.add_argument("--dest", default=REPO_SRC, help="dossier cible dans le dépôt")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_export)
     return parser

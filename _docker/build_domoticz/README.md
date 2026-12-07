@@ -100,7 +100,7 @@ Le dépôt GitHub (`domoticz/scripts/dzVents/*.lua`) est la **source de vérité
 | `import` | dépôt → Domoticz : crée les scripts absents, met à jour les autres (état actif/inactif et type conservés). La version Domoticz écrasée est sauvegardée dans `dzvents_backup_<date>/` |
 | `export` | Domoticz → dépôt : écrit/met à jour les `.lua` (remplace la recopie manuelle en ssh) |
 
-Options communes : `--url` (env `DOMOTICZ_URL`, défaut `http://127.0.0.1:8080`), `--user`/`--password` (env `DOMOTICZ_USER`/`DOMOTICZ_PASSWORD`, nécessaires si l'accès n'est pas exempté d'authentification), `--dry-run` pour `import`/`export`, `--src`/`--dest` (défaut `domoticz/scripts/dzVents`).
+Options communes : `--url` (env `DOMOTICZ_URL`, défaut `http://127.0.0.1:8080`), `--user`/`--password` (env `DOMOTICZ_USER`/`DOMOTICZ_PASSWORD`, nécessaires si l'accès n'est pas exempté d'authentification), `--dry-run` pour `import`/`export`, `--src` (défaut : `/opt/domoticz/dzvents-repo` dans le conteneur, sinon `domoticz/scripts/dzVents` ; env `DZVENTS_SRC`), `--dest` (défaut `domoticz/scripts/dzVents` : à passer explicitement pour `export` dans le conteneur).
 
 ```bash
 # Depuis un poste, dans le dépôt (aucun rebuild d'image nécessaire)
@@ -109,8 +109,8 @@ python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admi
 python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admin --password … export   # puis git add/commit
 
 # Après un déploiement d'image : charger les scripts embarqués (copie de référence du build)
-docker exec domoticz dzvents_sync --user admin --password … diff
-docker exec domoticz dzvents_sync --user admin --password … import --src /opt/domoticz/dzvents-repo
+docker exec domoticz dzvents_sync --user admin --password … diff      # --src par défaut = /opt/domoticz/dzvents-repo dans le conteneur
+docker exec domoticz dzvents_sync --user admin --password … import
 ```
 
 ⚠️ **Risque d'écrasement** : un script modifié dans l'UI et non exporté est remplacé par `import`. Workflow sûr : `diff` → `export` si l'UI contient du neuf → commit → `import`. Les sauvegardes `dzvents_backup_*/` sont locales (dans le répertoire courant).
