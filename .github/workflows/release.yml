@@ -1,0 +1,111 @@
+name: Release (tag + GitHub Release)
+
+# Déclenchement manuel uniquement : crée le tag Git, la GitHub Release (notes auto-générées) et
+# tague les images Docker publiées (`latest`) avec la version, sur le dernier commit de master,
+# une fois les builds d'images verts pour ce commit.
+# Format de version : vAAAA.N-BUILD = version Domoticz (AAAA.N) + numéro de build (ex. v2026.4-18658).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version Domoticz + build (ex. v2026.4-18658)"
+        required: true
+        type: string
+      prerelease:
+        description: "Marquer la release comme pré-release"
+        required: false
+        default: false
+        type: boolean
+
+# Une seule release à la fois
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  verification:
+    name: Vérifier master et builds verts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
+    steps:
+      - name: Exiger la branche master
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::La release doit être lancée depuis master (ref actuelle : $GITHUB_REF)"
+            exit 1
+          fi
+      - name: Valider le format de la version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$INPUT_VERSION" =~ ^v[0-9]{4}\.[0-9]+-[0-9]+$ ]]; then
+            echo "::error::Version '$INPUT_VERSION' invalide (attendu : vAAAA.N-BUILD, ex. v2026.4-18658)"
+            exit 1
+          fi
+      - name: Figer le commit à publier
+        id: head
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Vérifier que les builds d'images ont réussi sur ce commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ko=0
+          for wf in build-domoticz.yml build-httpd.yml build-tydom.yml; do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?head_sha=$GITHUB_SHA&event=push&status=success&per_page=1" --jq '.total_count')
+            if [ "$ok" -ge 1 ]; then
+              echo "✅ $wf : build réussi sur $GITHUB_SHA"
+            else
+              echo "::error::$wf : aucun build réussi sur $GITHUB_SHA"
+              ko=1
+            fi
+          done
+          exit $ko
+
+  release:
+    name: Tag et GitHub Release
+    needs: verification
+    runs-on: ubuntu-latest
+    environment: PROD
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.verification.outputs.sha }}
+      VERSION: ${{ inputs.version }}
+      PRERELEASE: ${{ inputs.prerelease }}
+      DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - name: Vérifier que le tag n'existe pas et que master n'a pas avancé
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$VERSION" --jq '.[].ref' | grep -qx "refs/tags/$VERSION"; then
+            echo "::error::Le tag $VERSION existe déjà"
+            exit 1
+          fi
+          # `latest` correspond au dernier push sur master : on ne tague que si c'est le commit vérifié
+          TIP=$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)
+          if [ "$TIP" != "$SHA" ]; then
+            echo "::error::master a avancé ($TIP) depuis le commit vérifié ($SHA) : relancer la release"
+            exit 1
+          fi
+      - name: Log into registry
+        run: echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+      - name: Tagger les images Docker (retag de latest, sans rebuild)
+        run: |
+          DOCKER_TAG="${VERSION#v}"
+          for image in vzwingmadomatic/domoticz vzwingmadomatic/httpd vzwingmadomatic/domoticz-tydom; do
+            docker buildx imagetools create --tag "$image:$DOCKER_TAG" "$image:latest"
+            echo "- \`$image:$DOCKER_TAG\` (depuis \`latest\`)" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - name: Créer la GitHub Release (crée aussi le tag sur le commit vérifié)
+        run: |
+          args=(--target "$SHA" --title "$VERSION" --generate-notes)
+          [ "$PRERELEASE" = "true" ] && args+=(--prerelease)
+          gh release create "$VERSION" "${args[@]}"
+          echo "Release : $(gh release view "$VERSION" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
