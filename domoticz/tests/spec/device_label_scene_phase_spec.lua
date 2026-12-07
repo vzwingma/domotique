@@ -106,9 +106,9 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
   describe('boot : restauration depuis le device Phase', function()
     local phases = scenesFromSceneScripts()
 
-    it('les 8 phases des scripts Scene_* sont toutes restaurées', function()
+    it('les 7 phases des scripts Scene_* sont toutes restaurées', function()
       local list = sorted(phases)
-      assert.are.equal(8, #list, 'phases Scene_* : ' .. table.concat(list, ', '))
+      assert.are.equal(7, #list, 'phases Scene_* : ' .. table.concat(list, ', '))
       for _, phase in ipairs(list) do
         local dz = boot(phase)
         assert.are.equal(phase, dz.globalData.scenePhase, 'phase non restaurée : ' .. phase)
@@ -153,7 +153,7 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
     end)
 
     it('un boot réussi donne un moment de journée exploitable', function()
-      local dz = boot('Nuit 2')
+      local dz = boot('Nuit')
       assert.are.equal('soir', dz.helpers.getMomentJournee(dz))
     end)
   end)
@@ -224,8 +224,8 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
       return all
     end
 
-    it('Config_check exige 8 scènes', function()
-      assert.are.equal(8, #sorted(requiredScenes), table.concat(sorted(requiredScenes), ', '))
+    it('Config_check exige 7 scènes', function()
+      assert.are.equal(7, #sorted(requiredScenes), table.concat(sorted(requiredScenes), ', '))
     end)
 
     it('l\'univers sondé contient les phases lues dans le code (validPhases, global_data)', function()
@@ -272,27 +272,27 @@ describe('T2.3 — Device_Label_Scene_Phase.lua', function()
     end)
 
     it('le sondage détecte une phase retirée de validPhases (contrôle du contrôle)', function()
-      -- Variante synthétique du script sans la phase 'Nuit 2' : l'invariant doit être rompu.
-      local source = support.readScript(SCRIPT):gsub("%['Nuit 2'%] = true", "['Nuit 2'] = false")
+      -- Variante synthétique du script sans la phase 'Nuit' : l'invariant doit être rompu.
+      local source = support.readScript(SCRIPT):gsub("%['Nuit'%] = true", "['Nuit'] = false")
       local path = writeTempScript(source)
 
       local script = loader.load(path)
       local dz = fake.new{ script = script }
-      dz.fake.addDevice(dz.helpers.DEVICE_STATUT_PHASE, { text = 'Nuit 2' })
+      dz.fake.addDevice(dz.helpers.DEVICE_STATUT_PHASE, { text = 'Nuit' })
       script.execute(dz, fake.systemEvent('start'))
       os.remove(path)
 
       assert.are.equal('Inconnue', dz.globalData.scenePhase,
-        'la variante sans Nuit 2 doit retomber sur Inconnue (le sondage voit l\'écart)')
+        'la variante sans Nuit doit retomber sur Inconnue (le sondage voit l\'écart)')
     end)
 
     it('le sondage détecte une phase AJOUTÉE à validPhases (contrôle du contrôle)', function()
       -- Variante synthétique avec la phase supplémentaire 'Matin' (absente de Config_check, de
       -- getMomentJournee et des scripts Scene_*) : l'univers lu dans le code l'inclut et le boot
       -- la restaure, donc l'égalité validPhases = scènes exigées doit être rompue.
-      local source, replaced = support.readScript(SCRIPT):gsub("%['Nuit 2'%] = true",
-        "['Nuit 2'] = true, ['Matin'] = true")
-      assert.are.equal(1, replaced, 'variante non construite : motif [\'Nuit 2\'] = true introuvable')
+      local source, replaced = support.readScript(SCRIPT):gsub("%['Nuit'%] = true",
+        "['Nuit'] = true, ['Matin'] = true")
+      assert.are.equal(1, replaced, 'variante non construite : motif [\'Nuit\'] = true introuvable')
       local path = writeTempScript(source)
 
       local all = universe(source)

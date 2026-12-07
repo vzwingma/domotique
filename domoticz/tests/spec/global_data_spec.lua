@@ -67,7 +67,7 @@ describe('T2.2 — helpers de global_data.lua', function()
     local EXPECTED = {
       { 'PreparationChauffage', 'matin' }, { 'Reveil', 'matin' }, { 'Journee', 'matin' },
       { 'Journee Ete', 'matin' }, { 'Journee Vacs', 'matin' },
-      { 'Soiree', 'soir' }, { 'Nuit', 'soir' }, { 'Nuit 2', 'soir' },
+      { 'Soiree', 'soir' }, { 'Nuit', 'soir' },
     }
     for _, case in ipairs(EXPECTED) do
       it('phase [' .. case[1] .. '] -> ' .. case[2], function()
@@ -379,7 +379,7 @@ describe('T2.2 — helpers de global_data.lua', function()
           end
         end
       end
-      assert.is_true(checked >= 31, 'scripts contrôlés : ' .. checked)
+      assert.is_true(checked >= 30, 'scripts contrôlés : ' .. checked)
     end)
   end)
 

@@ -103,7 +103,6 @@ Ces scripts synchronisent les groupes Domoticz et les équipements unitaires.
 - `Scene_2c_Journee_Vacs.lua`
 - `Scene_3_Soiree.lua`
 - `Scene_4_Nuit.lua`
-- `Scene_4_Nuit_2.lua`
 
 Ces scripts jouent la partition temporelle de la maison et diffusent la phase courante.
 
@@ -141,7 +140,6 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 | `Scene_2c_Journee_Vacs.lua` | Journée vacances | scène | phase + volets adaptés vacances |
 | `Scene_3_Soiree.lua` | Fermeture du soir et lumière salon | scène | phase + volets + lampes |
 | `Scene_4_Nuit.lua` | Passage à la nuit | scène | phase + thermostat + event `Scenario Nuit` |
-| `Scene_4_Nuit_2.lua` | Variante de nuit | scène | event `Scene Phase`, event `Scenario Nuit` |
 | `Supervision_IoT_devices.lua` | Contrôle batterie et fraîcheur des équipements IoT | timer | notifications d'alerte |
 
 ## 4. Déclencheurs et mécanismes d'activation
@@ -214,7 +212,7 @@ Cette donnée sert notamment à :
 
 1. **Valeur initiale** : `nil` à la définition dans `global_data.lua` (`data = { scenePhase = { initial = nil } }`).
 2. **Restauration au boot** (`systemStart`) : `Device_Label_Scene_Phase.lua` lit le device texte `Phase` et restaure `scenePhase` si la valeur lue est reconnue dans la table des phases valides :
-   `PreparationChauffage`, `Reveil`, `Journee`, `Journee Ete`, `Journee Vacs`, `Soiree`, `Nuit`, `Nuit 2`.
+   `PreparationChauffage`, `Reveil`, `Journee`, `Journee Ete`, `Journee Vacs`, `Soiree`, `Nuit`.
 3. **Fallback explicite** : si le device `Phase` est absent, vide, ou contient une valeur non reconnue, `scenePhase` est initialisée à `'Inconnue'`. Cette valeur est intentionnelle et signifie que le moment de journée n'est pas encore déterminable. `getMomentJournee` retournera alors `nil` (comportement attendu).
 4. **Mise à jour nominale** : à chaque événement `Scene Phase`, `scenePhase` est écrasée par la nouvelle valeur et le device texte `Phase` est mis à jour en conséquence.
 
@@ -503,7 +501,7 @@ Les scènes dzVents s'exécutent selon deux horaires : un slot **semaine** (tôt
 | Scene 2b | `Scene_2b_Journee_Ete.lua` | 10h00 | 10h00 | Non impactée |
 | Scene 2c | `Scene_2c_Journee_Vacs.lua` | 10h00 | 10h00 | Non impactée |
 | Scene 3 | `Scene_3_Soiree.lua` | Coucher du soleil | Coucher du soleil | Non impactée |
-| Scene 4 | `Scene_4_Nuit.lua` / `Scene_4_Nuit_2.lua` | 1h00 | 1h00 / 3h00 | Non impactée |
+| Scene 4 | `Scene_4_Nuit.lua` | 1h00 | 1h00 | Non impactée |
 
 ### 12.2 Logique guards dans les scripts
 

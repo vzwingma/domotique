@@ -78,7 +78,7 @@ domoticz/tests/
 │   └── spec_support.lua         # utilitaires partagés (uuid v4, validateur de timers, journaux, graine)
 ├── spec/
 │   ├── harness_spec.lua                   # spec témoin du socle (Lua 5.3, loader, faux, pipeline)
-│   ├── scripts_shape_spec.lua             # forme, timers et globales des 32 scripts (auto-découverte)
+│   ├── scripts_shape_spec.lua             # forme, timers et globales des 31 scripts (auto-découverte)
 │   ├── global_data_spec.lua               # helpers de global_data.lua
 │   ├── device_label_scene_phase_spec.lua  # restauration des phases, invariant DEV-2
 │   ├── health_check_spec.lua              # 6 indicateurs de Health_check_dzVents.lua, bornes
@@ -187,8 +187,8 @@ Le job **`test-dzvents`** de [`build-domoticz.yml`](../../.github/workflows/buil
 ## 8. Couverture : comment la lire
 
 - **Lignes uniquement** (luacov ne mesure pas les branches), **aucun seuil** : seuls les tests en échec bloquent.
-- Le dénominateur contient **les 32 scripts** (`includeuntestedfiles`), y compris ceux qui ne sont pas testés. Le chargement des 32 scripts (`scripts_shape_spec.lua`) exécute leurs déclarations (`on`, `data`, `logging`, définitions de fonctions), mais **les corps de `execute` des scripts hors périmètre ne sont pas exécutés** : le taux total est donc bas et peu significatif ; lire le **tableau par fichier**.
-- Périmètre testé (plan 014) : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, non-régression DEV-1 sur `Scene_4_Nuit` / `Scene_4_Nuit_2`. Les flux critiques de bout en bout (présence, Tydom, groupes, Freebox…) sont hors périmètre.
+- Le dénominateur contient **les 31 scripts** (`includeuntestedfiles`), y compris ceux qui ne sont pas testés. Le chargement des 31 scripts (`scripts_shape_spec.lua`) exécute leurs déclarations (`on`, `data`, `logging`, définitions de fonctions), mais **les corps de `execute` des scripts hors périmètre ne sont pas exécutés** : le taux total est donc bas et peu significatif ; lire le **tableau par fichier**.
+- Périmètre testé (plan 014) : contrôle de forme des 31 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, non-régression DEV-1 sur `Scene_4_Nuit` / `Scene_4_Nuit_2`. Les flux critiques de bout en bout (présence, Tydom, groupes, Freebox…) sont hors périmètre.
 - Ce taux est celui **du composant dzVents**. **Ne jamais l'additionner ni le fusionner** avec la couverture du bridge Tydom ([`tydom-bridge/README.md`](../../tydom-bridge/README.md)) : SonarCloud ne porte que `tydom-bridge` (pas d'analyseur Lua, la couverture générique des fichiers sans langage reconnu est ignorée).
 
 ### Lire le tableau du résumé
