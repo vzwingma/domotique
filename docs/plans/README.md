@@ -28,3 +28,4 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 - [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md) — **COMPLÉTÉ**
 - [014 — Socle de tests des scripts dzVents](./014_socle-tests-dzvents.plan.md) — **COMPLÉTÉ**
 - [015 — Tableau de bord de couverture (GitHub Actions)](./015_tableau-de-bord-couverture.plan.md) — **COMPLÉTÉ**
+- [016 — Synchronisation des scripts dzVents (dépôt ↔ éditeur Domoticz)](./016_synchronisation-scripts-dzvents.plan.md) — **COMPLÉTÉ** (validation sur instance réelle à faire)
