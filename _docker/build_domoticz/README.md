@@ -9,7 +9,7 @@ Image Docker custom basée sur `domoticz/domoticz:latest`, enrichie des scripts 
 L'image est construite depuis `Dockerfile` et embarque :
 
 - **Base** : `domoticz/domoticz:latest` (image officielle Domoticz)
-- **Scripts dzVents** : tous les fichiers `*.lua` du répertoire courant, copiés dans `/opt/domoticz/userdata/scripts/dzVents/generated_scripts`
+- **Scripts dzVents** : copie de référence des `*.lua` du dépôt dans `/opt/domoticz/dzvents-repo/` (non chargée automatiquement), et l'outil de synchro `dzvents_sync` (`/usr/local/bin`), voir [§ Synchronisation des scripts dzVents](#synchronisation-des-scripts-dzvents)
 - **Plugin Linky** : `linky/plugin.py` → `/opt/domoticz/userdata/plugins/DomoticzLinky/`
 - **Plugin deCONZ** : `deconz/*.py` → `/opt/domoticz/userdata/plugins/Domoticz-deCONZ/`
 - **Dépendances système** : `python3-dev`, `curl`
@@ -81,13 +81,41 @@ docker run --name=domoticz -d \
 | Variable | Description |
 |---|---|
 | `$DOMOTICZ_PATH/database` | Répertoire vers la BDD Domoticz (fichier `domoticz.db`) |
-| `$DOMOTICZ_PATH/scripts/dzVents` | Répertoire vers les scripts Lua dzVents (montage optionnel, remplace ceux embarqués dans l'image) |
+| `$DOMOTICZ_PATH/scripts/dzVents` | Répertoire hôte recevant la sortie générée par Domoticz (montage optionnel, lecture seule en pratique) |
 | `TZ` | Fuseau horaire (ex : `Europe/Paris`) |
 
-> **Note :** Le volume `scripts/dzVents` est optionnel. S'il est monté, il remplace les scripts embarqués dans l'image.
-> En production, le compose NAS (`_docker/envs/nas/domotique-compose.yml`) **monte** ce dossier (`/volume1/home/vinz/domoticz/scripts/dzVents` → `/opt/domoticz/userdata/scripts/dzVents/generated_scripts`) : les scripts de l'image sont alors remplacés par ceux de l'hôte.
+> **Note :** `generated_scripts` n'est **pas** un dossier d'entrée : c'est la sortie de l'éditeur d'événements Domoticz, vidée et réécrite depuis la base à chaque rechargement des événements (seuls les scripts *actifs* y sont écrits). Y déposer un `.lua` (par ssh ou `COPY`) est sans effet. Le montage de ce dossier (compose NAS : `/volume1/home/vinz/domoticz/scripts/dzVents`) ne sert donc qu'à *lire* ce que Domoticz a généré ; pour charger des scripts, utiliser `dzvents_sync`.
 
 > ⚠️ **Montage de `userdata`** : l'exemple ci-dessus monte `$DOMOTICZ_PATH/database` sur **tout** `/opt/domoticz/userdata`. Ce montage **masque** les répertoires de l'image, dont `plugins/` (Linky, deCONZ) et `scripts/` : les plugins n'apparaîtraient plus dans Domoticz tant que ce répertoire hôte ne les contient pas. Le compose de production (`_docker/envs/nas`) ne monte que le fichier `domoticz.db` (et `scripts/dzVents`). Privilégier ce montage ciblé (jetons OAuth et cache du plugin Linky sont stockés dans `domoticz.db`).
+
+---
+
+## Synchronisation des scripts dzVents
+
+Le dépôt GitHub (`domoticz/scripts/dzVents/*.lua`) est la **source de vérité** ; les scripts doivent aussi être visibles et éditables dans l'éditeur Domoticz (Configuration → Plus d'options → Événements). `dzvents_sync.py` (stdlib Python 3) passe par l'API JSON d'administration de Domoticz (`type=command&param=events`), celle de l'éditeur. Rien n'est automatique et **rien n'est jamais supprimé**.
+
+| Commande | Effet |
+|---|---|
+| `diff [-v]` | compare dépôt et Domoticz, ne modifie rien (code retour 1 si écart) |
+| `import` | dépôt → Domoticz : crée les scripts absents, met à jour les autres (état actif/inactif et type conservés). La version Domoticz écrasée est sauvegardée dans `dzvents_backup_<date>/` |
+| `export` | Domoticz → dépôt : écrit/met à jour les `.lua` (remplace la recopie manuelle en ssh) |
+
+Options communes : `--url` (env `DOMOTICZ_URL`, défaut `http://127.0.0.1:8080`), `--user`/`--password` (env `DOMOTICZ_USER`/`DOMOTICZ_PASSWORD`, nécessaires si l'accès n'est pas exempté d'authentification), `--dry-run` pour `import`/`export`, `--src`/`--dest` (défaut `domoticz/scripts/dzVents`).
+
+```bash
+# Depuis un poste, dans le dépôt (aucun rebuild d'image nécessaire)
+python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admin --password … diff -v
+python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admin --password … import
+python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admin --password … export   # puis git add/commit
+
+# Après un déploiement d'image : charger les scripts embarqués (copie de référence du build)
+docker exec domoticz dzvents_sync --user admin --password … diff
+docker exec domoticz dzvents_sync --user admin --password … import --src /opt/domoticz/dzvents-repo
+```
+
+⚠️ **Risque d'écrasement** : un script modifié dans l'UI et non exporté est remplacé par `import`. Workflow sûr : `diff` → `export` si l'UI contient du neuf → commit → `import`. Les sauvegardes `dzvents_backup_*/` sont locales (dans le répertoire courant).
+
+Limites : renommer un script dans l'UI en crée un nouveau à l'import (l'ancien reste) ; les dossiers de l'éditeur ne sont pas gérés ; les scripts désactivés dans l'UI sont exportés mais, côté dépôt, l'état n'est pas conservé (un script nouvellement importé est actif) ; l'API n'a pas pu être testée ici contre une vraie instance (tests sur faux serveur, `python3 -m unittest discover -s tests`) : lancer `diff` d'abord.
 
 ---
 

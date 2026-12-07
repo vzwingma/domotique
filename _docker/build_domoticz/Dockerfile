@@ -9,10 +9,15 @@ RUN apt-get update && \
 	apt-get install -y curl && \
 	apt-get clean
 
-# Intégration des scripts dzVents
+# Scripts dzVents : copie de référence du dépôt (NON chargée par Domoticz).
+# generated_scripts est une SORTIE régénérée depuis la base à chaque rechargement des événements :
+# tout fichier déposé là est supprimé. Les scripts sont chargés dans l'éditeur par
+# `docker exec domoticz dzvents_sync import` (voir README, ADR 013).
 RUN mkdir -p /opt/domoticz/userdata/scripts/dzVents/data/
 RUN mkdir -p /opt/domoticz/userdata/scripts/dzVents/generated_scripts
-COPY *.lua /opt/domoticz/userdata/scripts/dzVents/generated_scripts
+COPY *.lua /opt/domoticz/dzvents-repo/
+COPY dzvents_sync.py /usr/local/bin/dzvents_sync
+RUN chmod +x /usr/local/bin/dzvents_sync
 
 # Intégration du plugin Linky
 RUN mkdir -p /opt/domoticz/userdata/plugins/DomoticzLinky
