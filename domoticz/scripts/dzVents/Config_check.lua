@@ -131,7 +131,6 @@ return {
             'Journee Vacs',
             'Soiree',
             'Nuit',
-            'Nuit 2',
         }
 
         domoticz.log('--- Vérification des scènes ---', domoticz.LOG_DEBUG)

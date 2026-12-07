@@ -54,15 +54,15 @@ describe('T2.1 — contrôle de forme des scripts dzVents', function()
   local names = loader.listScripts()
 
   describe('découverte', function()
-    it('trouve les 32 scripts du dépôt (garde-fou : dossier de scripts correct)', function()
-      assert.is_true(#names >= 32, 'scripts trouvés : ' .. #names .. ' (attendu au moins 32)')
+    it('trouve les 31 scripts du dépôt (garde-fou : dossier de scripts correct)', function()
+      assert.is_true(#names >= 31, 'scripts trouvés : ' .. #names .. ' (attendu au moins 31)')
     end)
 
     it('inclut les scripts structurants', function()
       local present = {}
       for _, name in ipairs(names) do present[name] = true end
       for _, expected in ipairs({ 'global_data', 'Config_check', 'Device_Label_Scene_Phase',
-                                  'Health_check_dzVents', 'Scene_4_Nuit', 'Scene_4_Nuit_2' }) do
+                                  'Health_check_dzVents', 'Scene_4_Nuit' }) do
         assert.is_true(present[expected], 'script absent : ' .. expected)
       end
     end)

@@ -1,4 +1,4 @@
--- T2.5 — Non-régression DEV-1 sur les scènes Nuit (Scene_4_Nuit.lua et Scene_4_Nuit_2.lua).
+-- T2.5 — Non-régression DEV-1 sur les scènes Nuit (Scene_4_Nuit.lua).
 -- Règle : une scène ne doit JAMAIS écrire globalData.scenePhase ; elle émet l'événement `Scene Phase`
 -- (seul Device_Label_Scene_Phase.lua met à jour la phase). Effets vérifiés : événements émis et
 -- écritures dans globalData (détectées par un proxy), pas le texte des logs.
@@ -8,7 +8,6 @@ local support = require('spec_support')
 
 local SCENES = {
   { script = 'Scene_4_Nuit', scene = 'Nuit' },
-  { script = 'Scene_4_Nuit_2', scene = 'Nuit 2' },
 }
 
 --- Remplace dz.globalData par un proxy qui journalise toute écriture (clé -> valeur) et laisse lire
@@ -65,7 +64,7 @@ describe('T2.5 — DEV-1 : scènes Nuit', function()
       local writes = trackGlobalDataWrites(dz)
       -- Scène fautive synthétique : régression DEV-1 (écriture directe au lieu de l'événement)
       local function badScene(domoticz, scene) domoticz.globalData.scenePhase = scene.name end
-      badScene(dz, { name = 'Nuit 2' })
+      badScene(dz, { name = 'Nuit' })
       assert.are.equal(1, #writes)
       assert.are.equal('scenePhase', writes[1].key)
     end)
@@ -174,14 +173,6 @@ describe('T2.5 — DEV-1 : scènes Nuit', function()
     end)
   end)
 
-  describe('Scene_4_Nuit_2.lua — extinction sans effet de bord sur le chauffage', function()
-    it('ne commande aucun device (uniquement des événements)', function()
-      local dz = runScene(SCENES[2])
-      assert.are.equal(0, #dz.fake.calls.commands)
-      assert.are.equal(2, #dz.fake.calls.emitEvent)
-    end)
-  end)
-
   describe('garde statique : seul Device_Label_Scene_Phase.lua écrit scenePhase', function()
     local function assigns(source)
       return source:find('globalData%.scenePhase%s*=[^=]') ~= nil
@@ -196,7 +187,7 @@ describe('T2.5 — DEV-1 : scènes Nuit', function()
           assert.is_false(assigns(support.readScript(name)), name .. '.lua écrit globalData.scenePhase')
         end
       end
-      assert.is_true(checked >= 31, 'scripts contrôlés : ' .. checked)
+      assert.is_true(checked >= 30, 'scripts contrôlés : ' .. checked)
     end)
 
     it('Device_Label_Scene_Phase.lua est bien le propriétaire de la phase (contrôle du garde)', function()

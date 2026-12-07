@@ -27,7 +27,7 @@ return
             local validPhases = {
                 ['PreparationChauffage'] = true, ['Reveil'] = true,
                 ['Journee'] = true, ['Journee Ete'] = true, ['Journee Vacs'] = true,
-                ['Soiree'] = true, ['Nuit'] = true, ['Nuit 2'] = true
+                ['Soiree'] = true, ['Nuit'] = true
             }
             if restoredPhase ~= nil and restoredPhase ~= '' and validPhases[restoredPhase] then
                 domoticz.globalData.scenePhase = restoredPhase
