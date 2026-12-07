@@ -16,10 +16,10 @@ return
         
         -- Activation de la lampe seulement  si présence
         function ouvertureVoletMatin(presenceDomicile)
-            -- domoticz.devices(domoticz.helpers.GROUPE_TOUS_VOLETS).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_MATIN .. presenceDomicile).value)
-            -- Ouverture du groupe Salon & Chambre Nous uniquement, les volets bébé s'ouvrent manuellement
+            -- Ouverture du groupe Salon & Chambre Nous uniquement, les volets bébé s'ouvrent qu'à 5%
             domoticz.devices(domoticz.helpers.GROUPE_VOLETS_SALON).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_MATIN .. presenceDomicile).value)
             domoticz.devices(domoticz.helpers.DEVICE_VOLET_NOUS).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_MATIN .. presenceDomicile).value)
+            domoticz.devices(domoticz.helpers.DEVICE_VOLET_BEBE).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_REVEIL .. presenceDomicile).value)
 
         end        
         
