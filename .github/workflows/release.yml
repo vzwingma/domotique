@@ -76,6 +76,8 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      # Pas de checkout dans ce job : `gh` cible le dépôt explicitement
+      GH_REPO: ${{ github.repository }}
       SHA: ${{ needs.verification.outputs.sha }}
       VERSION: ${{ inputs.version }}
       PRERELEASE: ${{ inputs.prerelease }}
