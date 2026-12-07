@@ -1,0 +1,108 @@
+name: Release (tag + GitHub Release)
+
+# Déclenchement manuel uniquement : crée le tag Git puis la GitHub Release (notes auto-générées)
+# sur le dernier commit de master, une fois les builds d'images verts pour ce commit.
+# Schéma de version historique : vAAAA.N (ex. v2026.4) ; N = séquence dans l'année.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier (ex. v2026.5). Vide = auto : année courante + séquence suivante"
+        required: false
+        type: string
+      prerelease:
+        description: "Marquer la release comme pré-release"
+        required: false
+        default: false
+        type: boolean
+
+# Une seule release à la fois
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  verification:
+    name: Vérifier master et builds verts
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
+    steps:
+      - name: Exiger la branche master
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "::error::La release doit être lancée depuis master (ref actuelle : $GITHUB_REF)"
+            exit 1
+          fi
+      - name: Figer le commit à publier
+        id: head
+        run: echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+      - name: Vérifier que les builds d'images ont réussi sur ce commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ko=0
+          for wf in build-domoticz.yml build-httpd.yml build-tydom.yml; do
+            ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?head_sha=$GITHUB_SHA&event=push&status=success&per_page=1" --jq '.total_count')
+            if [ "$ok" -ge 1 ]; then
+              echo "✅ $wf : build réussi sur $GITHUB_SHA"
+            else
+              echo "::error::$wf : aucun build réussi sur $GITHUB_SHA"
+              ko=1
+            fi
+          done
+          exit $ko
+
+  release:
+    name: Tag et GitHub Release
+    needs: verification
+    runs-on: ubuntu-latest
+    environment: PROD
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.verification.outputs.sha }}
+      INPUT_VERSION: ${{ inputs.version }}
+      PRERELEASE: ${{ inputs.prerelease }}
+    steps:
+      - name: Checkout (tags inclus)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verification.outputs.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Calculer la version
+        id: version
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+            [[ "$VERSION" == v* ]] || VERSION="v$VERSION"
+            if ! [[ "$VERSION" =~ ^v[0-9]{4}[.-][0-9]+([.-][0-9A-Za-z]+)*$ ]]; then
+              echo "::error::Version '$VERSION' invalide (attendu : vAAAA.N, ex. v2026.5)"
+              exit 1
+            fi
+          else
+            YEAR=$(date -u +%Y)
+            LAST=$(git tag --list "v${YEAR}.*" "v${YEAR}-*" | sed -E "s/^v${YEAR}[.-]([0-9]+).*/\1/" | sort -n | tail -1)
+            VERSION="v${YEAR}.$(( ${LAST:-0} + 1 ))"
+          fi
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "::error::Le tag $VERSION existe déjà"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "### Release $VERSION sur \`$SHA\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Créer la GitHub Release (crée aussi le tag sur le commit vérifié)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          args=(--target "$SHA" --title "$VERSION" --generate-notes)
+          [ "$PRERELEASE" = "true" ] && args+=(--prerelease)
+          gh release create "$VERSION" "${args[@]}"
+          echo "Release : $(gh release view "$VERSION" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
