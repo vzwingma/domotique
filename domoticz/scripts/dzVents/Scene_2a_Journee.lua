@@ -19,7 +19,15 @@ return
             -- Ouverture du groupe Salon & Chambre Nous uniquement, les volets bébé s'ouvrent qu'à 5%
             domoticz.devices(domoticz.helpers.GROUPE_VOLETS_SALON).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_MATIN .. presenceDomicile).value)
             domoticz.devices(domoticz.helpers.DEVICE_VOLET_NOUS).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_MATIN .. presenceDomicile).value)
-            domoticz.devices(domoticz.helpers.DEVICE_VOLET_BEBE).setLevel(domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_REVEIL .. presenceDomicile).value)
+            -- Variable param_volet_reveil<suffixe> : repli sur param_volet_reveil si la variante (ex. _abs) n'existe pas
+            local varReveil = domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_REVEIL .. presenceDomicile)
+            if varReveil == nil then
+                domoticz.log("[" .. tostring(domoticz.data.uuid) .. "] Variable " .. domoticz.helpers.VAR_PRCENT_VOLET_REVEIL .. presenceDomicile .. " introuvable, repli sur " .. domoticz.helpers.VAR_PRCENT_VOLET_REVEIL, domoticz.LOG_ERROR)
+                varReveil = domoticz.variables(domoticz.helpers.VAR_PRCENT_VOLET_REVEIL)
+            end
+            if varReveil ~= nil then
+                domoticz.devices(domoticz.helpers.DEVICE_VOLET_BEBE).setLevel(varReveil.value)
+            end
 
         end        
         

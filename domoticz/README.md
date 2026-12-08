@@ -241,6 +241,7 @@ Le comportement métier dépend fortement des variables Domoticz :
 - paramètres métier :
   - `param_temp_matin`, `param_temp_soir`
   - `param_volet_reveil`, `param_volet_matin`, `param_volet_soir`
+    (`param_volet_reveil<suffixe>` : repli sur `param_volet_reveil` si la variante `_abs`/`_vacs`/`_ete` est absente)
   - `param_lampe_salon_soir`
 
 Ces variables sont suffixées selon le contexte :
