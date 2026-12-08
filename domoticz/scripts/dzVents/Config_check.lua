@@ -115,7 +115,9 @@ return {
 
         domoticz.log('--- Vérification des groupes ---', domoticz.LOG_DEBUG)
         for _, name in ipairs(requiredGroups) do
-            checkExists(function() return domoticz.groups(name) end, name, 'Groupe')
+            -- Les [Grp] sont pilotés comme des devices par les scripts (Groupes_*, scènes) : on accepte
+            -- un device du même nom OU un vrai groupe Domoticz (domoticz.groups seul = faux positif)
+            checkExists(function() return domoticz.devices(name) or domoticz.groups(name) end, name, 'Groupe')
         end
 
         -- -----------------------------------------------
