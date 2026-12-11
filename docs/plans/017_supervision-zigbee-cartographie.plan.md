@@ -103,9 +103,22 @@ Les alertes et la carte doivent afficher le **libellé tel que déclaré dans Do
 
 - **Clé de jointure :** `uniqueid` deCONZ, retrouvé dans l'identifiant de device du plugin côté Domoticz. Le script de relevé le remplace par un hachage par défaut : relancer avec `KEEP_IDS=1`. À vérifier : format exact de l'`DeviceID` créé par le plugin `Domoticz-deCONZ`.
 - **Source côté Domoticz :** API JSON (`getdevices`) pour lire `idx`, `Name`, `HardwareName`, `DeviceID`, batterie et dernière mise à jour.
-- **Repli :** correspondance par nom normalisé, puis table manuelle versionnée (`deCONZ/tools/zigbee_labels.yml`) pour les cas ambigus.
+- **Repli :** correspondance par nom normalisé, puis table d'exceptions versionnée seulement si nécessaire (non requise d'après la mesure ci-dessous).
 - **Contrôle :** liste des appareils sans correspondance dans les deux sens (deCONZ sans item Domoticz, item Domoticz sans appareil deCONZ).
 - **Bénéfice annexe :** remplacer les identifiants codés en dur de `Supervision_IoT_devices.lua` (`devicesNoDataAllowed`) par des libellés.
+
+### Rapprochement mesuré (relevé et exports Domoticz du 2026-12-11)
+
+**27 des 27** éléments deCONZ (20 capteurs et 7 lumières ou prises) sont retrouvés dans Domoticz par `uniqueid` (champ `ID` des devices du plugin). Aucun nom n'est nécessaire pour la jointure.
+
+- **Capteurs Aqara :** le plugin crée des devices « jumeaux » *Température - X* et *Humidité - X* (avec la batterie) ; `Devices_TempHumidity.lua` alimente ensuite les virtuels *Temp+H - X*, qui sont le libellé vu par l'utilisateur. Le libellé d'affichage d'un capteur est donc celui du *Temp+H* de sa pièce.
+- **Pièces :** elles viennent des *Plans* Domoticz (premier plan hors « Appartement », préfixe « Tech - » retiré). Aucune table manuelle n'est nécessaire, sauf exceptions (devices sans plan : pression).
+- **Libellés Domoticz erronés détectés grâce à la jointure :** *Pression - Chambre Nous* (idx 93) est en réalité la pression du capteur du **Salon**, et *Pression - Salle de Bain* (idx 99) celle du capteur de la **Cuisine**.
+- **Orphelins côté Domoticz :** *Interrupteur Bébé* (idx 143, batterie 1 %) et *Interrupteur Nous* (idx 144, 25 %), supprimés de deCONZ mais restés dans Domoticz (non utilisés, mais lus par la supervision de batterie qui itère tous les devices), et 6 groupes `GROUP_*`.
+- **`LastUpdate` des devices du plugin non fiable pour détecter un capteur muet :** le plugin les rafraîchit en bloc (ex. 08:09:13). Exemple : *Température - Chambre Bébé* indique le 11 déc. alors que le capteur est muet depuis le 15 nov. (seul le virtuel *Temp+H - Chambre Bébé* est resté au 15 nov.). La santé doit donc se lire dans deCONZ (`reachable`, `lastseen`) et s'afficher avec le libellé Domoticz.
+- **Alerte existante silencieuse :** *DeconZ - Status* (idx 157) affiche « Device is not reachable », notifications désactivées.
+
+**Décision :** pas de `zigbee_labels.yml` par défaut ; le script de correspondance lit l'API `getdevices` et `getplans` de Domoticz. Une table d'exceptions n'est créée que si le contrôle d'orphelins en révèle.
 
 ---
 
