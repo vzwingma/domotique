@@ -9,6 +9,9 @@ return {
         VAR_FREEBOX_APP_TOKEN = 'freebox_apptoken',
         -- Connected Devices sur Freebox
         VAR_FREEBOX_DEVICES = 'freebox_devices',
+        -- deCONZ (Zigbee) : URL de base (ex. http://192.168.1.10:9102) et clé API
+        VAR_DECONZ_HOST = 'deconz_host',
+        VAR_DECONZ_KEY = 'deconz_apikey',
         
         -- #### Configuration d'usage ####
         -- ces variables sont ensuite suffixées par le mode Domicile
@@ -81,6 +84,44 @@ return {
                 ['Volet Bebe']    = { deviceId = 1612171345, endpointId = 1612171343 },
                 ['Volet Nous']    = { deviceId = 1612171344, endpointId = 1612171343 },
             },
+        },
+
+        -- ###############################################
+        -- #         INVENTAIRE ZIGBEE (deCONZ)          #
+        -- ###############################################
+        -- Rapprochement `uniqueid` deCONZ -> libellé et pièce Domoticz (plan 017).
+        -- Les trois entrées d'un capteur Aqara (température, humidité, pression) partagent le libellé
+        -- « Temp+H - <pièce> ». Un appareil absent de cette table est signalé « hors inventaire ».
+        -- Ajouter `ignore = true` à une entrée pour la retirer de la supervision Zigbee.
+        -- Régénérer avec : python3 deCONZ/tools/zigbee_inventory.py (voir deCONZ/README.md).
+        ZIGBEE_DEVICES = {
+            ["00:15:8d:00:8c:7a:7a:c1-01-0402"] = { label = "Temp+H - Chambre Nous", room = "Chambre Nous" },
+            ["00:15:8d:00:8c:7a:7a:c1-01-0405"] = { label = "Temp+H - Chambre Nous", room = "Chambre Nous" },
+            ["00:15:8d:00:8c:7a:7a:c1-01-0403"] = { label = "Temp+H - Chambre Nous", room = "Chambre Nous" },
+            ["00:15:8d:00:07:05:02:c8-01-0402"] = { label = "Temp+H - Chambre Bébé", room = "Chambre Bébé" },
+            ["00:15:8d:00:07:05:02:c8-01-0405"] = { label = "Temp+H - Chambre Bébé", room = "Chambre Bébé" },
+            ["00:15:8d:00:07:05:02:c8-01-0403"] = { label = "Temp+H - Chambre Bébé", room = "Chambre Bébé" },
+            ["00:15:8d:00:07:08:90:07-01-0405"] = { label = "Temp+H - Cuisine", room = "Cuisine" },
+            ["00:15:8d:00:07:08:90:07-01-0403"] = { label = "Temp+H - Cuisine", room = "Cuisine" },
+            ["00:15:8d:00:07:08:90:07-01-0402"] = { label = "Temp+H - Cuisine", room = "Cuisine" },
+            ["00:15:8d:00:8c:84:d5:b8-01-0402"] = { label = "Temp+H - Salle de bain", room = "Salle de bain" },
+            ["00:15:8d:00:8c:84:d5:b8-01-0405"] = { label = "Temp+H - Salle de bain", room = "Salle de bain" },
+            ["00:15:8d:00:8c:84:d5:b8-01-0403"] = { label = "Temp+H - Salle de bain", room = "Salle de bain" },
+            ["00:15:8d:00:07:05:03:ec-01-0402"] = { label = "Temp+H - Salon", room = "Salon" },
+            ["00:15:8d:00:07:05:03:ec-01-0405"] = { label = "Temp+H - Salon", room = "Salon" },
+            ["00:15:8d:00:07:05:03:ec-01-0403"] = { label = "Temp+H - Salon", room = "Salon" },
+            ["00:15:8d:00:07:b7:f6:fc-01-0012"] = { label = "Capteur Interrupteur Veilleuse Bébé", room = "Chambre Bébé" },
+            ["00:17:88:01:0b:1d:30:2f-0b"] = { label = "Lumière Bébé", room = "Chambre Bébé" },
+            ["00:17:88:01:09:42:66:70-0b"] = { label = "Lumière Nous", room = "Chambre Nous" },
+            ["00:17:88:01:09:ad:6a:62-0b"] = { label = "Lumière Cuisine", room = "Cuisine" },
+            ["00:17:88:01:09:ae:9a:8c-0b"] = { label = "Lumière Salon", room = "Salon" },
+            ["00:17:88:01:0b:22:22:6a-0b"] = { label = "Lumière TV G.", room = "Salon" },
+            ["00:15:8d:00:06:c3:c5:a7-01-0006"] = { label = "Balcon D", room = "Salon" },
+            ["00:15:8d:00:06:c3:c5:2a-01-0006"] = { label = "Balcon G", room = "Salon" },
+            ["00:15:8d:00:06:c3:cb:26-01-0006"] = { label = "Fenêtre bébé", room = "Chambre Bébé" },
+            ["00:15:8d:00:06:c3:cb:a4-01-0006"] = { label = "Porte", room = "Entrée" },
+            ["54:ef:44:10:01:17:9d:f0-01"] = { label = "Prise Lumière TV D.", room = "Salon" },
+            ["54:ef:44:10:00:21:2e:b6-01"] = { label = "Prise Veilleuse Bébé", room = "Chambre Bébé" },
         },
 
         -- ###############################################

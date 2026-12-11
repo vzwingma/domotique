@@ -83,6 +83,40 @@ Paramètres clés du fichier de configuration :
 
 ---
 
+## Outils de relevé et d'inventaire (plan 017)
+
+Scripts Python (bibliothèque standard seule) dans `deCONZ/tools/`.
+
+| Outil | Rôle |
+|---|---|
+| `probe_deconz.py` | Relevé en lecture seule de l'API (`sensors`, `lights`, `groups`, `config`). Variables : `DECONZ_HOST`, `DECONZ_PORT`, `DECONZ_KEY` ; `KEEP_IDS=1` conserve les `uniqueid` réels (nécessaire à l'inventaire) |
+| `zigbee_inventory.py` | Rapproche deCONZ et Domoticz par `uniqueid` et produit le bloc Lua `ZIGBEE_DEVICES` de `global_data.lua` ; signale éléments sans correspondance et orphelins |
+
+Régénérer l'inventaire après un ajout, un retrait ou un renommage d'appareil :
+
+```bash
+KEEP_IDS=1 DECONZ_HOST=<ip> DECONZ_KEY=<clé> python3 deCONZ/tools/probe_deconz.py ./releve
+# Domoticz : /json.htm?type=command&param=getdevices&filter=all&used=all  -> devices.json
+# Domoticz : /json.htm?type=command&param=getplans                         -> plans.json
+python3 deCONZ/tools/zigbee_inventory.py releve/deconz_sensors.json releve/deconz_lights.json devices.json plans.json
+```
+
+Les fichiers de relevé contiennent des identifiants Zigbee réels : ne pas les committer.
+
+### Supervision (`Zigbee_health.lua`)
+
+Script dzVents quotidien (13:50) qui lit `/sensors` et `/lights` dans deCONZ et notifie les appareils injoignables, muets ou à batterie faible. Prérequis : créer dans Domoticz les variables utilisateur `deconz_host` (ex. `http://192.168.1.10:9102`) et `deconz_apikey`, et vérifier que Domoticz joint l'API deCONZ (hôtes distincts).
+
+| Règle | Seuil |
+|---|---|
+| Batterie faible | moins de 20 % |
+| Capteur injoignable | `reachable = false` |
+| Capteur périodique muet (température, humidité, pression) | plus de 24 h |
+| Contact ou bouton muet | plus de 7 jours |
+| Lumière hors réseau | plus de 24 h (souvent coupée au mur) |
+
+---
+
 ## Accès à l'interface Phoscon
 
 ```

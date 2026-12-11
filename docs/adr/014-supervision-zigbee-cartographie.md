@@ -34,6 +34,8 @@ Quel que soit le choix :
 - L'option B n'est pas réalisable via l'API REST ni `zll.db` (aucun voisinage ni LQI) ; WebSocket à tester, sinon repli sur A.
 - Les éléments affichés doivent porter le **libellé Domoticz**, rapprochés par `uniqueid` (puis nom, puis table manuelle). Voir le plan 017.
 
+- Jointure mesurée : 27/27 par `uniqueid`. Libellés et pièces lus dans Domoticz (`getdevices`, `getplans`) ; la santé est lue dans deCONZ, car le `LastUpdate` des devices du plugin est rafraîchi en bloc.
+
 ## Conséquences
 
 - Nouvel outil `deCONZ/tools/` et script dzVents de santé.
