@@ -113,7 +113,7 @@ Script dzVents quotidien (13:50) qui lit `/sensors` et `/lights` dans deCONZ et 
 | Capteur injoignable | `reachable = false` |
 | Capteur périodique muet (température, humidité, pression) | plus de 24 h |
 | Contact ou bouton muet | plus de 7 jours |
-| Lumière hors réseau | plus de 24 h (souvent coupée au mur) |
+| Lumière hors réseau | plus de 24 h, sauf lumières murales (`ZIGBEE_LUMIERES_MURALES` dans `global_data.lua`, Cuisine et Salon : jamais d'alerte, coupure à l'interrupteur = normal) |
 
 ---
 

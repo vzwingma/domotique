@@ -124,6 +124,13 @@ return {
             ["54:ef:44:10:00:21:2e:b6-01"] = { label = "Prise Veilleuse Bébé", room = "Chambre Bébé" },
         },
 
+        -- Lumières pouvant être coupées à l'interrupteur mural : « hors réseau » n'est alors pas une
+        -- alerte (clé = uniqueid deCONZ). Table maintenue à la main, hors du bloc ZIGBEE_DEVICES généré.
+        ZIGBEE_LUMIERES_MURALES = {
+            ["00:17:88:01:09:ad:6a:62-0b"] = true, -- Lumière Cuisine
+            ["00:17:88:01:09:ae:9a:8c-0b"] = true, -- Lumière Salon
+        },
+
         -- ###############################################
         -- #                Tydom DATA                   #
         -- ###############################################
