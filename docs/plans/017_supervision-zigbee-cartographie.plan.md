@@ -85,6 +85,30 @@ flowchart TB
 
 ---
 
+## 🔎 Résultat de la Phase 0 (relevé du 2026-12-11)
+
+Relevé sur l'instance réelle (ConBee III, deCONZ 2.33.2) : 27 entrées `sensors` et 8 `lights`.
+
+| Constat | Conséquence |
+|---|---|
+| `reachable`, `lastseen`, `battery`, `lastannounced` présents sur tous les capteurs et lumières | Option **A** confirmée, alertes faisables |
+| Aucun champ `parent`, `neighbors`, `lqi`, `rssi` dans l'API REST ; aucune table de voisinage dans une copie de `zll.db` (`source_routes` vide) | Option **B** non réalisable avec ces sources. Reste à tester WebSocket ou l'interface de deCONZ ; sinon **repli sur A** (décision déjà prévue) |
+| 27 entrées `sensors` = quelques appareils physiques : un capteur Aqara expose 3 entrées (température, humidité, pression) partageant le même `nwkaddress` | La carte et les alertes regroupent par **appareil physique** (`nwkaddress`), pas par entrée |
+| Les capteurs n'ont pas de pièce dans deCONZ ; les groupes ne couvrent que les lumières | Pièce déduite d'une table de correspondance versionnée (nom → pièce) |
+| Appareils à surveiller dès aujourd'hui : *Interrupteur Bébé* (injoignable, batterie 1 %, vu en janv. 2024), *Interrupteur Nous* (injoignable, batterie 25 %, vu en mars 2024), *Capteur Chambre bébé* (injoignable, batterie 38 %, muet depuis le 15 nov.), lumières *Cuisine* et *Salon* (injoignables, probablement coupées à l'interrupteur mural) | Cas d'essai réels pour les règles d'alerte ; prévoir un statut « retiré / hors service » pour ne pas alerter indéfiniment sur les deux interrupteurs |
+
+### Exigence : rapprocher chaque appareil de son item Domoticz (2026-12-11)
+
+Les alertes et la carte doivent afficher le **libellé tel que déclaré dans Domoticz** (le nom que voit l'utilisateur dans l'app et dans les notifications), et non le nom deCONZ. Exemples de décalage possibles : trois entrées deCONZ « Capteur Cuisine » pour un seul appareil.
+
+- **Clé de jointure :** `uniqueid` deCONZ, retrouvé dans l'identifiant de device du plugin côté Domoticz. Le script de relevé le remplace par un hachage par défaut : relancer avec `KEEP_IDS=1`. À vérifier : format exact de l'`DeviceID` créé par le plugin `Domoticz-deCONZ`.
+- **Source côté Domoticz :** API JSON (`getdevices`) pour lire `idx`, `Name`, `HardwareName`, `DeviceID`, batterie et dernière mise à jour.
+- **Repli :** correspondance par nom normalisé, puis table manuelle versionnée (`deCONZ/tools/zigbee_labels.yml`) pour les cas ambigus.
+- **Contrôle :** liste des appareils sans correspondance dans les deux sens (deCONZ sans item Domoticz, item Domoticz sans appareil deCONZ).
+- **Bénéfice annexe :** remplacer les identifiants codés en dur de `Supervision_IoT_devices.lua` (`devicesNoDataAllowed`) par des libellés.
+
+---
+
 ## 🌐 Exposition de la carte
 
 La carte est une page HTML statique sans donnée sensible. Le point d'attention est l'**accès** : l'Apache `httpd-proxy` délègue l'authentification à Domoticz et proxifie tout `/`. Une page servie directement par Apache (alias statique) **contournerait cette authentification** sur l'accès externe.
@@ -118,6 +142,10 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 - **Agent :** 🔵 DEVon, avec 👤 (exécution sur l'instance réelle, clé API fournie hors dépôt)
 - **Fichier(s) :** `deCONZ/tools/probe_deconz.py` (nouveau, GET uniquement, clé en variable d'environnement)
 - **Implémenter :** export JSON anonymisé de `/api/<key>/sensors`, `/lights`, `/config` ; liste des champs présents.
+
+#### T0.3 — Rapprochement avec Domoticz
+- **Agent :** 🔵 DEVon + 👤
+- **Implémenter :** relancer le relevé avec `KEEP_IDS=1` ; export `getdevices` de Domoticz ; mesurer le taux de correspondance par `uniqueid` puis par nom.
 
 #### T0.2 — Évaluer la topologie
 - **Agent :** 🟠 ARCos
