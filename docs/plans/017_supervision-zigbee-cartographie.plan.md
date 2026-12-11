@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/017_supervision-zigbee-cartographie.plan.md`
 **Date de création :** 2026-12-11
-**Statut :** 📝 PLANIFIÉ (Gate #0 : A+B retenu ; Gate #1 à valider)
+**Statut :** 🚧 EN COURS (Gates #0 et #1 validés ; Phase 0 : script de relevé prêt, à lancer sur l'instance)
 **Objectif Prioritaire :** MEDIUM
 **ADR associé :** `docs/adr/014-supervision-zigbee-cartographie.md` — `Proposée` (à passer `Acceptée` au Gate #0)
 **Plan précédent :** [016 — Synchronisation des scripts dzVents](./016_synchronisation-scripts-dzvents.plan.md)
@@ -206,7 +206,7 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 | Gate | Statut |
 |---|---|
 | #0 Choix solution (A / B / C) | ✅ A + B si faisable (2026-12-11) |
-| #1 Validation du plan | 👤 à faire |
+| #1 Validation du plan | ✅ GO (2026-12-11) |
 | #2 Code | — |
 | #3 Tests | — |
 | #4 Documentation | — |
