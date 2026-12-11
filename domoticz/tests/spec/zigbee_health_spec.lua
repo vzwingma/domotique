@@ -8,6 +8,7 @@ local SCRIPT = 'Zigbee_health'
 local UID_TEMP, UID_HUM, UID_PRESS = '00:15:8d:00:07:05:02:c8-01-0402', '00:15:8d:00:07:05:02:c8-01-0405', '00:15:8d:00:07:05:02:c8-01-0403'
 local UID_PORTE = '00:15:8d:00:06:c3:cb:a4-01-0006'
 local UID_LUM_CUISINE = '00:17:88:01:09:ad:6a:62-0b'
+local UID_LUM_BEBE = '00:17:88:01:0b:1d:30:2f-0b'
 
 --- Horodatage deCONZ UTC d'il y a `minutes` minutes.
 local function vuIlYa(minutes)
@@ -53,6 +54,11 @@ describe('Zigbee_health.lua', function()
       assert.are.equal('zigbee_lights_response', calls[2].callback)
       assert.are.equal(calls[1].headers['X-CorrId'], calls[2].headers['X-CorrId'])
       assert.is_true(support.isUuidShape(calls[1].headers['X-CorrId']))
+    end)
+
+    it('timer : mémorise l\'uuid dans data (relu à la réponse)', function()
+      local dz = run(fake.timer('at 13:50'), VARS)
+      assert.are.equal(dz.fake.calls.openURL[1].headers['X-CorrId'], dz.data.corrId)
     end)
 
     it('customEvent à la demande : mêmes appels', function()
@@ -164,6 +170,21 @@ describe('Zigbee_health.lua', function()
     end)
   end)
 
+  describe('corrId des réponses', function()
+    it('journalise l\'uuid mémorisé, pas n/a', function()
+      support.seedRandom()
+      local script = loader.load(SCRIPT)
+      local dz = fake.new{ script = script, variables = VARS, data = { corrId = 'abc-123' } }
+      script.execute(dz, fake.httpResponse{ callback = 'zigbee_sensors_response', statusCode = 500 })
+      local ok = false
+      for _, l in ipairs(dz.fake.calls.log) do
+        if l.message:find('[abc-123]', 1, true) then ok = true end
+        assert.is_nil(l.message:find('n/a', 1, true))
+      end
+      assert.is_true(ok)
+    end)
+  end)
+
   describe('réponse lumières', function()
     local function notifications(json)
       return run(reponse('zigbee_lights_response', json), VARS).fake.calls.notify
@@ -173,10 +194,13 @@ describe('Zigbee_health.lua', function()
       assert.are.equal(0, #notifications({ ['3'] = lumiere(UID_LUM_CUISINE, 20 * 60, false) }))
     end)
 
-    it('lumière hors réseau depuis plus de 24 h : alerte avec libellé Domoticz', function()
-      local notes = notifications({ ['3'] = lumiere(UID_LUM_CUISINE, 30 * 60, false) })
+    it('lumière murale hors réseau depuis plus de 24 h : pas d\'alerte', function()
+      assert.are.equal(0, #notifications({ ['3'] = lumiere(UID_LUM_CUISINE, 30 * 60, false) }))
+    end)
+
+    it('lumière non murale hors réseau depuis plus de 24 h : alerte', function()
+      local notes = notifications({ ['3'] = lumiere(UID_LUM_BEBE, 30 * 60, false) })
       assert.are.equal(1, #notes)
-      assert.is_truthy(notes[1].message:find('Lumière Cuisine (Cuisine)', 1, true))
       assert.is_truthy(notes[1].message:find('hors réseau depuis 30 h', 1, true))
     end)
 

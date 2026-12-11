@@ -13,6 +13,9 @@ return {
         customEvents  = { 'Zigbee Health Refresh' },
         httpResponses = { 'zigbee_sensors_response', 'zigbee_lights_response' },
     },
+    data = {
+        corrId = { initial = '' }   -- uuid de la dernière exécution, relu à la réception des réponses
+    },
     logging = {
         level  = domoticz.LOG_INFO,
         marker = '[Zigbee health] '
@@ -23,7 +26,7 @@ return {
         local SEUIL_BATTERIE   = 20
         local SEUIL_MUET_PERIODIQUE = 24 * 60      -- capteurs qui émettent régulièrement
         local SEUIL_MUET_EVENEMENT  = 7 * 24 * 60  -- contacts, boutons : n'émettent qu'au changement
-        local SEUIL_LUMIERE_COUPEE  = 24 * 60      -- lumière hors réseau (souvent coupée au mur)
+        local SEUIL_LUMIERE_COUPEE  = 24 * 60      -- lumière hors réseau (hors lumières murales)
 
         -- Types de capteurs qui émettent périodiquement
         local PERIODIQUES = { ZHATemperature = true, ZHAHumidity = true, ZHAPressure = true }
@@ -51,12 +54,15 @@ return {
         end
 
         -- Anomalies d'une entrée deCONZ (liste de textes), compte tenu de son type.
-        local function anomalies(entry, estLumiere)
+        local function anomalies(entry, estLumiere, murale)
             local liste = {}
             local etat = estLumiere and (entry.state or {}) or (entry.config or {})
             local minutes = minutesDepuis(entry.lastseen)
             if etat.reachable == false then
-                if estLumiere then
+                if murale then
+                    -- Lumière coupée à l'interrupteur mural : état normal, pas d'alerte
+                    domoticz.log('Lumière murale hors réseau (normal) : ' .. tostring(entry.name), domoticz.LOG_DEBUG)
+                elseif estLumiere then
                     if minutes ~= nil and minutes > SEUIL_LUMIERE_COUPEE then
                         liste[#liste + 1] = 'hors réseau depuis ' .. duree(minutes)
                     end
@@ -80,6 +86,7 @@ return {
         -- Retourne une liste triée de { label, room, anomalies }.
         local function analyser(json, estLumiere, uuid)
             local inventaire = domoticz.helpers.ZIGBEE_DEVICES
+            local murales = domoticz.helpers.ZIGBEE_LUMIERES_MURALES or {}
             local parLabel, ordre = {}, {}
             for _, entry in pairs(json) do
                 if type(entry) == 'table' and not IGNORES[entry.type] then
@@ -92,7 +99,7 @@ return {
                             parLabel[label] = groupe
                             ordre[#ordre + 1] = label
                         end
-                        for _, texte in ipairs(anomalies(entry, estLumiere)) do
+                        for _, texte in ipairs(anomalies(entry, estLumiere, murales[entry.uniqueid] == true)) do
                             if not groupe.vues[texte] then
                                 groupe.vues[texte] = true
                                 groupe.anomalies[#groupe.anomalies + 1] = texte
@@ -131,12 +138,14 @@ return {
         -- ## Déclenchement (timer ou à la demande)
         if item.isTimer or (item.isCustomEvent and item.customEvent == 'Zigbee Health Refresh') then
             local uuid = domoticz.helpers.uuid()
+            domoticz.data.corrId = uuid
             appelerDeconz('sensors', 'zigbee_sensors_response', uuid)
             appelerDeconz('lights', 'zigbee_lights_response', uuid)
 
         -- ## Réponses deCONZ
         elseif item.isHTTPResponse and (item.callback == 'zigbee_sensors_response' or item.callback == 'zigbee_lights_response') then
-            local corrId = (item.headers and item.headers['X-CorrId']) or 'n/a'
+            -- Les en-têtes d'une réponse sont ceux du serveur : l'uuid est relu depuis domoticz.data
+            local corrId = (domoticz.data.corrId ~= nil and domoticz.data.corrId ~= '') and domoticz.data.corrId or 'n/a'
             local estLumiere = (item.callback == 'zigbee_lights_response')
 
             if item.statusCode ~= 200 then
