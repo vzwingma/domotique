@@ -99,7 +99,9 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 
 **Générateur et hôtes :** deCONZ (Pi) et Domoticz (NAS) sont distincts. Le générateur tourne là où l'API deCONZ est joignable, puis dépose le fichier là où il est servi. À trancher en Phase 0.
 
-**👤 Gate #1 :** choix de l'option d'exposition.
+**Décision 👤 (2026-12-11) : E1** (page personnalisée Domoticz). E3 (app mobile) reste un plan séparé ultérieur. Le mécanisme exact des pages *Custom* sur l'image Docker est à confirmer en Phase 0.
+
+**👤 Gate #1 :** validation du plan complet.
 
 ---
 

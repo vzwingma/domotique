@@ -1,7 +1,7 @@
 # ADR 014 — Supervision Zigbee et cartographie du réseau
 
 **Date :** 2026-12-11
-**Statut :** Proposée (option A+B retenue au Gate #0 ; exposition à choisir au Gate #1)
+**Statut :** Proposée (option A+B retenue au Gate #0 ; exposition E1 retenue)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 **Plan :** [017](../plans/017_supervision-zigbee-cartographie.plan.md)
 
