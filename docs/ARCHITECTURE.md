@@ -155,7 +155,6 @@ Scripts réagissant aux changements de devices Domoticz ou aux événements inte
 | `Devices_Lampes.lua` | Gestion éclairage selon présence, phase de nuit et lever du soleil |
 | `Devices_Lampes_Groupe.lua` | Réalignement groupes de lampes |
 | `Devices_Ouvertures.lua` | Supervision ouverture prolongée (porte/fenêtre) avec alertes croissantes |
-| `Supervision_IoT_devices.lua` | Contrôle batterie et fraîcheur des équipements IoT |
 | `Zigbee_health.lua` | Santé du réseau Zigbee lue dans l'API deCONZ (injoignable, muet, batterie), libellés Domoticz via `ZIGBEE_DEVICES` (plan 017) |
 
 ### 2.3 `Groupes_*` — Synchronisation groupes ↔ items

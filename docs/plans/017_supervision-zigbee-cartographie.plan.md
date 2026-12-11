@@ -11,7 +11,7 @@
 
 ## 🎯 Objectif Global
 
-Aujourd'hui, `Supervision_IoT_devices.lua` ne vérifie que deux choses, une fois par jour (13:45) : batterie < 20 % et absence de données depuis 7 jours (`seuilData` = 10080 min). Il ne voit ni un capteur « injoignable », ni un routeur dont le signal est mauvais, ni la forme du maillage.
+Jusqu'au 2026-12-11, `Supervision_IoT_devices.lua` (supprimée, voir ci-dessous) ne vérifiait que deux choses, une fois par jour (13:45) : batterie < 20 % et absence de données depuis 7 jours (`seuilData` = 10080 min). Il ne voit ni un capteur « injoignable », ni un routeur dont le signal est mauvais, ni la forme du maillage.
 
 Ce lot ajoute :
 
@@ -174,6 +174,11 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 - Alerte unique par appareil et par jour (pas de rafale) via `domoticz.helpers.notify`.
 - Seuils dans `data` (comme `seuilBattery`), liste d'exclusion explicite.
 - Aucune globale implicite (contrôle du socle plan 014).
+
+#### T1.2 — Retrait de `Supervision_IoT_devices.lua` — ✅ (décision 👤 du 2026-12-11)
+- Ses deux contrôles font double emploi : la batterie est reprise par `Zigbee_health.lua`, la fraîcheur des données des équipements Zigbee aussi (lue dans deCONZ, plus fiable que le `LastUpdate` du plugin) ; les équipements non Zigbee sont couverts par `Health_check_dzVents.lua` (Tydom, Freebox, Phase, Linky).
+- Elle notifiait un message par appareil et reposait sur une liste d'identifiants Domoticz codés en dur (`devicesNoDataAllowed`).
+- **À faire par 👤 :** supprimer aussi la copie du script dans l'éditeur dzVents de Domoticz (le dépôt ne supprime pas les scripts de l'instance).
 
 #### T1.1 — Règles d'alerte — ✅ (`Zigbee_health.lua`, `ZIGBEE_DEVICES`, `zigbee_inventory.py` ; 21 tests busted et 5 tests Python)
 - **Agent :** 🔵 DEVon
