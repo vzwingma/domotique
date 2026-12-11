@@ -8,6 +8,8 @@ Variables d'environnement :
   DECONZ_HOST  hôte ou IP de deCONZ (défaut : localhost)
   DECONZ_PORT  port HTTP (défaut : 9102)
   DECONZ_KEY   clé API (obligatoire, jamais écrite dans les sorties)
+  KEEP_IDS     "1" pour conserver les `uniqueid` réels (nécessaire au rapprochement
+               avec Domoticz) ; par défaut ils sont remplacés par un hachage
 
 Usage : python3 probe_deconz.py [dossier_de_sortie]
 """
@@ -34,18 +36,18 @@ def anon_id(value, salt):
     return hashlib.sha256((salt + str(value)).encode()).hexdigest()[:8]
 
 
-def scrub(obj, salt):
+def scrub(obj, salt, keep_ids=False):
     """Retire clé, adresses MAC et noms d'hôte ; garde les noms d'appareils."""
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
             if k in ("uniqueid", "mac", "ipaddress", "gateway", "apikey", "whitelist", "proxyaddress"):
-                out[k] = anon_id(v, salt) if k == "uniqueid" else "<retiré>"
+                out[k] = v if (k == "uniqueid" and keep_ids) else (anon_id(v, salt) if k == "uniqueid" else "<retiré>")
             else:
-                out[k] = scrub(v, salt)
+                out[k] = scrub(v, salt, keep_ids)
         return out
     if isinstance(obj, list):
-        return [scrub(v, salt) for v in obj]
+        return [scrub(v, salt, keep_ids) for v in obj]
     return obj
 
 
@@ -73,6 +75,7 @@ def main():
     outdir = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(outdir, exist_ok=True)
     salt = os.urandom(8).hex()
+    keep_ids = os.environ.get("KEEP_IDS") == "1"
     summary = ["# Relevé deCONZ (lecture seule)", ""]
     for ep in ENDPOINTS:
         try:
@@ -81,7 +84,7 @@ def main():
             summary.append(f"## {ep} : échec ({type(exc).__name__})")
             continue
         with open(os.path.join(outdir, f"deconz_{ep}.json"), "w", encoding="utf-8") as f:
-            json.dump(scrub(data, salt), f, ensure_ascii=False, indent=1)
+            json.dump(scrub(data, salt, keep_ids), f, ensure_ascii=False, indent=1)
         if ep in ("sensors", "lights"):
             summary.append(summarize(ep, data))
         else:
