@@ -1,0 +1,188 @@
+# Plan d'Action 017 — Supervision de la santé Zigbee et cartographie du réseau
+
+**Document :** `docs/plans/017_supervision-zigbee-cartographie.plan.md`
+**Date de création :** 2026-12-11
+**Statut :** 📝 PLANIFIÉ (Gate #1 à valider)
+**Objectif Prioritaire :** MEDIUM
+**ADR associé :** `docs/adr/014-supervision-zigbee-cartographie.md` — `Proposée` (à passer `Acceptée` au Gate #0)
+**Plan précédent :** [016 — Synchronisation des scripts dzVents](./016_synchronisation-scripts-dzvents.plan.md)
+
+---
+
+## 🎯 Objectif Global
+
+Aujourd'hui, `Supervision_IoT_devices.lua` ne vérifie que deux choses, une fois par jour (13:45) : batterie < 20 % et absence de données depuis 7 jours (`seuilData` = 10080 min). Il ne voit ni un capteur « injoignable », ni un routeur dont le signal est mauvais, ni la forme du maillage.
+
+Ce lot ajoute :
+
+1. **Une alerte de santé Zigbee** (dzVents) : appareil muet, injoignable, batterie faible, lien faible.
+2. **Une cartographie lisible** du réseau, générée à partir de l'API deCONZ, au format Mermaid + page HTML autonome.
+
+Inspiration : la page « Network health » de ZHA (Home Assistant 2026.12), sans changer de plateforme (cf. fil « Comparer Domoticz à Home Assistant et Jeedom »).
+
+### Contraintes connues
+
+- deCONZ tourne sur un **hôte distinct** de Domoticz (`envs/pi`, ConBee III) ; Domoticz sur le NAS (`envs/nas`). L'API deCONZ doit être joignable depuis le conteneur Domoticz (port `9102`, clé API requise).
+- Aucun script dzVents ne référence le plugin deCONZ aujourd'hui (ARCHITECTURE § 5.4).
+- Le plugin `Smanar/Domoticz-deCONZ` reste épinglé (ADR 007) ; pas de modification du plugin.
+- Les scripts dzVents ne doivent pas être modifiés hors périmètre ; tests via le socle Lua du plan 014.
+
+### Hypothèse à vérifier (Phase 0)
+
+La topologie (qui est relié à qui, avec quel LQI) n'est **pas garantie** dans l'API REST publique de deCONZ. La Phase 0 tranche entre :
+
+| Option | Source des liens | Avantage | Risque |
+|---|---|---|---|
+| A | API REST (`/sensors`, `/lights`, `/config`) : état, `lastseen`, batterie, `reachable`, mais pas de liens | Simple, supportée | Carte par pièce/type, sans liens réels |
+| B | Voisinage/LQI lu côté deCONZ (`zll.db`, WebSocket ou outil `zdp`) | Vraie topologie maillée | Format non documenté, fragile aux mises à jour |
+| C | A + liens `parent` quand l'API les expose | Compromis | À mesurer |
+
+**Recommandation 🟠 ARCos (à confirmer au Gate #0) :** A en socle (livrable garanti), B uniquement si la Phase 0 le prouve stable. La carte reste utile dans les deux cas.
+
+---
+
+## 🧭 Cartographie : parti pris de lisibilité
+
+Principes pour que la carte se lise d'un coup d'œil :
+
+- **Regroupement par pièce** (sous-graphes), pas par type d'appareil.
+- **Forme = rôle** : coordinateur (ConBee III) au centre, routeurs (prises, ampoules) en losange, capteurs sur batterie en rectangle arrondi.
+- **Couleur = état** : vert OK, orange attention (batterie < 20 % ou LQI faible), rouge injoignable ou muet, gris inconnu. Jamais la couleur seule : une étiquette texte (« 12 % », « muet 3 j ») double le signal.
+- **Étiquettes courtes** : nom + batterie + « vu il y a ». Pas d'identifiant Zigbee sur la carte, seulement dans le détail.
+- **Épaisseur du lien = LQI** (si option B/C).
+- **Légende fixe** en haut, taille d'écran téléphone prise en compte (page HTML responsive, thème sombre comme l'app mobile).
+- **Sorties :** `docs/diagrams/zigbee-map.mmd` (versionné, lisible dans GitHub) et `zigbee-map.html` (autonome, ouvrable sur le Pi).
+
+Aperçu du rendu cible (données fictives) :
+
+```mermaid
+flowchart TB
+  classDef ok fill:#1b5e20,stroke:#66bb6a,color:#fff
+  classDef warn fill:#e65100,stroke:#ffb74d,color:#fff
+  classDef bad fill:#b71c1c,stroke:#ef9a9a,color:#fff
+  classDef coord fill:#0d47a1,stroke:#90caf9,color:#fff
+
+  C{{"ConBee III<br/>coordinateur"}}:::coord
+
+  subgraph Salon
+    S1["Prise TV<br/>routeur · vu 2 min"]:::ok
+    S2(["Température salon<br/>batterie 78 %"]):::ok
+  end
+  subgraph Chambres
+    B1(["Ouverture fenêtre<br/>batterie 14 %"]):::warn
+    B2(["Température chambre<br/>muet depuis 3 j"]):::bad
+  end
+  subgraph Extérieur
+    E1(["Sonde jardin<br/>batterie 52 %"]):::ok
+  end
+
+  C --- S1
+  S1 --- S2
+  C --- B1
+  C -. lien faible .- B2
+  S1 --- E1
+```
+
+---
+
+## 🛠️ Phases
+
+### Phase 0 — Spike en lecture seule — 📝 À faire
+**Contexte :** mesurer ce que l'API deCONZ expose réellement, avant d'engager l'implémentation.
+**Critères de réussite :**
+- Rapport `017_reports/PHASE_0_...md` listant, par champ (`reachable`, `lastseen`, `battery`, parent/voisins, LQI), s'il est disponible et sur quels types d'appareils.
+- Décision A / B / C proposée avec preuves.
+- Aucune écriture sur deCONZ ni sur Domoticz.
+
+#### T0.1 — Relever l'API deCONZ
+- **Agent :** 🔵 DEVon, avec 👤 (exécution sur l'instance réelle, clé API fournie hors dépôt)
+- **Fichier(s) :** `deCONZ/tools/probe_deconz.py` (nouveau, GET uniquement, clé en variable d'environnement)
+- **Implémenter :** export JSON anonymisé de `/api/<key>/sensors`, `/lights`, `/config` ; liste des champs présents.
+
+#### T0.2 — Évaluer la topologie
+- **Agent :** 🟠 ARCos
+- **Implémenter :** vérifier la présence du voisinage/LQI (API, WebSocket, `zll.db` en copie) ; stabilité du format entre versions deCONZ.
+
+**👤 Gate #0 :** choix A / B / C + validation de l'ADR 014.
+
+---
+
+### Phase 1 — Alertes de santé Zigbee (dzVents) — 📝 À faire
+**Critères de réussite :**
+- Nouveau script `Zigbee_health.lua` (ou extension de `Supervision_IoT_devices.lua`, à trancher à la Phase 0) sans modifier les autres scripts.
+- Alerte unique par appareil et par jour (pas de rafale) via `domoticz.helpers.notify`.
+- Seuils dans `data` (comme `seuilBattery`), liste d'exclusion explicite.
+- Aucune globale implicite (contrôle du socle plan 014).
+
+#### T1.1 — Règles d'alerte
+- **Agent :** 🔵 DEVon
+- **Règles proposées :**
+  | Règle | Seuil par défaut |
+  |---|---|
+  | Batterie faible | < 20 % (existant, repris) |
+  | Muet | pas de donnée depuis 24 h pour un capteur périodique (différent des 7 j actuels, par type) |
+  | Injoignable | `reachable = false` (si exposé) |
+  | Lien faible | LQI < seuil (si option B/C) |
+- **Point d'attention :** les capteurs d'ouverture n'émettent qu'au changement ; ils gardent le seuil long (liste existante `devicesNoDataAllowed`).
+
+**👤 Gate #2.**
+
+---
+
+### Phase 2 — Génération de la cartographie — 📝 À faire
+**Critères de réussite :**
+- `python deCONZ/tools/zigbee_map.py` produit `docs/diagrams/zigbee-map.mmd` et `zigbee-map.html` à partir d'un export JSON (mode hors ligne) ou de l'API (mode en ligne).
+- Rendu conforme aux principes de lisibilité ci-dessus, vérifié visuellement sur écran large et téléphone.
+- Pièces lues depuis les noms/groupes deCONZ ; appareils sans pièce regroupés dans « Non classé ».
+- Aucune donnée sensible (clé API, adresse MAC complète) dans les sorties.
+
+#### T2.1 — Générateur
+- **Agent :** 🔵 DEVon
+- **Fichier(s) :** `deCONZ/tools/zigbee_map.py`, `deCONZ/tools/tests/`
+- **Implémenter :** modèle d'appareil → graphe → Mermaid ; HTML autonome (thème sombre, légende, filtre « problèmes seulement »).
+
+#### T2.2 — Jeu de données de référence
+- **Agent :** 🟢 QALvin
+- **Implémenter :** export JSON fictif couvrant tous les états (OK, batterie faible, muet, injoignable, sans pièce).
+
+**👤 Gate #2 (carte validée visuellement par le développeur).**
+
+---
+
+### Phase 3 — Tests — 📝 À faire
+- **Agent :** 🟢 QALvin
+- Tests busted du script dzVents (faux `domoticz`, plan 014) : chaque règle, absence d'alerte en double, exclusions.
+- Tests Python du générateur : golden file `.mmd`, états, entrées incomplètes.
+- Intégration dans la CI existante, sans seuil de couverture nouveau.
+
+**👤 Gate #3.**
+
+---
+
+### Phase 4 — Documentation et clôture — 📝 À faire
+- **Agent :** 🟣 DOCly
+- `docs/ARCHITECTURE.md` § 5.4 et § 6 (supervision) ; `deCONZ/README.md` (outil de carte, clé API) ; ADR 014 passée `Acceptée` ; index des plans.
+
+**👤 Gate #4 — clôture.**
+
+---
+
+## ⚠️ Risques
+
+| Risque | Mitigation |
+|---|---|
+| Topologie non exposée par l'API | Option A livrable seule ; B optionnelle |
+| Clé API deCONZ exposée | Variable d'environnement, jamais dans le dépôt ni les sorties |
+| API deCONZ inaccessible depuis Domoticz (hôtes distincts) | Vérifié en Phase 0 ; sinon la supervision s'appuie sur les devices Domoticz seuls |
+| Faux positifs (capteurs peu bavards) | Seuils par type + exclusions |
+| Format deCONZ modifié par une mise à jour | Mode hors ligne testé sur export figé |
+
+## 📋 Journal des gates
+
+| Gate | Statut |
+|---|---|
+| #0 Choix solution (A / B / C) | 👤 à faire |
+| #1 Validation du plan | 👤 à faire |
+| #2 Code | — |
+| #3 Tests | — |
+| #4 Documentation | — |
