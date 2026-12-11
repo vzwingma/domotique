@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/017_supervision-zigbee-cartographie.plan.md`
 **Date de création :** 2026-12-11
-**Statut :** 📝 PLANIFIÉ (Gate #1 à valider)
+**Statut :** 📝 PLANIFIÉ (Gate #0 : A+B retenu ; Gate #1 à valider)
 **Objectif Prioritaire :** MEDIUM
 **ADR associé :** `docs/adr/014-supervision-zigbee-cartographie.md` — `Proposée` (à passer `Acceptée` au Gate #0)
 **Plan précédent :** [016 — Synchronisation des scripts dzVents](./016_synchronisation-scripts-dzvents.plan.md)
@@ -37,7 +37,7 @@ La topologie (qui est relié à qui, avec quel LQI) n'est **pas garantie** dans 
 | B | Voisinage/LQI lu côté deCONZ (`zll.db`, WebSocket ou outil `zdp`) | Vraie topologie maillée | Format non documenté, fragile aux mises à jour |
 | C | A + liens `parent` quand l'API les expose | Compromis | À mesurer |
 
-**Recommandation 🟠 ARCos (à confirmer au Gate #0) :** A en socle (livrable garanti), B uniquement si la Phase 0 le prouve stable. La carte reste utile dans les deux cas.
+**Décision 👤 (Gate #0, 2026-12-11) : A + B si faisable.** A est le socle livré dans tous les cas. B (liens et LQI) est visé et conservé seulement si la Phase 0 prouve que le format est lisible et stable ; sinon repli sur A, sans bloquer le plan.
 
 ---
 
@@ -51,7 +51,7 @@ Principes pour que la carte se lise d'un coup d'œil :
 - **Étiquettes courtes** : nom + batterie + « vu il y a ». Pas d'identifiant Zigbee sur la carte, seulement dans le détail.
 - **Épaisseur du lien = LQI** (si option B/C).
 - **Légende fixe** en haut, taille d'écran téléphone prise en compte (page HTML responsive, thème sombre comme l'app mobile).
-- **Sorties :** `docs/diagrams/zigbee-map.mmd` (versionné, lisible dans GitHub) et `zigbee-map.html` (autonome, ouvrable sur le Pi).
+- **Sorties :** `zigbee-map.mmd` (versionné, lisible dans GitHub) et `zigbee-map.html` (autonome). Voir « Exposition de la carte » plus bas.
 
 Aperçu du rendu cible (données fictives) :
 
@@ -82,6 +82,24 @@ flowchart TB
   C -. lien faible .- B2
   S1 --- E1
 ```
+
+---
+
+## 🌐 Exposition de la carte
+
+La carte est une page HTML statique sans donnée sensible. Le point d'attention est l'**accès** : l'Apache `httpd-proxy` délègue l'authentification à Domoticz et proxifie tout `/`. Une page servie directement par Apache (alias statique) **contournerait cette authentification** sur l'accès externe.
+
+| Option | Principe | Avantages | Limites |
+|---|---|---|---|
+| E1 · Page personnalisée Domoticz | Fichier posé dans `www/templates/` de Domoticz, visible dans le menu *Custom* (comme le plugin deCONZ) | Dans Domoticz, authentification gérée par Domoticz, aucun changement Apache | Nécessite un volume ou une copie dans l'image ; mécanisme exact à confirmer en Phase 0 |
+| E2 · Alias Apache, LAN seulement | Alias statique sur le vhost local `:8280` uniquement | Simple, isolé de Domoticz | Pas d'accès externe, pas d'authentification |
+| E3 · Dans l'app mobile | Écran de l'app (WebView sur la page, puis rendu natif possible) | Accès partout via l'auth existante, cohérent avec l'app maison | Travail côté `domotique-mobile` (plan séparé) |
+
+**Recommandation 🟠 ARCos :** E1 d'abord (visible dans Domoticz, auth gérée), puis E3 dans un plan séparé. E2 en secours. Jamais d'alias statique sur le vhost externe.
+
+**Générateur et hôtes :** deCONZ (Pi) et Domoticz (NAS) sont distincts. Le générateur tourne là où l'API deCONZ est joignable, puis dépose le fichier là où il est servi. À trancher en Phase 0.
+
+**👤 Gate #1 :** choix de l'option d'exposition.
 
 ---
 
@@ -145,6 +163,10 @@ flowchart TB
 - **Agent :** 🟢 QALvin
 - **Implémenter :** export JSON fictif couvrant tous les états (OK, batterie faible, muet, injoignable, sans pièce).
 
+#### T2.3 — Exposition de la carte (voir section dédiée)
+- **Agent :** 🔵 DEVon
+- **Implémenter :** publication de `zigbee-map.html` selon l'option retenue au Gate #1 ; régénération planifiée (cron ou tâche conteneur).
+
 **👤 Gate #2 (carte validée visuellement par le développeur).**
 
 ---
@@ -181,7 +203,7 @@ flowchart TB
 
 | Gate | Statut |
 |---|---|
-| #0 Choix solution (A / B / C) | 👤 à faire |
+| #0 Choix solution (A / B / C) | ✅ A + B si faisable (2026-12-11) |
 | #1 Validation du plan | 👤 à faire |
 | #2 Code | — |
 | #3 Tests | — |

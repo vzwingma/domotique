@@ -1,7 +1,7 @@
 # ADR 014 — Supervision Zigbee et cartographie du réseau
 
 **Date :** 2026-12-11
-**Statut :** Proposée
+**Statut :** Proposée (option A+B retenue au Gate #0 ; exposition à choisir au Gate #1)
 **Décideurs :** 🟠 ARCos + 👤 Développeur humain
 **Plan :** [017](../plans/017_supervision-zigbee-cartographie.plan.md)
 
@@ -21,12 +21,13 @@ La supervision actuelle (`Supervision_IoT_devices.lua`) vérifie seulement la ba
 
 ## Décision
 
-**À prendre au Gate #0**, après le spike de la Phase 0. Recommandation provisoire : **A en socle, B uniquement si la Phase 0 en prouve la stabilité.**
+**A + B si faisable (Gate #0, 2026-12-11).** A est livré dans tous les cas ; B (liens, LQI) n'est conservé que si la Phase 0 en prouve la stabilité, sinon repli sur A.
 
 Quel que soit le choix :
 - alertes dans dzVents, sans modifier le plugin `Domoticz-deCONZ` (épinglé, ADR 007) ;
 - cartographie générée hors Domoticz (script Python, sorties Mermaid + HTML), en mode hors ligne testable ;
-- clé API deCONZ uniquement en variable d'environnement.
+- clé API deCONZ uniquement en variable d'environnement ;
+- exposition de la carte : recommandation E1 (page personnalisée Domoticz, authentification gérée par Domoticz), puis app mobile ; **jamais d'alias statique Apache sur le vhost externe**, qui contournerait l'authentification déléguée à Domoticz. Voir le plan 017.
 
 ## Conséquences
 
