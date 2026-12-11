@@ -11,7 +11,7 @@
 
 ## 🎯 Objectif Global
 
-Aujourd'hui, `Supervision_IoT_devices.lua` ne vérifie que deux choses, une fois par jour (13:45) : batterie < 20 % et absence de données depuis 7 jours (`seuilData` = 10080 min). Il ne voit ni un capteur « injoignable », ni un routeur dont le signal est mauvais, ni la forme du maillage.
+Jusqu'au 2026-12-11, `Supervision_IoT_devices.lua` (supprimée, voir ci-dessous) ne vérifiait que deux choses, une fois par jour (13:45) : batterie < 20 % et absence de données depuis 7 jours (`seuilData` = 10080 min). Il ne voit ni un capteur « injoignable », ni un routeur dont le signal est mauvais, ni la forme du maillage.
 
 Ce lot ajoute :
 
@@ -103,9 +103,22 @@ Les alertes et la carte doivent afficher le **libellé tel que déclaré dans Do
 
 - **Clé de jointure :** `uniqueid` deCONZ, retrouvé dans l'identifiant de device du plugin côté Domoticz. Le script de relevé le remplace par un hachage par défaut : relancer avec `KEEP_IDS=1`. À vérifier : format exact de l'`DeviceID` créé par le plugin `Domoticz-deCONZ`.
 - **Source côté Domoticz :** API JSON (`getdevices`) pour lire `idx`, `Name`, `HardwareName`, `DeviceID`, batterie et dernière mise à jour.
-- **Repli :** correspondance par nom normalisé, puis table manuelle versionnée (`deCONZ/tools/zigbee_labels.yml`) pour les cas ambigus.
+- **Repli :** correspondance par nom normalisé, puis table d'exceptions versionnée seulement si nécessaire (non requise d'après la mesure ci-dessous).
 - **Contrôle :** liste des appareils sans correspondance dans les deux sens (deCONZ sans item Domoticz, item Domoticz sans appareil deCONZ).
 - **Bénéfice annexe :** remplacer les identifiants codés en dur de `Supervision_IoT_devices.lua` (`devicesNoDataAllowed`) par des libellés.
+
+### Rapprochement mesuré (relevé et exports Domoticz du 2026-12-11)
+
+**27 des 27** éléments deCONZ (20 capteurs et 7 lumières ou prises) sont retrouvés dans Domoticz par `uniqueid` (champ `ID` des devices du plugin). Aucun nom n'est nécessaire pour la jointure.
+
+- **Capteurs Aqara :** le plugin crée des devices « jumeaux » *Température - X* et *Humidité - X* (avec la batterie) ; `Devices_TempHumidity.lua` alimente ensuite les virtuels *Temp+H - X*, qui sont le libellé vu par l'utilisateur. Le libellé d'affichage d'un capteur est donc celui du *Temp+H* de sa pièce.
+- **Pièces :** elles viennent des *Plans* Domoticz (premier plan hors « Appartement », préfixe « Tech - » retiré). Aucune table manuelle n'est nécessaire, sauf exceptions (devices sans plan : pression).
+- **Libellés Domoticz erronés détectés grâce à la jointure :** *Pression - Chambre Nous* (idx 93) est en réalité la pression du capteur du **Salon**, et *Pression - Salle de Bain* (idx 99) celle du capteur de la **Cuisine**.
+- **Orphelins côté Domoticz :** *Interrupteur Bébé* (idx 143, batterie 1 %) et *Interrupteur Nous* (idx 144, 25 %), supprimés de deCONZ mais restés dans Domoticz (non utilisés, mais lus par la supervision de batterie qui itère tous les devices), et 6 groupes `GROUP_*`.
+- **`LastUpdate` des devices du plugin non fiable pour détecter un capteur muet :** le plugin les rafraîchit en bloc (ex. 08:09:13). Exemple : *Température - Chambre Bébé* indique le 11 déc. alors que le capteur est muet depuis le 15 nov. (seul le virtuel *Temp+H - Chambre Bébé* est resté au 15 nov.). La santé doit donc se lire dans deCONZ (`reachable`, `lastseen`) et s'afficher avec le libellé Domoticz.
+- **Alerte existante silencieuse :** *DeconZ - Status* (idx 157) affiche « Device is not reachable », notifications désactivées.
+
+**Décision :** pas de `zigbee_labels.yml` par défaut ; le script de correspondance lit l'API `getdevices` et `getplans` de Domoticz. Une table d'exceptions n'est créée que si le contrôle d'orphelins en révèle.
 
 ---
 
@@ -162,7 +175,12 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 - Seuils dans `data` (comme `seuilBattery`), liste d'exclusion explicite.
 - Aucune globale implicite (contrôle du socle plan 014).
 
-#### T1.1 — Règles d'alerte
+#### T1.2 — Retrait de `Supervision_IoT_devices.lua` — ✅ (décision 👤 du 2026-12-11)
+- Ses deux contrôles font double emploi : la batterie est reprise par `Zigbee_health.lua`, la fraîcheur des données des équipements Zigbee aussi (lue dans deCONZ, plus fiable que le `LastUpdate` du plugin) ; les équipements non Zigbee sont couverts par `Health_check_dzVents.lua` (Tydom, Freebox, Phase, Linky).
+- Elle notifiait un message par appareil et reposait sur une liste d'identifiants Domoticz codés en dur (`devicesNoDataAllowed`).
+- **À faire par 👤 :** supprimer aussi la copie du script dans l'éditeur dzVents de Domoticz (le dépôt ne supprime pas les scripts de l'instance).
+
+#### T1.1 — Règles d'alerte — ✅ (`Zigbee_health.lua`, `ZIGBEE_DEVICES`, `zigbee_inventory.py` ; 21 tests busted et 5 tests Python)
 - **Agent :** 🔵 DEVon
 - **Règles proposées :**
   | Règle | Seuil par défaut |
@@ -172,6 +190,8 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
   | Injoignable | `reachable = false` (si exposé) |
   | Lien faible | LQI < seuil (si option B/C) |
 - **Point d'attention :** les capteurs d'ouverture n'émettent qu'au changement ; ils gardent le seuil long (liste existante `devicesNoDataAllowed`).
+
+**À faire par 👤 avant mise en service :** créer les variables utilisateur Domoticz `deconz_host` et `deconz_apikey`, vérifier que Domoticz (NAS) joint l'API deCONZ (Pi), lancer `Zigbee Health Refresh` une fois en test.
 
 **👤 Gate #2.**
 
