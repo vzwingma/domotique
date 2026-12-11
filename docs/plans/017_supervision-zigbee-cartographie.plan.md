@@ -162,7 +162,7 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 - Seuils dans `data` (comme `seuilBattery`), liste d'exclusion explicite.
 - Aucune globale implicite (contrôle du socle plan 014).
 
-#### T1.1 — Règles d'alerte
+#### T1.1 — Règles d'alerte — ✅ (`Zigbee_health.lua`, `ZIGBEE_DEVICES`, `zigbee_inventory.py` ; 21 tests busted et 5 tests Python)
 - **Agent :** 🔵 DEVon
 - **Règles proposées :**
   | Règle | Seuil par défaut |
@@ -172,6 +172,8 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
   | Injoignable | `reachable = false` (si exposé) |
   | Lien faible | LQI < seuil (si option B/C) |
 - **Point d'attention :** les capteurs d'ouverture n'émettent qu'au changement ; ils gardent le seuil long (liste existante `devicesNoDataAllowed`).
+
+**À faire par 👤 avant mise en service :** créer les variables utilisateur Domoticz `deconz_host` et `deconz_apikey`, vérifier que Domoticz (NAS) joint l'API deCONZ (Pi), lancer `Zigbee Health Refresh` une fois en test.
 
 **👤 Gate #2.**
 
