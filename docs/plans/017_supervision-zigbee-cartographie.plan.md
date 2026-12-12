@@ -197,19 +197,19 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 
 ---
 
-### Phase 2 — Génération de la cartographie — 📝 À faire
+### Phase 2 — Génération de la cartographie — 🔄 T2.1 et T2.2 faits, T2.3 (exposition) à valider
 **Critères de réussite :**
 - `python deCONZ/tools/zigbee_map.py` produit `docs/diagrams/zigbee-map.mmd` et `zigbee-map.html` à partir d'un export JSON (mode hors ligne) ou de l'API (mode en ligne).
 - Rendu conforme aux principes de lisibilité ci-dessus, vérifié visuellement sur écran large et téléphone.
 - Pièces lues depuis les noms/groupes deCONZ ; appareils sans pièce regroupés dans « Non classé ».
 - Aucune donnée sensible (clé API, adresse MAC complète) dans les sorties.
 
-#### T2.1 — Générateur
+#### T2.1 — Générateur — ✅ (`deCONZ/tools/zigbee_map.py`, HTML autonome sans CDN ; Mermaid par pièce)
 - **Agent :** 🔵 DEVon
 - **Fichier(s) :** `deCONZ/tools/zigbee_map.py`, `deCONZ/tools/tests/`
 - **Implémenter :** modèle d'appareil → graphe → Mermaid ; HTML autonome (thème sombre, légende, filtre « problèmes seulement »).
 
-#### T2.2 — Jeu de données de référence
+#### T2.2 — Jeu de données de référence — ✅ (`deCONZ/tools/tests/data/`, 7 tests Python)
 - **Agent :** 🟢 QALvin
 - **Implémenter :** export JSON fictif couvrant tous les états (OK, batterie faible, muet, injoignable, sans pièce).
 

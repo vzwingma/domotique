@@ -136,3 +136,17 @@ L'interface Phoscon permet :
 - Le fichier `zll.db` contient l'état complet du réseau Zigbee — **toujours inclure ce fichier dans les sauvegardes**.
 - En cas de remplacement du RaspBee, le réseau Zigbee doit être recréé (réappairage de tous les capteurs).
 - Le contrôleur Zigbee est accessible via `/dev/ttyAMA0` (UART Raspberry Pi) — ce device doit être disponible sur l'hôte.
+## Cartographie du réseau (`tools/zigbee_map.py`)
+
+Génère `zigbee-map.mmd` (Mermaid, lisible dans GitHub) et `zigbee-map.html` (page autonome, thème sombre,
+responsive, bouton « Problèmes seulement »), regroupés par pièce, avec les libellés Domoticz. Mêmes seuils que
+`Zigbee_health.lua`. Aucune clé API ni identifiant Zigbee dans les sorties. deCONZ n'expose pas la topologie
+(liens, LQI) : la carte est par pièce, pas un graphe de liens.
+
+```bash
+# Hors ligne (exports /sensors et /lights)
+python3 deCONZ/tools/zigbee_map.py --sensors sensors.json --lights lights.json --sortie zigbee-map
+# En ligne (GET seulement)
+DECONZ_HOST=http://<ip> DECONZ_KEY=<clé> python3 deCONZ/tools/zigbee_map.py --sortie zigbee-map
+```
+Tests : `python3 -I deCONZ/tools/tests/test_zigbee_map.py`.
