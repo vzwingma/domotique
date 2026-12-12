@@ -150,3 +150,13 @@ python3 deCONZ/tools/zigbee_map.py --sensors sensors.json --lights lights.json -
 DECONZ_HOST=http://<ip> DECONZ_KEY=<clé> python3 deCONZ/tools/zigbee_map.py --sortie zigbee-map
 ```
 Tests : `python3 -I deCONZ/tools/tests/test_zigbee_map.py`.
+
+### Exposition dans Domoticz (page Custom, `Zigbee_map.lua`)
+
+Le générateur est embarqué dans l'image Domoticz (`/opt/domoticz/zigbee-map/`). `Zigbee_map.lua` (timer 13:55 et
+customEvent `Zigbee Map Refresh`, déclenché par le bouton « Actualiser » de la page) récupère `/sensors` et `/lights`,
+les écrit dans `/tmp`, lance `zigbee_map.py --format fragment` et produit
+`/opt/domoticz/www/templates/ZigbeeMap.html`, visible dans le menu **Custom** de Domoticz (authentification gérée par
+Domoticz, aucune modification Apache). Prérequis : variables `deconz_host` et `deconz_apikey` (déjà créées pour
+`Zigbee_health.lua`), script `Zigbee_map.lua` et `global_data.lua` importés dans l'éditeur dzVents. Le fichier vit dans
+le conteneur : il est régénéré au prochain déclenchement après une recréation (lancer `Zigbee Map Refresh` à la main).

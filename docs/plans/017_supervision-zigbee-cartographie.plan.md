@@ -197,7 +197,7 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 
 ---
 
-### Phase 2 — Génération de la cartographie — 🔄 T2.1 et T2.2 faits, T2.3 (exposition) à valider
+### Phase 2 — Génération de la cartographie — 🔄 T2.1 et T2.2 faits, T2.3 (exposition) codée, à valider sur instance
 **Critères de réussite :**
 - `python deCONZ/tools/zigbee_map.py` produit `docs/diagrams/zigbee-map.mmd` et `zigbee-map.html` à partir d'un export JSON (mode hors ligne) ou de l'API (mode en ligne).
 - Rendu conforme aux principes de lisibilité ci-dessus, vérifié visuellement sur écran large et téléphone.
@@ -213,7 +213,7 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 - **Agent :** 🟢 QALvin
 - **Implémenter :** export JSON fictif couvrant tous les états (OK, batterie faible, muet, injoignable, sans pièce).
 
-#### T2.3 — Exposition de la carte (voir section dédiée)
+#### T2.3 — Exposition de la carte (voir section dédiée) — ✅ code (`Zigbee_map.lua`, image Docker) ; 👤 à valider : la page apparaît dans le menu Custom
 - **Agent :** 🔵 DEVon
 - **Implémenter :** publication de `zigbee-map.html` selon l'option retenue au Gate #1 ; régénération planifiée (cron ou tâche conteneur).
 

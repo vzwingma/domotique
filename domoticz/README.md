@@ -84,6 +84,7 @@ Cette couche traduit les objets Domoticz en appels HTTP et inversement.
 - `Devices_Lampes_Groupe.lua`
 - `Devices_Ouvertures.lua`
 - `Zigbee_health.lua`
+- `Zigbee_map.lua`
 
 Elle transforme les événements techniques en états métier : présence, phase de journée, température cible, supervision d'ouvertures, niveau d'éclairage, etc.
 
@@ -141,6 +142,7 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 | `Scene_3_Soiree.lua` | Fermeture du soir et lumière salon | scène | phase + volets + lampes |
 | `Scene_4_Nuit.lua` | Passage à la nuit | scène | phase + thermostat + event `Scenario Nuit` |
 | `Zigbee_health.lua` | Santé du réseau Zigbee lue dans l'API deCONZ (injoignable, muet, batterie) | timer, customEvent, httpResponses | notifications d'alerte |
+| `Zigbee_map.lua` | Carte du réseau Zigbee par pièce : lance le générateur embarqué, écrit la page Custom `ZigbeeMap` | timer, customEvent, httpResponses | `www/templates/ZigbeeMap.html` |
 
 ## 4. Déclencheurs et mécanismes d'activation
 
@@ -152,6 +154,7 @@ Ces scripts jouent la partition temporelle de la maison et diffusent la phase co
 - `Tydom_refresh_values.lua` : `every 12 minutes`
 - `Devices_Lampes.lua` : `30 minutes after sunrise`
 - `Zigbee_health.lua` : `at 13:50` (supervision Zigbee quotidienne)
+- `Zigbee_map.lua` : `at 13:55` (carte Zigbee quotidienne), customEvent `Zigbee Map Refresh` (bouton « Actualiser »)
 - `Health_check_dzVents.lua` : `at 08:00` (contrôle quotidien de santé des automatismes)
 - `JoursFeries_API.lua` : `at 00:05` (timer quotidien ; n'agit que le 1er du mois, filtre `domoticz.time.day == 1` dans `execute()`, car les formes `at HH:MM on N/M` et `at HH:MM on N` sont invalides en dzVents)
 

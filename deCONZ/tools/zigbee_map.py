@@ -1,5 +1,6 @@
 """Cartographie lisible du réseau Zigbee (deCONZ), regroupée par pièce, avec libellés Domoticz.
 
+Option --format fragment : seul <sortie>.html, fragment pour une page Custom Domoticz.
 Sorties (aucune clé API, aucun identifiant Zigbee) :
   - <sortie>.mmd  : diagramme Mermaid (lisible dans GitHub)
   - <sortie>.html : page autonome (aucun CDN), thème sombre, responsive, filtre « problèmes seulement »
@@ -201,39 +202,51 @@ def vers_mermaid(pieces, horodatage):
 
 # ---------------------------------------------------------------- HTML
 CSS = """
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#121212;color:#e0e0e0;font:15px/1.4 system-ui,sans-serif;padding:12px}
-h1{font-size:1.2rem;margin:0 0 4px}.meta{color:#9e9e9e;font-size:.8rem;margin-bottom:10px}
-.barre{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
-.leg{display:flex;align-items:center;gap:6px;font-size:.85rem}
-.pt{width:12px;height:12px;border-radius:50%;display:inline-block}
-.ok{--c:#66bb6a}.warn{--c:#ffb74d}.bad{--c:#ef5350}.inconnu{--c:#9e9e9e}
-.pt{background:var(--c)}
-button{background:#2a2a2a;color:#e0e0e0;border:1px solid #555;border-radius:6px;padding:6px 10px;font:inherit}
-button[aria-pressed=true]{border-color:#ffb74d;color:#ffb74d}
-.coord{background:#0d47a1;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:inline-block}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.piece{background:#1e1e1e;border-radius:8px;padding:10px}
-.piece h2{font-size:1rem;margin:0 0 8px}
-.app{border-left:5px solid var(--c);background:#262626;border-radius:4px;padding:6px 8px;margin-bottom:6px}
-.app b{display:block}.app span{font-size:.85rem;color:#bdbdbd}
-.routeur{border-radius:4px 14px 4px 14px}.capteur{border-radius:14px}
-.cache{display:none}
+.zmap{color:#e0e0e0;font:15px/1.4 system-ui,sans-serif;padding:12px}.zmap *{box-sizing:border-box}
+.zmap h1{font-size:1.2rem;margin:0 0 4px;color:#e0e0e0}.zmap .meta{color:#9e9e9e;font-size:.8rem;margin-bottom:10px}
+.zmap .barre{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.zmap .leg{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.zmap .pt{width:12px;height:12px;border-radius:50%;display:inline-block}
+.zmap .ok{--c:#66bb6a}.zmap .warn{--c:#ffb74d}.zmap .bad{--c:#ef5350}.zmap .inconnu{--c:#9e9e9e}
+.zmap .pt{background:var(--c)}
+.zmap button{background:#2a2a2a;color:#e0e0e0;border:1px solid #555;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+.zmap button[aria-pressed=true]{border-color:#ffb74d;color:#ffb74d}
+.zmap .coord{background:#0d47a1;border-radius:8px;padding:8px 12px;margin-bottom:12px;display:inline-block}
+.zmap .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.zmap .piece{background:#1e1e1e;border-radius:8px;padding:10px}
+.zmap .piece h2{font-size:1rem;margin:0 0 8px;color:#e0e0e0}
+.zmap .app{border-left:5px solid var(--c);background:#262626;border-radius:4px;padding:6px 8px;margin-bottom:6px}
+.zmap .app b{display:block}.zmap .app span{font-size:.85rem;color:#bdbdbd}
+.zmap .routeur{border-radius:4px 14px 4px 14px}.zmap .capteur{border-radius:14px}
+.zmap .cache{display:none}
 """
+CSS_PAGE = "html{color-scheme:dark}body{margin:0;background:#121212}"
 
 JS = """
-const b=document.getElementById('filtre');
-b.addEventListener('click',()=>{
-  const on=b.getAttribute('aria-pressed')!=='true';
+(function(){
+var r=document.querySelector('.zmap');
+var b=r.querySelector('#zfiltre');
+b.addEventListener('click',function(){
+  var on=b.getAttribute('aria-pressed')!=='true';
   b.setAttribute('aria-pressed',on);
-  document.querySelectorAll('.app.ok,.app.inconnu').forEach(e=>e.classList.toggle('cache',on));
-  document.querySelectorAll('.piece').forEach(p=>
-    p.classList.toggle('cache',on&&!p.querySelector('.app:not(.cache)')));
+  r.querySelectorAll('.app.ok,.app.inconnu').forEach(function(e){e.classList.toggle('cache',on)});
+  r.querySelectorAll('.piece').forEach(function(p){
+    p.classList.toggle('cache',on&&!p.querySelector('.app:not(.cache)'))});
 });
+var m=r.querySelector('#zmaj');
+if(m){m.addEventListener('click',function(){
+  m.disabled=true;m.textContent='Mise à jour…';
+  fetch('json.htm?type=command&param=customevent&event=Zigbee%20Map%20Refresh',{credentials:'same-origin'})
+    .then(function(){setTimeout(function(){location.reload()},8000)})
+    .catch(function(){m.textContent='Échec';m.disabled=false});
+});}
+})();
 """
 
 
-def vers_html(pieces, horodatage):
+def vers_html(pieces, horodatage, fragment=False):
+    """Page autonome (fragment=False) ou fragment pour une page Custom Domoticz (fragment=True :
+    pas de document, styles préfixés .zmap, bouton « Actualiser » via l'API customevent)."""
     e = html.escape
     tous = [a for p in pieces for a in p["appareils"]]
     nb_pb = sum(1 for a in tous if a["etat"] in ("warn", "bad"))
@@ -244,15 +257,21 @@ def vers_html(pieces, horodatage):
             f'<span>{e(LIBELLE_ETAT[a["etat"]])} · {e(etiquette(a))}</span></div>' for a in p["appareils"])
         corps.append(f'<section class="piece"><h2>{e(p["nom"])}</h2>{cartes}</section>')
     legende = "".join(f'<span class="leg {k}"><i class="pt"></i>{e(v)}</span>' for k, v in LIBELLE_ETAT.items())
+    maj = '<button id="zmaj">Actualiser</button>' if fragment else ""
+    contenu = (
+        '<div class="zmap"><h1>Réseau Zigbee</h1>'
+        f'<div class="meta">Généré le {e(horodatage)} · {len(tous)} appareils · {nb_pb} à vérifier</div>'
+        f'<div class="barre">{legende}<button id="zfiltre" aria-pressed="false">Problèmes seulement</button>{maj}</div>'
+        '<div class="coord">ConBee III · coordinateur</div>'
+        f'<div class="grille">{"".join(corps)}</div></div>'
+        f"<style>{CSS}</style><script>{JS}</script>"
+    )
+    if fragment:
+        return contenu + "\n"
     return (
         '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>Réseau Zigbee</title><style>{CSS}</style></head><body>"
-        f"<h1>Réseau Zigbee</h1><div class=\"meta\">Généré le {e(horodatage)} · {len(tous)} appareils · "
-        f"{nb_pb} à vérifier</div>"
-        f'<div class="barre">{legende}<button id="filtre" aria-pressed="false">Problèmes seulement</button></div>'
-        '<div class="coord">ConBee III · coordinateur</div>'
-        f'<div class="grille">{"".join(corps)}</div><script>{JS}</script></body></html>\n'
+        f"<title>Réseau Zigbee</title><style>{CSS_PAGE}</style></head><body>{contenu}</body></html>\n"
     )
 
 
@@ -264,6 +283,8 @@ def main(argv=None):
     ap.add_argument("--inventaire", default=os.path.join(os.path.dirname(__file__), "..", "..", "domoticz",
                                                          "scripts", "dzVents", "global_data.lua"))
     ap.add_argument("--sortie", default="zigbee-map", help="préfixe des fichiers de sortie")
+    ap.add_argument("--format", choices=("complet", "fragment"), default="complet",
+                    help="fragment : seul <sortie>.html, sans document, pour une page Custom Domoticz")
     args = ap.parse_args(argv)
     sensors = lire_json(args.sensors) if args.sensors else appeler("sensors")
     lights = lire_json(args.lights) if args.lights else appeler("lights")
@@ -271,10 +292,11 @@ def main(argv=None):
     maintenant = datetime.now(timezone.utc)
     horodatage = time.strftime("%Y-%m-%d %H:%M")
     pieces = construire(sensors, lights, inventaire, murales, maintenant)
-    with open(args.sortie + ".mmd", "w", encoding="utf-8") as f:
-        f.write(vers_mermaid(pieces, horodatage))
+    if args.format == "complet":
+        with open(args.sortie + ".mmd", "w", encoding="utf-8") as f:
+            f.write(vers_mermaid(pieces, horodatage))
     with open(args.sortie + ".html", "w", encoding="utf-8") as f:
-        f.write(vers_html(pieces, horodatage))
+        f.write(vers_html(pieces, horodatage, fragment=args.format == "fragment"))
     print(f"{sum(len(p['appareils']) for p in pieces)} appareils, {len(pieces)} pièces -> {args.sortie}.mmd/.html")
 
 

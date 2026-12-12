@@ -79,6 +79,15 @@ class CarteTest(unittest.TestCase):
         self.assertIn("Problèmes seulement", h)
         self.assertNotIn("http", h)    # autonome : aucun CDN
 
+    def test_fragment_custom_domoticz(self):
+        _, pieces = self.carte()
+        f = zm.vers_html(pieces, "t", fragment=True)
+        self.assertNotIn("<html", f)
+        self.assertNotIn("<body", f)
+        self.assertIn("customevent", f)
+        self.assertIn('id="zmaj"', f)
+        self.assertNotIn('id="zmaj"', zm.vers_html(pieces, "t"))
+
     def test_mermaid_structure(self):
         _, pieces = self.carte()
         m = zm.vers_mermaid(pieces, "t")
