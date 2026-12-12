@@ -156,6 +156,7 @@ Scripts réagissant aux changements de devices Domoticz ou aux événements inte
 | `Devices_Lampes_Groupe.lua` | Réalignement groupes de lampes |
 | `Devices_Ouvertures.lua` | Supervision ouverture prolongée (porte/fenêtre) avec alertes croissantes |
 | `Zigbee_health.lua` | Santé du réseau Zigbee lue dans l'API deCONZ (injoignable, muet, batterie), libellés Domoticz via `ZIGBEE_DEVICES` (plan 017) |
+| `Zigbee_map.lua` | Carte Zigbee par pièce : réponses deCONZ → fichiers `/tmp` → `zigbee_map.py` (embarqué dans l'image) → `www/templates/ZigbeeMap.html` (menu Custom, plan 017) |
 
 ### 2.3 `Groupes_*` — Synchronisation groupes ↔ items
 

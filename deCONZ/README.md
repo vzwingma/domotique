@@ -136,3 +136,27 @@ L'interface Phoscon permet :
 - Le fichier `zll.db` contient l'état complet du réseau Zigbee — **toujours inclure ce fichier dans les sauvegardes**.
 - En cas de remplacement du RaspBee, le réseau Zigbee doit être recréé (réappairage de tous les capteurs).
 - Le contrôleur Zigbee est accessible via `/dev/ttyAMA0` (UART Raspberry Pi) — ce device doit être disponible sur l'hôte.
+## Cartographie du réseau (`tools/zigbee_map.py`)
+
+Génère `zigbee-map.mmd` (Mermaid, lisible dans GitHub) et `zigbee-map.html` (page autonome, thème sombre,
+responsive, bouton « Problèmes seulement »), regroupés par pièce, avec les libellés Domoticz. Mêmes seuils que
+`Zigbee_health.lua`. Aucune clé API ni identifiant Zigbee dans les sorties. deCONZ n'expose pas la topologie
+(liens, LQI) : la carte est par pièce, pas un graphe de liens.
+
+```bash
+# Hors ligne (exports /sensors et /lights)
+python3 deCONZ/tools/zigbee_map.py --sensors sensors.json --lights lights.json --sortie zigbee-map
+# En ligne (GET seulement)
+DECONZ_HOST=http://<ip> DECONZ_KEY=<clé> python3 deCONZ/tools/zigbee_map.py --sortie zigbee-map
+```
+Tests : `python3 -I deCONZ/tools/tests/test_zigbee_map.py`.
+
+### Exposition dans Domoticz (page Custom, `Zigbee_map.lua`)
+
+Le générateur est embarqué dans l'image Domoticz (`/opt/domoticz/zigbee-map/`). `Zigbee_map.lua` (timer 13:55 et
+customEvent `Zigbee Map Refresh`, déclenché par le bouton « Actualiser » de la page) récupère `/sensors` et `/lights`,
+les écrit dans `/tmp`, lance `zigbee_map.py --format fragment` et produit
+`/opt/domoticz/www/templates/ZigbeeMap.html`, visible dans le menu **Custom** de Domoticz (authentification gérée par
+Domoticz, aucune modification Apache). Prérequis : variables `deconz_host` et `deconz_apikey` (déjà créées pour
+`Zigbee_health.lua`), script `Zigbee_map.lua` et `global_data.lua` importés dans l'éditeur dzVents. Le fichier vit dans
+le conteneur : il est régénéré au prochain déclenchement après une recréation (lancer `Zigbee Map Refresh` à la main).

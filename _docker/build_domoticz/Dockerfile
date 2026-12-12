@@ -19,6 +19,10 @@ COPY *.lua /opt/domoticz/dzvents-repo/
 COPY dzvents_sync.py /usr/local/bin/dzvents_sync
 RUN chmod +x /usr/local/bin/dzvents_sync
 
+# Carte du réseau Zigbee : générateur lancé par Zigbee_map.lua, sortie dans www/templates (page Custom)
+RUN mkdir -p /opt/domoticz/zigbee-map
+COPY zigbee_map.py /opt/domoticz/zigbee-map/zigbee_map.py
+
 # Intégration du plugin Linky
 RUN mkdir -p /opt/domoticz/userdata/plugins/DomoticzLinky
 COPY linky/plugin.py /opt/domoticz/userdata/plugins/DomoticzLinky
