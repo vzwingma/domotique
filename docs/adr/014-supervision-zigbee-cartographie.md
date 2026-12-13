@@ -31,7 +31,7 @@ Quel que soit le choix :
 
 ## Mise à jour 2026-12-11 (relevé Phase 0)
 
-- L'option B n'est pas réalisable via l'API REST ni `zll.db` (aucun voisinage ni LQI) ; WebSocket à tester, sinon repli sur A.
+- L'option B n'est pas réalisable via l'API REST ni `zll.db` (aucun voisinage ni LQI). Confirmé le 2026-12-13 : `GET /api/<clé>/map` répond « method GET not available » (endpoint proposé dans les PR deconz-rest-plugin #4136 et #4605, non fusionnées). **Décision 👤 : repli sur A, carte par pièce** ; à ré-évaluer si deCONZ officiel expose un jour le voisinage.
 - Les éléments affichés doivent porter le **libellé Domoticz**, rapprochés par `uniqueid` (puis nom, puis table manuelle). Voir le plan 017.
 
 - Jointure mesurée : 27/27 par `uniqueid`. Libellés et pièces lus dans Domoticz (`getdevices`, `getplans`) ; la santé est lue dans deCONZ, car le `LastUpdate` des devices du plugin est rafraîchi en bloc.
