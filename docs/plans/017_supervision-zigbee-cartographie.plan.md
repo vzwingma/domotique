@@ -253,7 +253,7 @@ La carte est une page HTML statique sans donnée sensible. Le point d'attention 
 
 | Gate | Statut |
 |---|---|
-| #0 Choix solution (A / B / C) | ✅ A + B si faisable (2026-12-11) |
+| #0 Choix solution (A / B / C) | ✅ A + B si faisable (2026-12-11) ; B abandonnée le 2026-12-13 (`/map` absent de deCONZ officiel), repli sur A |
 | #1 Validation du plan | ✅ GO (2026-12-11) |
 | #2 Code | — |
 | #3 Tests | — |
