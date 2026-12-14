@@ -20,8 +20,8 @@ env:
   # Release deCONZ visée : image de base ET base du plugin (commit upstream « Bump version to v2.33.2 »)
   DECONZ_VERSION: '2.33.2'
   PLUGIN_REPO: vzwingma/deCONZ-rest-plugin
-  # Commit du plugin à compiler (branche deploy du fork). À mettre à jour après chaque fusion dans le fork.
-  PLUGIN_SHA: 9239ba8e8fd79739fdd68a570827d1dd473bc3f0
+  # Commit du plugin à compiler (branche deploy du fork). Tête de `deploy` du fork (fusion de la PR #1) ; à mettre à jour après chaque fusion.
+  PLUGIN_SHA: 3c2da3cb6bda56504812f2e8da6ad9b7efc43cb3
   DOCKER_IMAGE: vzwingmadomatic/deconz
 
 jobs:
