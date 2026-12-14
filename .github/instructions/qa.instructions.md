@@ -56,6 +56,7 @@ Le dépôt fournit une suite de tests Lua pour dzVents : **busted + luacov sous 
 - **Helpers** : respect des wrappers centralisés de `global_data.lua`
 - **IDs Tydom** : aucun hard-code dans script métier (uniquement `TYDOM_DEVICES`)
 - **Polling** : si polling change (timer fréquence), vérifier seuils `Health_check_dzVents.lua` (Phase < 25h, Freebox < 10 min, Tydom Temp < 90 min, Linky : lastUpdate < 36h puis `timedOut` faux)
+- **SonarCloud** (PR touchant `tydom-bridge/`) : Quality Gate `tydom_bridge` de la PR = `OK` et aucune nouvelle issue, vérifiés via le MCP SonarCloud (repli : API publique) après le job `scan-sonar`. Résultat cité dans les preuves de handoff. Détail : `.github/copilot-instructions.md` § Qualite SonarCloud.
 
 ## Commandes utiles (Docker Compose)
 

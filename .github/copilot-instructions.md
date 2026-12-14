@@ -185,6 +185,16 @@ Pour toute modification dzVents, verifier au minimum:
 - Couverture en lignes uniquement, sans seuil, jamais additionnee a celle de `tydom-bridge` (SonarCloud = `tydom-bridge` uniquement).
 - Le faux `domoticz` n'est pas le runtime dzVents : un test vert ne remplace pas la validation sur Domoticz.
 
+### Qualite SonarCloud (avant PR)
+
+- Perimetre : projet SonarCloud `tydom_bridge` (organisation `vzwingma-github`), sources `tydom-bridge/` uniquement (job `scan-sonar` de `build-tydom.yml`, lance aussi sur les PR). dzVents, `_docker/` et `.github/scripts/` ne sont pas analyses : ne pas annoncer de verification Sonar pour eux.
+- Toute PR qui touche `tydom-bridge/` : une fois le job `scan-sonar` termine sur la PR, verifier via le **MCP SonarCloud** (outils SonarQube MCP, ex. `get_project_quality_gate_status`, `search_sonar_issues_in_projects`, avec `projectKey=tydom_bridge` et le numero de PR) :
+  - Quality Gate de la PR = `OK` ;
+  - aucune nouvelle issue ouverte (bug, vulnerabilite, code smell) ni hotspot non revu.
+- Quality Gate KO ou nouvelle issue : corriger dans la PR, ou justifier explicitement dans la description de la PR. Ne jamais modifier la Quality Gate partagee ni marquer une issue « won't fix » / « false positive » sans accord explicite de l'utilisateur.
+- MCP indisponible : repli sur l'API publique, sans jeton (`https://sonarcloud.io/api/qualitygates/project_status?projectKey=tydom_bridge&pullRequest=<n>` et `https://sonarcloud.io/api/issues/search?componentKeys=tydom_bridge&pullRequest=<n>&resolved=false`). Si aucune des deux n'est accessible, le dire : ne pas annoncer une verification non executee.
+- Couverture : la reference bloquante reste Jest (`coverageThreshold`) ; la couverture SonarCloud est informative.
+
 ## Point faible ouvert
 
 Quand vous touchez le script concerne, renforcer la resilience de global_HTTP_response.lua (au-dela de la journalisation simple).
