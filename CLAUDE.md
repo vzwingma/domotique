@@ -4,7 +4,7 @@ Les règles du dépôt sont dans les instructions Copilot, chargées ici :
 
 @.github/copilot-instructions.md
 
-Consignes par rôle : `.github/instructions/*.instructions.md` (dev, qa, doc, architect, orchestrator).
+Consignes par rôle : skills `.claude/skills/conventions-{orchestrator,architect,dev,qa,doc}/SKILL.md` ; contexte harnais : `.claude/CLAUDE.md`.
 
 ## Vérification qualité SonarCloud (avant PR)
 
