@@ -13,5 +13,5 @@ deCONZ officiel (2.33.2) n'expose ni voisinage ni LQI (`GET /map` indisponible ;
 
 ## Conséquences
 - **+** Aucun binaire tiers ; revue du code faite (lecture seule, 283 lignes, sans dépendance nouvelle) ; retour arrière = relancer l'image d'origine.
-- **−** Maintenance : chaque montée de deCONZ impose de rebaser `deploy` sur le nouveau tag, d'actualiser `DECONZ_VERSION` et `PLUGIN_SHA`, puis de reconstruire. Si l'upstream fusionne un endpoint équivalent, retirer le patch et revenir à l'image officielle.
+- **−** Maintenance : chaque montée de deCONZ est préparée par le workflow `sync-upstream` du fork (PR vers `deploy`, à fusionner) ; `build-deconz.yml` recompile ensuite `deploy` chaque lundi et publie `X.Y.Z-topology` et `latest`. Si l'upstream fusionne un endpoint équivalent, retirer le patch et revenir à l'image officielle.
 - Statut final (`Acceptée`/`Rejetée`) fixé au Gate #0 après le relevé sur le réseau réel.
