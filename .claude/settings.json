@@ -1,0 +1,6 @@
+{
+  "extraKnownMarketplaces": {
+    "vzwingma": { "source": { "source": "github", "repo": "vzwingma/vzwingma", "ref": "main-ai" } }
+  },
+  "enabledPlugins": { "vzw-agents@vzwingma": true }
+}
