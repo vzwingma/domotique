@@ -270,7 +270,7 @@ def vers_html(pieces, horodatage, fragment=False):
     contenu = (
         '<div class="zmap"><h1>Réseau Zigbee</h1>'
         f'<div class="meta">Généré le {e(horodatage)} · {len(tous)} appareils · {nb_pb} à vérifier</div>'
-        f'<div class="barre">{legende}<button id="zfiltre" aria-pressed="false">Problèmes seulement</button>{maj}</div>'
+        f'<div class="barre">{legende}<span class="leg">forme : angles droits = routeur (alimenté), bords arrondis = capteur sur batterie</span><button id="zfiltre" aria-pressed="false">Problèmes seulement</button>{maj}</div>'
         '<div class="coord">ConBee III · coordinateur</div>'
         f'<div class="grille">{"".join(corps)}</div></div>'
         f"<style>{CSS}</style><script>{JS}</script>"
@@ -461,7 +461,7 @@ def vers_html_technique(noeuds, aretes, horodatage, fragment=False):
               f'{len(mal_connectes)} appareil(s) sans bon lien</div>')
     legende = ('<div class="barre"><span class="leg"><i class="pt" style="background:#64b5f6"></i>lien (épaisseur = LQI)</span>'
                '<span class="leg"><i class="pt" style="background:#ffb74d"></i>lien faible</span>'
-               '<span class="leg">trait épais = parent → enfant, trait fin = voisins · cadre pointillé = pièce · appareil en pointillé = non observé</span></div>')
+               '<span class="leg">trait épais = parent → enfant, trait fin = voisins · cadre pointillé = pièce · appareil en pointillé = non observé</span><span class="leg">forme : angles droits = routeur (alimenté, relaie le réseau) · bords arrondis = capteur sur batterie</span></div>')
     contenu = ('<div class="zmap"><h1>Maillage Zigbee</h1>' + resume + legende + vers_svg(noeuds, aretes, horodatage)
                + f'<h2>Liens faibles</h2><ul>{items}</ul></div><style>{CSS}</style>')
     if fragment:
