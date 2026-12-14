@@ -9,6 +9,7 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 
 - [011 — Plugin Linky : source de données Conso API (Enedis V2)](./011_linky_source_conso_api_v2.plan.md) — **PLANIFIÉ**
 - [017 — Supervision de la santé Zigbee et cartographie du réseau](./017_supervision-zigbee-cartographie.plan.md) — **PLANIFIÉ** (Gate #0 à valider)
+- [018 — Topologie Zigbee : graphe maillé](./018_topologie-zigbee-maillage.plan.md) — **PLANIFIÉ** (Gate #0 à valider ; suite du scénario B du plan 017)
 
 ## Plans suspendus
 
