@@ -427,7 +427,8 @@ def vers_svg(noeuds, aretes, horodatage):
     positions, cadres, (largeur, hauteur) = disposer(noeuds)
     indices = {nid: i for i, nid in enumerate(sorted(positions))}
     out = [f'<svg class="zmaillage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largeur:.0f} {hauteur:.0f}" '
-           f'width="100%" role="img" aria-label="Maillage Zigbee"><style>{css_surbrillance(indices, aretes)}</style>']
+           f'width="100%" style="display:block;max-width:1100px;max-height:85vh;margin:0 auto" '
+           f'role="img" aria-label="Maillage Zigbee"><style>{css_surbrillance(indices, aretes)}</style>']
     for nom, x, y, l, h in cadres:
         out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{l:.0f}" height="{h:.0f}" rx="10" fill="none" '
                    f'stroke="#757575" stroke-width="1.5" stroke-dasharray="6 5"/>'
