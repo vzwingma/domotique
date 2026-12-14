@@ -47,7 +47,9 @@ describe('Zigbee_health.lua', function()
     it('timer : appelle /sensors et /lights avec le même uuid', function()
       local dz = run(fake.timer('at 13:50'), VARS)
       local calls = dz.fake.calls.openURL
-      assert.are.equal(2, #calls)
+      assert.are.equal(3, #calls)
+      assert.are.equal('http://deconz.local:9102/api/SECRETKEY/topology', calls[3].url)
+      assert.are.equal('zigbee_topology_response', calls[3].callback)
       assert.are.equal('http://deconz.local:9102/api/SECRETKEY/sensors', calls[1].url)
       assert.are.equal('zigbee_sensors_response', calls[1].callback)
       assert.are.equal('http://deconz.local:9102/api/SECRETKEY/lights', calls[2].url)
@@ -63,7 +65,7 @@ describe('Zigbee_health.lua', function()
 
     it('customEvent à la demande : mêmes appels', function()
       local dz = run(fake.customEvent('Zigbee Health Refresh', 'x'), VARS)
-      assert.are.equal(2, #dz.fake.calls.openURL)
+      assert.are.equal(3, #dz.fake.calls.openURL)
     end)
 
     it('variables absentes : aucun appel, erreur journalisée sans la clé', function()
@@ -206,6 +208,42 @@ describe('Zigbee_health.lua', function()
 
     it('lumière joignable : rien', function()
       assert.are.equal(0, #notifications({ ['3'] = lumiere(UID_LUM_CUISINE, 5, true) }))
+    end)
+  end)
+
+  describe('réponse maillage (/topology)', function()
+    local COORD = '00:21:2e:ff:ff:06:4c:fd'
+    local BEBE, VEILLEUSE = '00:17:88:01:0b:1d:30:2f', '54:ef:44:10:00:21:2e:b6'
+    local function lien(src, dst, lqi) return { source = src, target = dst, lqi = lqi, relation = 'sibling' } end
+    local function notifications(json, status)
+      local dz = run(fake.httpResponse{ callback = 'zigbee_topology_response', statusCode = status or 200, json = json,
+                                        data = '' }, VARS)
+      return dz.fake.calls.notify, dz
+    end
+
+    it('meilleur lien sous 100 : appareil signalé avec son libellé', function()
+      local notes = notifications({ links = { lien(VEILLEUSE, BEBE, 54), lien(BEBE, VEILLEUSE, 60) } })
+      assert.are.equal(1, #notes)
+      assert.is_truthy(notes[1].message:find('Prise Veilleuse Bébé (Chambre Bébé)', 1, true))
+      assert.is_truthy(notes[1].message:find('maillage faible (meilleur LQI 60)', 1, true))   -- meilleur des deux sens
+    end)
+
+    it('un lien faible mais un bon lien par ailleurs (dans l\'autre sens) : pas d\'alerte', function()
+      assert.are.equal(0, #notifications({ links = { lien(VEILLEUSE, BEBE, 54), lien(COORD, VEILLEUSE, 163), lien(COORD, BEBE, 203) } }))
+    end)
+
+    it('coordinateur et appareils hors inventaire ignorés', function()
+      assert.are.equal(0, #notifications({ links = { lien(COORD, '00:11:22:33:44:55:66:77', 10) } }))
+    end)
+
+    it('endpoint absent (404) : ignoré sans notification', function()
+      local notes, dz = notifications({}, 404)
+      assert.are.equal(0, #notes)
+      assert.is_true(#dz.fake.calls.log >= 1)
+    end)
+
+    it('aucun lien : rien', function()
+      assert.are.equal(0, #notifications({ links = {} }))
     end)
   end)
 

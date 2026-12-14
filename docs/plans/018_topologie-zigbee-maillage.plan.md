@@ -67,7 +67,7 @@ Constats de la revue : code **en lecture seule** (aucune écriture sur le résea
 
 ### Phase 2 — Exposition, alerte et déploiement — 📝 À faire
 - **T2.1 ✅ (🔵 DEVon)** Seconde page *Custom* `ZigbeeMapTechnique` (même mécanisme que `Zigbee_map.lua`, vue technique) ; la vue normale reste inchangée.
-- **T2.2 (🔵 DEVon)** Seuil de LQI bas (à calibrer sur le relevé) : « lien faible » en **warning** dans `Zigbee_health.lua`, sans toucher aux règles existantes.
+- **T2.2 ✅ (🔵 DEVon)** Seuil de LQI bas (à calibrer sur le relevé) : « lien faible » en **warning** dans `Zigbee_health.lua` (3e appel `/topology`, facultatif ; règle validée 👤 le 2026-12-14 : un appareil est signalé si son **meilleur** lien, dans les deux sens, est sous LQI 100 ; un lien faible isolé n'alerte pas), sans toucher aux règles existantes.
 - **T2.3 (🔵 DEVon)** Déploiement : `_docker/envs/pi/domotique-compose.yml` passe à `vzwingmadomatic/deconz:2.33.2-topology` (sans `latest`). Sans `/topology`, la carte par pièce continue de fonctionner.
 **👤 Gate #2 bis :** validation sur instance.
 

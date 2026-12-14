@@ -161,6 +161,8 @@ Domoticz, aucune modification Apache). Prérequis : variables `deconz_host` et `
 `Zigbee_health.lua`), script `Zigbee_map.lua` et `global_data.lua` importés dans l'éditeur dzVents. Le fichier vit dans
 le conteneur : il est régénéré au prochain déclenchement après une recréation (lancer `Zigbee Map Refresh` à la main).
 
+**Alerte maillage (`Zigbee_health.lua`)** : si `/topology` répond, un appareil de l'inventaire dont le **meilleur lien** (dans les deux sens) est sous LQI 100 est signalé « maillage faible (meilleur LQI N) ». Un lien faible isolé, normal entre routeurs, ne déclenche rien ; le coordinateur, les appareils hors inventaire et les appareils absents du maillage sont ignorés. Sans endpoint (404), ce contrôle est sauté.
+
 ### Vue technique : maillage (`/topology`, plan 018)
 
 Avec l'image `vzwingmadomatic/deconz:2.33.2-topology` (plugin REST compilé par la CI depuis `vzwingma/deCONZ-rest-plugin`),
