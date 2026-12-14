@@ -18,6 +18,8 @@ RUN mkdir -p /opt/domoticz/userdata/scripts/dzVents/generated_scripts
 COPY *.lua /opt/domoticz/dzvents-repo/
 COPY dzvents_sync.py /usr/local/bin/dzvents_sync
 RUN chmod +x /usr/local/bin/dzvents_sync
+# Lien dans le répertoire d'arrivée d'un shell root (/opt/domoticz) : `./dzvents_sync diff`
+RUN ln -s /usr/local/bin/dzvents_sync /opt/domoticz/dzvents_sync
 
 # Carte du réseau Zigbee : générateur lancé par Zigbee_map.lua, sortie dans www/templates (page Custom)
 RUN mkdir -p /opt/domoticz/zigbee-map
