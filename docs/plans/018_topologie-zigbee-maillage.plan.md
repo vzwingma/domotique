@@ -43,7 +43,7 @@ Constats de la revue : code **en lecture seule** (aucune écriture sur le résea
 |---|---|
 | Plugin compilé sur une base incompatible avec le cœur deCONZ | Branche `deploy` = `a844cd1` + 3 commits Topology ; image de base épinglée en `2.33.2` ; `deconz-lib` épinglé |
 | Architecture du Pi inconnue (arm64 ou armv7) : un runner arm64 sait rarement exécuter de l'armv7 | À confirmer (`uname -m` sur le Pi) ; sinon compilation sous QEMU (lente) |
-| Mise à jour de l'image deCONZ → plugin incompatible | Image épinglée ; montée de version = rebase de `deploy` sur le nouveau tag + rebuild, jamais `latest` |
+| Mise à jour de l'image deCONZ → plugin incompatible | Montée de version = PR du workflow `sync-upstream` du fork (rejeu des commits Topology sur la nouvelle release stable, validation humaine) + build planifié ; `latest` = notre image, retour arrière par tag versionné |
 | Coupure Zigbee pendant le test (un seul ConBee) | Test hors heures utiles ; retour arrière en relançant le conteneur d'origine |
 | Voisinage incomplet ou périmé | Âge du relevé affiché ; lien non observé en gris, jamais en alerte |
 | Licence | Fichiers sous BSD (en-tête dresden elektronik) : conserver les en-têtes et l'auteur des commits (`git cherry-pick`) |
@@ -68,7 +68,7 @@ Constats de la revue : code **en lecture seule** (aucune écriture sur le résea
 ### Phase 2 — Exposition, alerte et déploiement — 📝 À faire
 - **T2.1 ✅ (🔵 DEVon)** Seconde page *Custom* `ZigbeeMapTechnique` (même mécanisme que `Zigbee_map.lua`, vue technique) ; la vue normale reste inchangée.
 - **T2.2 ✅ (🔵 DEVon)** Seuil de LQI bas (à calibrer sur le relevé) : « lien faible » en **warning** dans `Zigbee_health.lua` (3e appel `/topology`, facultatif ; règle validée 👤 le 2026-12-14 : un appareil est signalé si son **meilleur** lien, dans les deux sens, est sous LQI 100 ; un lien faible isolé n'alerte pas), sans toucher aux règles existantes.
-- **T2.3 (🔵 DEVon)** Déploiement : `_docker/envs/pi/domotique-compose.yml` passe à `vzwingmadomatic/deconz:2.33.2-topology` (sans `latest`). Sans `/topology`, la carte par pièce continue de fonctionner.
+- **T2.3 (🔵 DEVon)** Déploiement : `_docker/envs/pi/domotique-compose.yml` passe à `vzwingmadomatic/deconz:latest` (notre image ; tag versionné `X.Y.Z-topology` pour le retour arrière). Sans `/topology`, la carte par pièce continue de fonctionner.
 **👤 Gate #2 bis :** validation sur instance.
 
 ### Phase 3 — Tests · Phase 4 — Documentation — 📝 À faire
