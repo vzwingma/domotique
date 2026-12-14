@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/017_supervision-zigbee-cartographie.plan.md`
 **Date de création :** 2026-12-11
-**Statut :** 🚧 EN COURS (Gates #0 et #1 validés ; Phase 0 : script de relevé prêt, à lancer sur l'instance)
+**Statut :** ✅ Complété (2026-12-14) — supervision de la santé Zigbee validée en production ; carte par pièce (page Custom Domoticz) validée sur l'instance. La topologie maillée (scénario B) est reprise dans le plan 018.
 **Objectif Prioritaire :** MEDIUM
 **ADR associé :** `docs/adr/014-supervision-zigbee-cartographie.md` — `Proposée` (à passer `Acceptée` au Gate #0)
 **Plan précédent :** [016 — Synchronisation des scripts dzVents](./016_synchronisation-scripts-dzvents.plan.md)

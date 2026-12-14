@@ -1,6 +1,6 @@
 # Plan 016 — Synchronisation des scripts dzVents (dépôt ↔ éditeur Domoticz)
 
-**Statut :** COMPLÉTÉ (en attente de validation sur instance réelle)
+**Statut :** COMPLÉTÉ (validé sur instance réelle le 2026-12-07)
 **ADR :** [013](../adr/013-synchronisation-scripts-dzvents-api-evenements.md)
 
 ## Objectif
