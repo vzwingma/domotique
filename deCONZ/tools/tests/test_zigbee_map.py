@@ -138,6 +138,14 @@ class CarteTest(unittest.TestCase):
         self.assertIn("LQI 40", page)                          # lien faible annoté
         self.assertIn("-.->", zm.aretes_mermaid(noeuds, aretes))
 
+    def test_surbrillance_css_pur(self):
+        _, pieces = self.carte()
+        noeuds, aretes = zm.construire_graphe(pieces, self.topologie())
+        page = zm.vers_html_technique(noeuds, aretes, "t")
+        self.assertIn(".zmaillage:has(", page)
+        self.assertIn('id="zn0"', page)
+        self.assertNotIn("<script", page)
+
     def test_main_ecrit_technique(self):
         import json
         with tempfile.TemporaryDirectory() as d:

@@ -170,6 +170,8 @@ Avec l'image `vzwingmadomatic/deconz:2.33.2-topology` (plugin REST compilé par 
 `zigbee_map.py` reçoit `--topologie <fichier>`, il produit en plus la vue technique : SVG statique (sans script), pièces en
 cadres pointillés, trait épais = lien parent → enfant, trait fin = voisinage, épaisseur selon le LQI, **orange avec le LQI
 affiché sous le seuil de 100**, appareils absents du maillage (par exemple lumières coupées au mur) en pointillé.
+Un appui sur un appareil surligne ses liens (avec leur LQI) et ses voisins, le reste est estompé ; un appui ailleurs réinitialise
+(CSS pur `:has()` + focus, sans JavaScript, car Domoticz insère la page comme fragment).
 `Zigbee_map.lua` demande `/topology` en plus (facultatif : sans l'endpoint, seule la vue par pièce est générée) et écrit
 `ZigbeeMapTechnique.html` (menu **Custom**). Aucune adresse IEEE dans les sorties.
 Les LQI sont mesurés par sens : une arête garde le meilleur des deux sens (`lqi_ab`/`lqi_ba`).

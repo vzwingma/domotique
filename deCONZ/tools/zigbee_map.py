@@ -397,18 +397,45 @@ def disposer(noeuds):
     return positions, cadres, (largeur, max(hauteurs) + marge)
 
 
+def css_surbrillance(indices, aretes):
+    """CSS pur (sans script) : toucher un appareil (focus) surligne ses liens et ses voisins, estompe le reste."""
+    voisins = {i: {i} for i in indices.values()}
+    for ar in aretes:
+        ia, ib = indices[ar["a"]], indices[ar["b"]]
+        voisins[ia].add(ib)
+        voisins[ib].add(ia)
+    regles = [
+        ".zmaillage .n{cursor:pointer;outline:none}",
+        ".zmaillage .n:focus rect{stroke-width:4}",
+        ".zmaillage .lb:not(.faible){opacity:0}",
+        ".zmaillage:has(.n:focus) .l{stroke-opacity:.06}",
+        ".zmaillage:has(.n:focus) .n{opacity:.3}",
+        ".zmaillage:has(.n:focus) .lb.faible{opacity:.15}",
+    ]
+    for i, vois in sorted(voisins.items()):
+        f = f".zmaillage:has(#zn{i}:focus)"
+        regles.append(f"{f} .e{i}{{stroke-opacity:1}}")
+        regles.append(f"{f} .lb.e{i}{{opacity:1}}")
+        regles.append(f"{f} :is({','.join(f'#zn{j}' for j in sorted(vois))}){{opacity:1}}")
+    return "".join(regles)
+
+
 def vers_svg(noeuds, aretes, horodatage):
-    """SVG statique (sans script) : pièces en pointillé, liens épais = LQI élevé, orange = lien faible."""
+    """SVG sans script : pièces en pointillé, liens épais = LQI élevé, orange = lien faible ;
+    toucher un appareil surligne ses liens (CSS :focus / :has)."""
     e = html.escape
     positions, cadres, (largeur, hauteur) = disposer(noeuds)
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largeur:.0f} {hauteur:.0f}" '
-           f'width="100%" role="img" aria-label="Maillage Zigbee">']
+    indices = {nid: i for i, nid in enumerate(sorted(positions))}
+    out = [f'<svg class="zmaillage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largeur:.0f} {hauteur:.0f}" '
+           f'width="100%" role="img" aria-label="Maillage Zigbee"><style>{css_surbrillance(indices, aretes)}</style>']
     for nom, x, y, l, h in cadres:
         out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{l:.0f}" height="{h:.0f}" rx="10" fill="none" '
                    f'stroke="#757575" stroke-width="1.5" stroke-dasharray="6 5"/>'
                    f'<text x="{x + 12:.0f}" y="{y + 20:.0f}" fill="#e0e0e0" font-size="14" font-weight="bold">{e(nom)}</text>')
+    etiquettes = []
     for i, ar in enumerate(aretes):
         (x1, y1), (x2, y2) = positions[ar["a"]], positions[ar["b"]]
+        classes = f'e{indices[ar["a"]]} e{indices[ar["b"]]}'
         couleur = "#ffb74d" if ar["faible"] else "#64b5f6"
         # hiérarchie visuelle : parent -> enfant (arbre) en trait épais ; voisins (maillage) en trait fin,
         # l'épaisseur suit le LQI dans chaque catégorie
@@ -425,13 +452,14 @@ def vers_svg(noeuds, aretes, horodatage):
         dx, dy = x2 - x1, y2 - y1
         decal = 0.14 * (1 if i % 2 else -1)
         cx, cy = mx - dy * decal, my + dx * decal
-        out.append(f'<path d="M{x1:.0f},{y1:.0f} Q{cx:.0f},{cy:.0f} {x2:.0f},{y2:.0f}" fill="none" stroke="{couleur}" '
-                   f'stroke-width="{epaisseur:.1f}" stroke-opacity="{opacite}" stroke-linecap="round">'
+        out.append(f'<path class="l {classes}" d="M{x1:.0f},{y1:.0f} Q{cx:.0f},{cy:.0f} {x2:.0f},{y2:.0f}" fill="none" '
+                   f'stroke="{couleur}" stroke-width="{epaisseur:.1f}" stroke-opacity="{opacite}" stroke-linecap="round">'
                    f'<title>{e(titre)}</title></path>')
-        if ar["faible"]:
-            lx, ly = (x1 + 2 * cx + x2) / 4, (y1 + 2 * cy + y2) / 4
-            out.append(f'<text x="{lx:.0f}" y="{ly - 5:.0f}" fill="#ffb74d" font-size="12" text-anchor="middle" '
-                       f'font-weight="bold" stroke="#121212" stroke-width="3" paint-order="stroke">LQI {ar["lqi"]}</text>')
+        # étiquette LQI au milieu de la courbe : toujours visible si lien faible, sinon à la sélection
+        lx, ly = (x1 + 2 * cx + x2) / 4, (y1 + 2 * cy + y2) / 4
+        etiquettes.append(f'<text class="lb {classes}{" faible" if ar["faible"] else ""}" x="{lx:.0f}" y="{ly - 5:.0f}" '
+                          f'fill="{couleur}" font-size="12" text-anchor="middle" font-weight="bold" stroke="#121212" '
+                          f'stroke-width="3" paint-order="stroke">LQI {ar["lqi"]}</text>')
     for nid, n in noeuds.items():
         if nid not in positions:
             continue
@@ -442,10 +470,12 @@ def vers_svg(noeuds, aretes, horodatage):
         fond = "#0d47a1" if n["role"] == "coordinateur" else "#262626"
         rx = 18 if n["role"] == "capteur" else 6
         sous = n["texte"] if n["observe"] or n["role"] == "coordinateur" else "non observé dans le maillage"
-        out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{LARGEUR_NOEUD}" height="{HAUTEUR_NOEUD}" rx="{rx}" '
+        out.append(f'<g class="n" id="zn{indices[nid]}" tabindex="0">'
+                   f'<rect x="{x:.0f}" y="{y:.0f}" width="{LARGEUR_NOEUD}" height="{HAUTEUR_NOEUD}" rx="{rx}" '
                    f'fill="{fond}" stroke="{couleur}" stroke-width="2"{trait}/>'
                    f'<text x="{x + 12:.0f}" y="{y + 18:.0f}" fill="#fff" font-size="13" font-weight="bold">{e(n["label"])}</text>'
-                   f'<text x="{x + 12:.0f}" y="{y + 35:.0f}" fill="#bdbdbd" font-size="11">{e(sous[:52])}</text>')
+                   f'<text x="{x + 12:.0f}" y="{y + 35:.0f}" fill="#bdbdbd" font-size="11">{e(sous[:52])}</text></g>')
+    out.extend(etiquettes)   # au-dessus des noeuds, lisibles
     out.append("</svg>")
     return "".join(out)
 
@@ -461,7 +491,8 @@ def vers_html_technique(noeuds, aretes, horodatage, fragment=False):
               f'{len(mal_connectes)} appareil(s) sans bon lien</div>')
     legende = ('<div class="barre"><span class="leg"><i class="pt" style="background:#64b5f6"></i>lien (épaisseur = LQI)</span>'
                '<span class="leg"><i class="pt" style="background:#ffb74d"></i>lien faible</span>'
-               '<span class="leg">trait épais = parent → enfant, trait fin = voisins · cadre pointillé = pièce · appareil en pointillé = non observé</span><span class="leg">forme : angles droits = routeur (alimenté, relaie le réseau) · bords arrondis = capteur sur batterie</span></div>')
+               '<span class="leg">trait épais = parent → enfant, trait fin = voisins · cadre pointillé = pièce · appareil en pointillé = non observé</span><span class="leg">forme : angles droits = routeur (alimenté, relaie le réseau) · bords arrondis = capteur sur batterie</span>'
+               '<span class="leg"><b>Touchez un appareil</b> pour surligner ses liens et ses voisins (touchez ailleurs pour réinitialiser)</span></div>')
     contenu = ('<div class="zmap"><h1>Maillage Zigbee</h1>' + resume + legende + vers_svg(noeuds, aretes, horodatage)
                + f'<h2>Liens faibles</h2><ul>{items}</ul></div><style>{CSS}</style>')
     if fragment:
