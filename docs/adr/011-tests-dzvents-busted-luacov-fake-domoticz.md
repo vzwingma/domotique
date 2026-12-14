@@ -153,7 +153,7 @@ Précisions (validées par 👤 au Gate #1) :
 - **Écart `uuid()` corrigé en Phase 2b** (`helpers.uuid()` renvoie désormais un UUID v4 conforme) : plus de dette sur ce point ; le test vérifie la forme v4 et l'unicité.
 
 ### Neutres
-- Documentation et instructions de rôle mises à jour en Phase 3 (`domoticz/tests/README.md`, `domoticz/README.md`, `README.md`, `qa.instructions.md`, `dev.instructions.md`, `copilot-instructions.md`, section « Validation attendue »). `docs/ARCHITECTURE.md` : correction ponctuelle (timers de `JoursFeries_API.lua`, helpers `uuid`, `getPresenceDomicile`, `getModeDomicile`), sans section dédiée aux tests.
+- Documentation et instructions de rôle mises à jour en Phase 3 (`domoticz/tests/README.md`, `domoticz/README.md`, `README.md`, `qa.instructions.md`, `dev.instructions.md`, `.claude/REGLES_PROJET.md`, section « Validation attendue »). `docs/ARCHITECTURE.md` : correction ponctuelle (timers de `JoursFeries_API.lua`, helpers `uuid`, `getPresenceDomicile`, `getModeDomicile`), sans section dédiée aux tests.
 - Cet ADR **complète** l'[ADR 009](009-visibilite-tests-couverture-par-composant.md) (renvoi « Suite : ADR 011 » ajouté en Phase 3) et s'appuiera sur l'[ADR 010](010-seuils-couverture-tydom-bridge-ratchet-jest.md) pour le futur cliquet.
 - **Un plan ultérieur** couvrira les flux critiques (présence, rappels Tydom, cascades de groupes, scènes) puis le cliquet sur les lignes.
 
@@ -170,7 +170,7 @@ Voir le plan d'action [`docs/plans/014_socle-tests-dzvents.plan.md`](../plans/01
   - `domoticz/tests/spec/*_spec.lua` ;
   - `.github/workflows/build-domoticz.yml` (job `test-dzvents`, `needs` de `build-push-domoticz`) ;
   - `.gitignore` (`domoticz/tests/coverage/`, `luacov.*.out`) ;
-  - documentation : `domoticz/tests/README.md`, `domoticz/README.md`, `README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`, `.github/copilot-instructions.md`.
+  - documentation : `domoticz/tests/README.md`, `domoticz/README.md`, `README.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/skills/conventions-qa/SKILL.md`, `.claude/REGLES_PROJET.md`.
 - **Tâches de suivi** :
   - 🔵 DEVon — Phase 1 (T1.x) : configurations busted et luacov, chargeur isolé + faux `domoticz`, spec témoin, script de résumé, job `test-dzvents`, `.gitignore` ; versions busted et luacov épinglées à un seul endroit (variables d'environnement du job) ; `git diff -- domoticz/scripts/dzVents` vide ; Phase 2b (T2b.x) : corrections de production décidées au Gate #3 ;
   - 🟢 QALvin — Phase 2 (T2.x) : contrôle de forme des 32 scripts, helpers de `global_data.lua`, `Device_Label_Scene_Phase.lua`, `Health_check_dzVents.lua`, non-régression DEV-1 ; tests sans horloge réelle ni réseau, aléatoire initialisé de façon fixe, effets vérifiés plutôt que le texte des logs ; mesure de couverture consignée, sans seuil ;

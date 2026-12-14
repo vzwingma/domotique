@@ -3,7 +3,7 @@
 Cet index contient uniquement la liste des plans et leur **statut global**.
 
 > Les détails des phases restent dans les fichiers `*.plan.md` et les rapports `*_reports/`.
-> Guide de référence : [`.github/PLANS.md`](../../.github/PLANS.md)
+> Guide de référence : [`.claude/PLANS.md`](../../.claude/PLANS.md)
 
 ## Plans planifiés / en cours
 

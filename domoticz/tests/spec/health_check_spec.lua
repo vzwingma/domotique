@@ -10,7 +10,7 @@ local support = require('spec_support')
 
 local SCRIPT = 'Health_check_dzVents'
 
--- Seuils du script (en minutes) : réf. .github/copilot-instructions.md (Phase < 25h, Freebox < 10 min,
+-- Seuils du script (en minutes) : réf. .claude/REGLES_PROJET.md (Phase < 25h, Freebox < 10 min,
 -- Tydom < 90 min, Linky 36h) — le script utilise `>` : la valeur du seuil elle-même est nominale.
 local PHASE_MAX, FREEBOX_MAX, TYDOM_MAX, LINKY_MAX = 25 * 60, 10, 90, 36 * 60
 

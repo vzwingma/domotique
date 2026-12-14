@@ -221,8 +221,8 @@
 **Statut :** ✅ DONE
 
 **Fichiers Mis à Jour :**
-- `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 3 marquée ✅, livraisons détaillées, vigilances et instruction finale ; backlog item 3 barré
-- `.github/tasks/todo/ORCHESTRATION_dzVents.md` — DEV-3 marqué ✅, livrables corrigés (pas de retry dans le handler, délégué aux appelants), définition de terminé mise à jour
+- `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 3 marquée ✅, livraisons détaillées, vigilances et instruction finale ; backlog item 3 barré
+- `docs/plans/archive/ORCHESTRATION_dzVents.md` — DEV-3 marqué ✅, livrables corrigés (pas de retry dans le handler, délégué aux appelants), définition de terminé mise à jour
 - `docs/Orchestration.md` — Section "Observabilité" enrichie avec `global_HTTP_response.lua` (httpErrorClass, consecutiveErrors, X-CorrId) ; 3 règles HTTP ajoutées dans "Règles de non-régression"
 - `README.md` — Aucun changement (pas de section exploitation dzVents/HTTP)
 

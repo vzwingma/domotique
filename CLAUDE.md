@@ -1,10 +1,10 @@
 # CLAUDE.md — domotique
 
-Les règles du dépôt sont dans les instructions Copilot, chargées ici :
+Les règles du dépôt sont dans `.claude/REGLES_PROJET.md`, chargé ici :
 
-@.github/copilot-instructions.md
+@.claude/REGLES_PROJET.md
 
-Consignes par rôle : `.github/instructions/*.instructions.md` (dev, qa, doc, architect, orchestrator).
+Consignes par rôle : skills `.claude/skills/conventions-{orchestrator,architect,dev,qa,doc}/SKILL.md` ; contexte harnais : `.claude/CLAUDE.md`.
 
 ## Vérification qualité SonarCloud (avant PR)
 

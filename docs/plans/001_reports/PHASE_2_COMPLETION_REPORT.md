@@ -32,7 +32,7 @@
 **Statut :** ✅ DONE
 
 **Fichiers modifiés :**
-- `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 2 documentée ; phases valides et fallback explicités ; vigilance sur `'Inconnue'`
+- `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 2 documentée ; phases valides et fallback explicités ; vigilance sur `'Inconnue'`
 
 **Critères d'acceptation validés :**
 - ✅ Phases valides et fallback `'Inconnue'` documentés

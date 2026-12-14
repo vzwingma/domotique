@@ -1,6 +1,6 @@
-# Instructions Copilot — domotique
+# Règles du projet domotique
 
-Ces instructions s'appliquent en priorite quand vous travaillez dans domoticz/scripts/dzVents. Le depot automatise un systeme residentiel via Domoticz/dzVents, bridges HTTP Tydom et Freebox, deCONZ et Docker Compose.
+Ces règles s'appliquent en priorité dans domoticz/scripts/dzVents. Le dépôt automatise un système résidentiel via Domoticz/dzVents, bridges HTTP Tydom et Freebox, deCONZ et Docker Compose.
 
 ## Mode de communication
 
@@ -15,12 +15,7 @@ Le workflow multi-agents est orchestre par MAINa et comporte des gates humains o
 - DOCly : documentation apres validation des tests, sauf redaction ADR autorisee entre Gate #0 et #1
 - MAINa : cadrage, plan persistant, delegations et gates #0 a #4
 
-Les fichiers de specificites projet sont:
-- .github/instructions/orchestrator.instructions.md
-- .github/instructions/architect.instructions.md
-- .github/instructions/dev.instructions.md
-- .github/instructions/qa.instructions.md
-- .github/instructions/doc.instructions.md
+Specificites projet par role : skills `.claude/skills/conventions-{orchestrator,architect,dev,qa,doc}/SKILL.md`.
 
 Les sous-agents ne s'adressent pas directement a l'humain : ils rendent un bloc `handoff` a MAINa, qui presente preuves, questions et risques au gate.
 
@@ -32,12 +27,12 @@ Toute initiative architecturale ou infrastructure (nouvelle fonctionnalite, migr
 3. Une mise a jour de l'index `docs/plans/README.md`
 
 Ces livrables sont crees dans le meme lot que l'implementation, pas apres coup.
-Les gates suivent `.github/skills/gate-protocol/SKILL.md`; ne jamais passer a la phase suivante sans decision explicite `GO`.
+Les gates suivent `le skill `gate-protocol` du plugin vzw-agents`; ne jamais passer a la phase suivante sans decision explicite `GO`.
 
 ## Sources de verite
 
 - Lire docs/RETROCONCEPTION_dzVents.md avant toute evolution de comportement.
-- Lire .github/tasks/todo/PLAN_ACTIONS_dzVents.md avant toute proposition de refactoring/roadmap.
+- Lire docs/plans/archive/PLAN_ACTIONS_dzVents.md avant toute proposition de refactoring/roadmap.
 - Lire domoticz/scripts/dzVents/global_data.lua avant toute modification dzVents.
 - TYDOM_DEVICES dans global_data.lua est l'unique source de verite des IDs Tydom.
 - Config_check.lua est la liste de prerequis Domoticz (devices, groupes, scenes, variables).
@@ -64,7 +59,7 @@ Regles de coherence:
 - La restauration au boot est geree par Device_Label_Scene_Phase.lua.
 - Preserver la propagation uuid et la correlaton des logs de bout en bout.
 
-Les plans et rapports sont dans `docs/plans/`; le guide reste `.github/PLANS.md`. Les modeles generiques de plan, rapport, handoff, ADR et architecture restent dans leurs repertoires `templates/`.
+Les plans et rapports sont dans `docs/plans/`; le guide reste `.claude/PLANS.md`. Les modeles generiques de plan, rapport, handoff, ADR et architecture restent dans leurs repertoires `templates/`.
 
 ## Priorites de travail
 

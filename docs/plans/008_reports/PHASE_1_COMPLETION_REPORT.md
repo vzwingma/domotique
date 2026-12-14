@@ -15,8 +15,8 @@
 **Statut :** ✅ DONE
 
 **Fichiers créés / modifiés :**
-- `.github/copilot-instructions.md` et `.github/instructions/*.instructions.md` — consignes projet fusionnées; règles dzVents conservées.
-- `.github/agents/*.agent.md`, `.github/agents/README.md`, `.github/README.md`, `.github/PLANS.md`, skills et prompts — références alignées sur les consignes actives.
+- `.claude/REGLES_PROJET.md` et `.claude/skills/conventions-*/SKILL.md` — consignes projet fusionnées; règles dzVents conservées.
+- `.github/agents/*.agent.md`, `.github/agents/README.md`, `.github/README.md`, `.claude/PLANS.md`, skills et prompts — références alignées sur les consignes actives.
 - Modèles de consignes projet `.template.md` supprimés après fusion.
 - `docs/ARCHITECTURE.template.md` conservé comme modèle générique; le contexte Domoticz reste dans `docs/ARCHITECTURE.md`.
 

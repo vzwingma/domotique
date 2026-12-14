@@ -14,11 +14,11 @@
 - ajout de fonctionnalités métier non liées à la stabilisation.
 
 **Sources consolidées :**
-- `.github/tasks/todo/PLAN_ACTIONS_dzVents.md`
-- `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
-- `.github/tasks/todo/ORCHESTRATION_dzVents.md`
-- `.github/tasks/todo/RETROCONCEPTION_dzVents.md` *(référence demandée, fichier non présent dans le dépôt au moment de la rétro-doc)*
-- `.github/instructions/doc.instructions.md`
+- `docs/plans/archive/PLAN_ACTIONS_dzVents.md`
+- `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
+- `docs/plans/archive/ORCHESTRATION_dzVents.md`
+- `docs/plans/archive/RETROCONCEPTION_dzVents.md` *(référence demandée, fichier non présent dans le dépôt au moment de la rétro-doc)*
+- `.claude/skills/conventions-doc/SKILL.md`
 
 ---
 
@@ -69,8 +69,8 @@ Statut global du plan : **Complété (tous les lots clos, documentation finalis�
 - **Agent :** DOCly
 - **Action :** documenter corrections et règles de vigilance DEV-1
 - **Fichiers ciblés :**
-  - `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
-  - `.github/tasks/todo/ORCHESTRATION_dzVents.md`
+  - `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
+  - `docs/plans/archive/ORCHESTRATION_dzVents.md`
 - **Critères d’acceptation :**
   - règles anti-réintroduction explicites ;
   - cohérence doc/code.
@@ -103,7 +103,7 @@ Statut global du plan : **Complété (tous les lots clos, documentation finalis�
 - **Agent :** DOCly
 - **Action :** consigner machine d’état implicite de `scenePhase`
 - **Fichiers ciblés :**
-  - `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
+  - `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
 - **Critères d’acceptation :**
   - phases valides et fallback documentés ;
   - vigilance sur `'Inconnue'` explicite.
@@ -116,8 +116,8 @@ Statut global du plan : **Complété (tous les lots clos, documentation finalis�
 - **Agent :** ARCos
 - **Action :** valider le cadrage final DEV-3 (idempotence, retry, backoff, sécurité shell)
 - **Fichiers ciblés :**
-  - `.github/tasks/todo/PLAN_ACTIONS_dzVents.md`
-  - `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
+  - `docs/plans/archive/PLAN_ACTIONS_dzVents.md`
+  - `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
 - **Critères d’acceptation :**
   - stratégie retry bornée ;
   - distinction explicite idempotent/non-idempotent ;
@@ -158,8 +158,8 @@ Statut global du plan : **Complété (tous les lots clos, documentation finalis�
 - **Agent :** DOCly
 - **Action :** finaliser la documentation post DEV-3
 - **Fichiers ciblés :**
-  - `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
-  - `.github/tasks/todo/ORCHESTRATION_dzVents.md`
+  - `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
+  - `docs/plans/archive/ORCHESTRATION_dzVents.md`
   - `README.md` (si impacts d’exploitation visibles utilisateur/dev)
 - **Critères d’acceptation :**
   - conventions HTTP et erreurs documentées ;
@@ -203,7 +203,7 @@ Statut global du plan : **Complété (tous les lots clos, documentation finalis�
 - **Agent :** DOCly
 - **Action :** documenter configuration centralisée et procédure matérielle
 - **Fichiers ciblés :**
-  - `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
+  - `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
 - **Critères d’acceptation :**
   - procédure de remplacement équipement tracée ;
   - règle “pas d’ID en dur” explicite.
@@ -246,8 +246,8 @@ Statut global du plan : **Complété (tous les lots clos, documentation finalis�
 - **Agent :** DOCly
 - **Action :** documenter convention de logs et supervision
 - **Fichiers ciblés :**
-  - `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md`
-  - `.github/tasks/todo/ORCHESTRATION_dzVents.md`
+  - `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md`
+  - `docs/plans/archive/ORCHESTRATION_dzVents.md`
 - **Critères d’acceptation :**
   - format logs normalisé décrit ;
   - règles de maintenance health check précisées.

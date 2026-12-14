@@ -14,10 +14,10 @@
 
 Ce plan est conçu pour être exécuté **sans le contexte de la session qui l'a créé**. Procédure pour ⚫ MAINa :
 
-1. Lire, dans cet ordre : ce plan ; l'annexe [`ANALYSE_ARCOS.md`](./010_reports/ANALYSE_ARCOS.md) ; `.github/copilot-instructions.md` ; `docs/ARCHITECTURE.md` § 5.4 ; `DomoticzLinky/docs/RETROCONCEPTION.md` (§ 13 Sécurité, § 14 Dette) ; `domoticz/scripts/dzVents/global_data.lua`, `Health_check_dzVents.lua`, `Config_check.lua`.
+1. Lire, dans cet ordre : ce plan ; l'annexe [`ANALYSE_ARCOS.md`](./010_reports/ANALYSE_ARCOS.md) ; `.claude/REGLES_PROJET.md` ; `docs/ARCHITECTURE.md` § 5.4 ; `DomoticzLinky/docs/RETROCONCEPTION.md` (§ 13 Sécurité, § 14 Dette) ; `domoticz/scripts/dzVents/global_data.lua`, `Health_check_dzVents.lua`, `Config_check.lua`.
 2. Vérifier l'**état réel** (section « État initial » ci-dessous) avec les commandes indiquées ; si un SHA, une PR ou un numéro de ligne a changé, le noter dans le journal des gates et réajuster (les numéros de ligne de `plugin.py` de l'annexe valent pour v2.6.1).
 3. Tenir le **Gate #0** : présenter au 👤 les 14 décisions (section « Décisions Gate #0 ») et les questions Q1-Q6 ; consigner les réponses dans le journal.
-4. Dérouler ensuite les phases dans l'ordre, chaque gate selon `.github/skills/gate-protocol/SKILL.md` (preuves, `GO / AJUSTER / STOP`, journal). Rapports de phase dans `docs/plans/010_reports/PHASE_<N>_COMPLETION_REPORT.md` (modèle : `.github/skills/plan-phase-execution/templates/phase-report.template.md`).
+4. Dérouler ensuite les phases dans l'ordre, chaque gate selon `skill `gate-protocol` du plugin vzw-agents` (preuves, `GO / AJUSTER / STOP`, journal). Rapports de phase dans `docs/plans/010_reports/PHASE_<N>_COMPLETION_REPORT.md` (modèle : `skill `plan-phase-execution` du plugin vzw-agents (modèle `phase-report.template.md`)`).
 5. Si une décision Gate #0 diffère de la recommandation, adapter les tâches concernées **avant** Gate #1 (le plan ajusté est ce qui est validé au Gate #1).
 
 ---
@@ -77,7 +77,7 @@ Résultats mesurables : voir « Critères de succès globaux ».
 
 ### Sources et non-régression (dzVents — phase 2)
 
-- Lire `docs/RETROCONCEPTION_dzVents.md` avant évolution de comportement et `.github/tasks/todo/PLAN_ACTIONS_dzVents.md` avant roadmap/refactor.
+- Lire `docs/RETROCONCEPTION_dzVents.md` avant évolution de comportement et `docs/plans/archive/PLAN_ACTIONS_dzVents.md` avant roadmap/refactor.
 - `global_data.lua` source de vérité (constantes `DEVICE_*`, helpers) ; toute dépendance Domoticz critique dans `Config_check.lua`.
 - Préserver marker `[HEALTH CHECK]`, propagation `uuid`, `tostring()` sur valeurs potentiellement nil, `pcall` par indicateur, niveaux `LOG_DEBUG/INFO/ERROR`.
 - **Aucun PRM (14 chiffres) dans le dépôt ni dans les logs/rapports** : journaliser l'`idx` du device.
@@ -85,7 +85,7 @@ Résultats mesurables : voir « Critères de succès globaux ».
 ### Contraintes transverses
 
 - Pas de modification des **clés ni du format de persistance** du plugin (`setConfigItem`/`getConfigItem`) : le retour arrière au pin v2.6.1 doit rester sûr.
-- Lots séparés par dépôt et par nature (CI / dzVents / plugin) : une PR par lot (cf. `copilot-instructions` « À éviter »).
+- Lots séparés par dépôt et par nature (CI / dzVents / plugin) : une PR par lot (cf. `.claude/REGLES_PROJET.md` « A eviter »).
 - Merges de PR, tag `v2.7.0` et release GitHub : réalisés par 👤 (sauf décision contraire Q6).
 - Ne jamais recopier une sortie contenant un PRM ou un token dans un fichier versionné.
 
@@ -229,7 +229,7 @@ Résultats mesurables : voir « Critères de succès globaux ».
 
 #### T2.3 - Documenter S4
 - **Agent :** 🟣 DOCly (après Gate P2-#3)
-- **Fichier(s) (annexe § 4.4) :** `domoticz/README.md` (5 → 6 indicateurs, 2 endroits) ; `docs/ARCHITECTURE.md` § 5.4 (retirer « aucun script dzVents ne les référence » / « aucune supervision ») et § 6.2 (ligne 6) ; `docs/RETROCONCEPTION_dzVents.md` (l. ~40 « quatre » **déjà faux** → « six » + points 5 et 6 ; tableaux ~l. 106 et ~l. 437 ; section `Config_check`) ; `.github/copilot-instructions.md` § DEV-5 (6 indicateurs + seuil Linky) ; `.github/instructions/qa.instructions.md` (seuils Health check) ; fork `docs/RETROCONCEPTION.md` § 15 (supervision livrée — commit fork séparé ou phase 4).
+- **Fichier(s) (annexe § 4.4) :** `domoticz/README.md` (5 → 6 indicateurs, 2 endroits) ; `docs/ARCHITECTURE.md` § 5.4 (retirer « aucun script dzVents ne les référence » / « aucune supervision ») et § 6.2 (ligne 6) ; `docs/RETROCONCEPTION_dzVents.md` (l. ~40 « quatre » **déjà faux** → « six » + points 5 et 6 ; tableaux ~l. 106 et ~l. 437 ; section `Config_check`) ; `.claude/REGLES_PROJET.md` § DEV-5 (6 indicateurs + seuil Linky) ; `.claude/skills/conventions-qa/SKILL.md` (seuils Health check) ; fork `docs/RETROCONCEPTION.md` § 15 (supervision livrée — commit fork séparé ou phase 4).
 - **Acceptation :** `rg -n "5 indicateurs|cinq indicateurs|quatre indicateurs" README.md docs domoticz .github` → 0.
 
 ### Phase 3 — S3 + S2 : correctifs du plugin (fork, branche `fix/v2.7.0`) — ✅ Complétée (fork#3, T3.6 `client_secret` inclus)
@@ -410,7 +410,7 @@ D6 `except:` nus restants · D11 historique plafonné à 35 j (sans effet tant q
 | P2-#2 | 2026-11-25 | Validation code phase 2 (T2.1) | ✅ GO | 3 fichiers Lua (+52) ; `rg` préfixe → 3 fichiers ; 0 nombre à 14 chiffres dans le diff ; `luaparse` OK ×3 (`luac` absent) ; code-review : 0 finding ; préfixe `'Linky'` sans espace |
 | P2-#3 | 2026-11-25 | Validation tests phase 2 (T2.2) | ✅ GO | Statique 19/19, simulation fengari 30/30, 6 mutations détectées ; runtime NAS (timer `every minute` temporaire) : chargement sans erreur, `Linky (idx 90) — OK (6 min)`. Seul indicateur dégradé = jours fériés vidés par le rechargement de `global_data.lua` (`globalData` réinitialisé → `JoursFeries Refresh` émis, comportement attendu, non lié). `Config_check` : déclaré OK par 👤 |
 | P3-#2 | 2026-11-25 | Validation code phase 3 (T3.1-T3.4) | ✅ GO (option A) | Harnais 42 verts + 45 `xfail` (CI fork run 45607810574 ✅) ; `plugin.py` +69/−20, `--runxfail` 87/87 ; code-review : 1 moyen préexistant (D17 `Debugging(1)`) → avertissement doc T4.1 + backlog ; D18 `setConfigItem/checksum` → backlog. Python 3.11 NAS non confirmé (CI 3.11 fait foi) ; post-gate : 👤 confirme Python **3.13.5** sur le NAS → CI fork en matrice 3.11 + 3.13 (T3.5) ; runtime NAS phase 2 confirmé OK par 👤 |
-| P2-#4 | 2026-11-25 | Validation docs phase 2 (T2.3) | ✅ GO | 5 docs (README dzVents, ARCHITECTURE § 5.4/6.1/6.2, RETROCONCEPTION_dzVents, copilot-instructions DEV-5, qa.instructions) ; `rg` 5/cinq/quatre indicateurs → 0 (docs vivantes) ; `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md` laissé (historique DEV-5) ; volet fork § 15 → T4.1 |
+| P2-#4 | 2026-11-25 | Validation docs phase 2 (T2.3) | ✅ GO | 5 docs (README dzVents, ARCHITECTURE § 5.4/6.1/6.2, RETROCONCEPTION_dzVents, copilot-instructions DEV-5, qa.instructions) ; `rg` 5/cinq/quatre indicateurs → 0 (docs vivantes) ; `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md` laissé (historique DEV-5) ; volet fork § 15 → T4.1 |
 | P3-#3 | 2026-11-25 | Validation tests phase 3 (T3.5) | ✅ GO | 0 `xfail` ; 88 tests verts sous 3.11.9/3.13.15/3.14.7 ; CI fork run 45611721347 matrice 3.11 + 3.13 ✅ ; 20/20 mutations non équivalentes détectées. 👤 : corriger **maintenant** `client_secret` non masqué (défense en profondeur, T3.6) avant T4.1 |
 | T3.6 | 2026-11-25 | Correctif `client_secret` (demande 👤 P3-#3) | ✅ | fork `aaf9e6e` : `SENSITIVE_KEYS` + 2 motifs ; +23 tests (111 verts) ; mutations détectées (22 échecs si retiré) ; CI run 45612874175 ✅ (3.11 + 3.13) |
 | P4-#4 | 2026-11-25 | Validation docs fork (T4.1) | ✅ GO | fork `b950888` : RETROCONCEPTION (§ 1/3/9.4/11-15), `CHANGELOG.md` 2.7.0, readme « Paramètres du plugin » + avertissements `/tmp` et D17 ; 0 « non épinglé », 0 PRM ajouté, liens externes ADR 007/ARCHITECTURE OK ; droits du fichier debug décrits comme `tempfile` par défaut (non vérifié NAS) ; pas de traduction EN. fork#3 passée *ready for review* |

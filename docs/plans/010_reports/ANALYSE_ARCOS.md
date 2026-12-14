@@ -479,8 +479,8 @@ Le déclencheur, les événements émis et le marqueur ne changent pas : `[HEALT
   - l. 40 « quatre indicateurs » est **déjà faux** (il y en a 5) : passer à « six » et ajouter les points 5 et 6 ;
   - lignes de tableau l. 106 et l. 437 ;
   - section `Config_check` : ajouter la vérification par préfixe.
-- `.github/copilot-instructions.md` § DEV-5 : liste des indicateurs → 6.
-- `.github/instructions/qa.instructions.md` l. 56 : ajouter le seuil Linky.
+- `.claude/REGLES_PROJET.md` § DEV-5 : liste des indicateurs → 6.
+- `.claude/skills/conventions-qa/SKILL.md` l. 56 : ajouter le seuil Linky.
 - Ces deux derniers fichiers relèvent du harnais : DOCly ou MAINa, selon les règles du harnais.
 - Rétrodoc du fork § 15 : « supervision » passe à livré.
 
@@ -586,7 +586,7 @@ Il n'existe pas de suite Lua ni de tooling dans le dépôt (aucune occurrence de
   - `ci/linky_fork_pin` : plan 010, index, ADR 007, S1 et sa documentation ;
   - `feat/health_linky` : S4 ;
   - `ci/linky_v2.6.2` : montée de version (ou la PR Renovate).
-  - Trois PR séparées, pour ne pas mélanger CI et dzVents (`copilot-instructions` § « À éviter »).
+  - Trois PR séparées, pour ne pas mélanger CI et dzVents (`.claude/REGLES_PROJET.md` § « A eviter »).
 - Fork, après le merge de #2 : `fix/v2.6.2` depuis `master`.
 
 **Prérequis :**

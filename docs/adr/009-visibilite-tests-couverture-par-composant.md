@@ -90,7 +90,7 @@ Précisions :
 
 Voir le plan d'action [`docs/plans/012_visibilite-tests-couverture.plan.md`](../plans/012_visibilite-tests-couverture.plan.md).
 
-- **Fichiers impactés** : `tydom-bridge/jest.config.js`, `tydom-bridge/package.json`, `.gitignore`, `.github/workflows/build-tydom.yml` ; documentation : `README.md`, `tydom-bridge/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`.
+- **Fichiers impactés** : `tydom-bridge/jest.config.js`, `tydom-bridge/package.json`, `.gitignore`, `.github/workflows/build-tydom.yml` ; documentation : `README.md`, `tydom-bridge/README.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/skills/conventions-qa/SKILL.md`.
 - **Tâches de suivi** :
   - 🔵 DEVon — configurer la couverture Jest (LCOV + JSON, sans HTML, sans seuil bloquant), le script de résumé et le workflow (résumé, artefact, transmission du LCOV à Sonar, `sonar.sources`, `sonar.tests`, exclusions) ;
   - 🟢 QALvin — vérifier les 33 tests, les taux mesurés et l'import SonarCloud ;

@@ -55,12 +55,12 @@ Les modèles génériques réutilisables de plan, rapport de phase, handoff, ADR
 
 ### Neutres
 
-- `.github/PLANS.md`, `docs/ARCHITECTURE.md`, les instructions d'agents et plusieurs skills/prompts doivent être alignés.
+- `.claude/PLANS.md`, `docs/ARCHITECTURE.md`, les instructions d'agents et plusieurs skills/prompts doivent être alignés.
 - Le contenu des consignes doit conserver les règles domotiques valides, notamment les invariants de scène, Tydom, groupes et logs.
 
 ## Mise en œuvre
 
-- **Fichiers impactés** : `.github/copilot-instructions.md`, `.github/instructions/`, `.github/agents/`, `.github/README.md`, `.github/PLANS.md`, `.github/skills/`, `.github/prompts/`, `docs/plans/`, `docs/adr/`, `docs/ARCHITECTURE.md`.
+- **Fichiers impactés** : `.claude/REGLES_PROJET.md`, `.claude/skills/conventions-*/`, `.github/agents/`, `.github/README.md`, `.claude/PLANS.md`, `skills du plugin vzw-agents`, `.github/prompts/`, `docs/plans/`, `docs/adr/`, `docs/ARCHITECTURE.md`.
 - **Tâches de suivi** : 🟣 DOCly — fusionner les consignes et déplacer les plans; 🟢 QALvin — vérifier les liens, chemins et règles préservées; 🟣 DOCly — corriger les constats et synchroniser la clôture.
 - **Date d'effet** : après validation du plan 008 au Gate #1.
 

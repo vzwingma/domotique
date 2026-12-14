@@ -103,7 +103,7 @@ Précisions :
 
 Voir le plan d'action [`docs/plans/013_couverture-seuils-tydom-bridge.plan.md`](../plans/013_couverture-seuils-tydom-bridge.plan.md).
 
-- **Fichiers impactés** : `tydom-bridge/tests/app.test.js`, `tydom-bridge/tests/lifecycle.test.js` (nouveau), `tydom-bridge/jest.config.js` ; documentation : `README.md`, `tydom-bridge/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`.
+- **Fichiers impactés** : `tydom-bridge/tests/app.test.js`, `tydom-bridge/tests/lifecycle.test.js` (nouveau), `tydom-bridge/jest.config.js` ; documentation : `README.md`, `tydom-bridge/README.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/skills/conventions-qa/SKILL.md`.
 - **Tâches de suivi** :
   - 🟢 QALvin — compléter les tests (`jest.isolateModules`, espions `process.exit`, listener `SIGTERM`, `lifecycle.test.js`, test `/reconnect`) sans modifier `app.js` ;
   - 🟢 QALvin — mesurer la couverture réelle après le lot de tests et confirmer les seuils (provisoires : 93 / 93 / 90 / 84) selon la règle de ratchet, sans descendre sous la base actuelle ; *fait : seuils retenus 93 / 93 / 93 / 84 (lignes / instructions / branches / fonctions)* ;

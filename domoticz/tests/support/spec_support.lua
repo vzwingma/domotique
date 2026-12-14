@@ -6,7 +6,7 @@
 --                         (version 4 et variante 8..b, plan 014 T2b.4 ; ADR 011, Q3 corrigée).
 --   * findUuid(text)    : première sous-chaîne de forme UUID v4 d'un texte (ou nil).
 --   * isValidTimer(s)   : validateur des formats `timer` dzVents acceptés (grammaire de la documentation
---                         dzVents ; rejette `at HH:MM on N/M` et `at HH:MM on N`, voir copilot-instructions.md).
+--                         dzVents ; rejette `at HH:MM on N/M` et `at HH:MM on N`, voir .claude/REGLES_PROJET.md).
 --   * readScript(name)  : contenu texte d'un script dzVents (garde statique).
 --   * logsAtLevel(dz, level) / anyLogContains(dz, text) : lecture des journaux enregistrés par le faux.
 

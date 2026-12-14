@@ -104,7 +104,7 @@ Option B : résumé GitHub Actions et artefact de couverture, puis transmission 
 
 #### T3.1 - Mettre à jour la documentation
 - **Agent :** 🟣 DOCly
-- **Fichier(s) :** `README.md`, `tydom-bridge/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`
+- **Fichier(s) :** `README.md`, `tydom-bridge/README.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/skills/conventions-qa/SKILL.md`
 - **Implémenter :** commande, emplacement des résultats, absence provisoire de seuil et limites.
 - **Acceptation :** liens vérifiés et périmètre explicite.
 

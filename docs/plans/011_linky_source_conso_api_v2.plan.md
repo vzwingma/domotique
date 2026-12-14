@@ -14,7 +14,7 @@
 
 1. Lire : ce plan ; l'ADR 008 ; `DomoticzLinky/docs/RETROCONCEPTION.md` (§ 2.2, 5, 6, 7, 13) ; `docs/ARCHITECTURE.md` § 5.4 ; ADR 007.
 2. Revérifier l'état initial ci-dessous ; noter tout écart dans le journal des gates.
-3. Dérouler les phases dans l'ordre ; chaque gate suit `.github/skills/gate-protocol/SKILL.md`. Rapports : `docs/plans/011_reports/PHASE_<N>_COMPLETION_REPORT.md`.
+3. Dérouler les phases dans l'ordre ; chaque gate suit `skill `gate-protocol` du plugin vzw-agents`. Rapports : `docs/plans/011_reports/PHASE_<N>_COMPLETION_REPORT.md`.
 
 ---
 

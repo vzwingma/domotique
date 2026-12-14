@@ -191,7 +191,7 @@ Les tests existants simulent `tydom-client`. Ils ne prouvent pas la compatibilit
 - **Scope :** consommateurs Tydom existants, sans modification Lua prévue.
 - **Travail :** lectures température/volets ; propagation `uuid`/`X-CorrId`, headers device/endpoint ; seulement après autorisation, une commande réversible par famille d'équipements utilisée puis lecture de réconciliation et restauration de l'état initial. Tester les routes POST selon leur contrat ; pas d'action physique sans présence humaine.
 - **Acceptation :** 0 régression de contrat, 0 commande doublée, groupes alignés dans les deux sens, aucune écriture directe de `scenePhase`, fréquence de polling inchangée et température fraîche avant le seuil de 90 min du health check.
-- **Prérequis conditionnel :** si un changement Lua devient nécessaire, arrêter l'extension du scope et obtenir accord après lecture de `global_data.lua` et des documents dzVents requis. La référence `.github/tasks/todo/RETROCONCEPTION_dzVents.md` n'est pas présente au chemin attendu dans cet état du dépôt.
+- **Prérequis conditionnel :** si un changement Lua devient nécessaire, arrêter l'extension du scope et obtenir accord après lecture de `global_data.lua` et des documents dzVents requis. La référence `docs/plans/archive/RETROCONCEPTION_dzVents.md` n'est pas présente au chemin attendu dans cet état du dépôt.
 
 **Critères de réussite :** suite entièrement verte, tests natifs et réels passants, aucune régression Domoticz.  
 **Gate humain #3 :** validation des résultats avant documentation et préparation de bascule.
@@ -205,7 +205,7 @@ La nouvelle plateforme est peut-être déjà utilisée en production. La bascule
 ### T4.1 - Livrer le dossier d'exploitation
 
 - **Agent :** DOCly.
-- **Fichiers :** [README image](../../_docker/build_tydom/README.md), [README bridge](../../tydom-bridge/README.md), [architecture](../ARCHITECTURE.md), [instructions](../../.github/copilot-instructions.md) si impactées, ADR décidé après gate #1, présent plan et [index](./README.md).
+- **Fichiers :** [README image](../../_docker/build_tydom/README.md), [README bridge](../../tydom-bridge/README.md), [architecture](../ARCHITECTURE.md), [instructions](../../.claude/REGLES_PROJET.md) si impactées, ADR décidé après gate #1, présent plan et [index](./README.md).
 - **Travail :** corriger les références obsolètes Node22/AMD64 et le contexte de build ; documenter plateformes réellement qualifiées, digests, réseau, secrets par référence, santé, séquence de bascule et rollback.
 - **Acceptation :** commandes adaptées au déploiement inventorié ; aucune compatibilité non testée annoncée ; ADR numéroté sans collision et décision approuvée reflétée.
 - **Gate humain #4 :** validation documentaire et autorisation explicite de la fenêtre de production. Initiative toujours ouverte tant que la vérification post-bascule n'est pas terminée.

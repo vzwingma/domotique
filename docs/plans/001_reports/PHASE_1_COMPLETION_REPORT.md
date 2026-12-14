@@ -35,8 +35,8 @@
 **Statut :** ✅ DONE
 
 **Fichiers modifiés :**
-- `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 1 documentée avec vigilances anti-réintroduction
-- `.github/tasks/todo/ORCHESTRATION_dzVents.md` — cohérence doc/code
+- `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 1 documentée avec vigilances anti-réintroduction
+- `docs/plans/archive/ORCHESTRATION_dzVents.md` — cohérence doc/code
 
 **Critères d'acceptation validés :**
 - ✅ Règles anti-réintroduction explicites dans `INSTRUCTIONS_TRAVAUX_dzVents.md`

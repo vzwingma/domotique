@@ -36,9 +36,9 @@
 **Statut :** ✅ DONE
 
 **Fichiers créés / modifiés :**
-- `.github/instructions/qa.instructions.md` — « Stratégie QA réelle » : suite busted (commandes, interdiction des tests sous `scripts/dzVents/`, `DZVENTS_SCRIPTS_DIR`, CI bloquante, couverture non additionnée)
-- `.github/instructions/dev.instructions.md` — « pas de suite unitaire dzVents » remplacé : commande busted, interdiction des tests sous `scripts/dzVents/`, suite verte requise, rédaction des specs = rôle 🟢 QALvin
-- `.github/copilot-instructions.md` — commande busted dans « Validation attendue » + sous-section « Tests dzVents »
+- `.claude/skills/conventions-qa/SKILL.md` — « Stratégie QA réelle » : suite busted (commandes, interdiction des tests sous `scripts/dzVents/`, `DZVENTS_SCRIPTS_DIR`, CI bloquante, couverture non additionnée)
+- `.claude/skills/conventions-dev/SKILL.md` — « pas de suite unitaire dzVents » remplacé : commande busted, interdiction des tests sous `scripts/dzVents/`, suite verte requise, rédaction des specs = rôle 🟢 QALvin
+- `.claude/REGLES_PROJET.md` — commande busted dans « Validation attendue » + sous-section « Tests dzVents »
 
 **Résultats (preuves) :**
 - Plus aucune consigne ne dit « pas de suite unitaire Lua » : ✅ atteint — `grep -i "suite unitaire"` sur `.github/` : aucune occurrence résiduelle.

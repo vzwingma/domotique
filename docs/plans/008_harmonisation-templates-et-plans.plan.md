@@ -36,7 +36,7 @@ Cette initiative est documentaire, sans code de production. L'ordre normal DEVon
 
 #### T1.1 — Fusionner les consignes actives et corriger leurs références
 - **Agent :** 🟣 DOCly
-- **Fichiers :** `.github/copilot-instructions.md`, `.github/instructions/{architect,dev,doc,qa}.instructions.md`, créer `.github/instructions/orchestrator.instructions.md`, profils `.github/agents/*.agent.md`, `.github/README.md`, `.github/agents/README.md`.
+- **Fichiers :** `.claude/REGLES_PROJET.md`, `.claude/skills/conventions-*/SKILL.md`, créer `.claude/skills/conventions-orchestrator/SKILL.md`, profils `.github/agents/*.agent.md`, `.github/README.md`, `.github/agents/README.md`.
 - **Couvrir :**
   - Fusionner les contenus projet des modèles dans les fichiers actifs sans remplacer le contenu métier valide.
   - Préserver les règles de non-régression dzVents, les sources de vérité, les conventions de logs et les limites QA; corriger seulement les références avérées obsolètes dans le périmètre.
@@ -45,7 +45,7 @@ Cette initiative est documentaire, sans code de production. L'ordre normal DEVon
 
 #### T1.2 — Migrer le répertoire des plans vers `docs/plans/`
 - **Agent :** 🟣 DOCly
-- **Fichiers :** déplacer `.github/plans/` vers `docs/plans/`; mettre à jour `.github/PLANS.md`, skills de planification et de gate, ADR 001–004, modèles concernés, prompts et références dans les plans.
+- **Fichiers :** déplacer `.github/plans/` vers `docs/plans/`; mettre à jour `.claude/PLANS.md`, skills de planification et de gate, ADR 001–004, modèles concernés, prompts et références dans les plans.
 - **Couvrir :**
   - Préserver les noms, contenus, statuts et rapports existants.
   - Corriger les liens relatifs qui changent de profondeur et l'index global.

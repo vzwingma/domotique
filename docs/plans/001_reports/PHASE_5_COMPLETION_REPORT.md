@@ -42,8 +42,8 @@
 **Statut :** ✅ DONE
 
 **Fichiers modifiés :**
-- `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 5 documentée ; format logs normalisé ; règles de maintenance `Health_check_dzVents.lua`
-- `.github/tasks/todo/ORCHESTRATION_dzVents.md` — cohérence doc/code
+- `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 5 documentée ; format logs normalisé ; règles de maintenance `Health_check_dzVents.lua`
+- `docs/plans/archive/ORCHESTRATION_dzVents.md` — cohérence doc/code
 
 **Critères d'acceptation validés :**
 - ✅ Format logs normalisé décrit (`[Domaine] ` + `[uuid] message` + niveaux cohérents)
