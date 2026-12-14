@@ -14,14 +14,17 @@ on:
     paths:
       - '_docker/build_deconz/**'
       - '.github/workflows/build-deconz.yml'
+  schedule:
+    # Chaque lundi 05:00 UTC : recompile la tête de `deploy` du fork (resynchronisée sur l'amont par sa propre CI)
+    - cron: '0 5 * * 1'
   workflow_dispatch:
 
 env:
-  # Release deCONZ visée : image de base ET base du plugin (commit upstream « Bump version to v2.33.2 »)
-  DECONZ_VERSION: '2.33.2'
   PLUGIN_REPO: vzwingma/deCONZ-rest-plugin
-  # Commit du plugin à compiler (branche deploy du fork). Tête de `deploy` du fork (fusion de la PR #1) ; à mettre à jour après chaque fusion.
-  PLUGIN_SHA: 3c2da3cb6bda56504812f2e8da6ad9b7efc43cb3
+  # Branche du fork à compiler : amont (dernière release stable) + endpoint /topology. Elle n'avance que par PR
+  # fusionnée dans le fork (validation humaine) ; le SHA réellement compilé est tracé dans le résumé du job.
+  PLUGIN_REF: deploy
+  UPSTREAM_REPO: https://github.com/dresden-elektronik/deconz-rest-plugin
   DOCKER_IMAGE: vzwingmadomatic/deconz
 
 jobs:
@@ -31,15 +34,27 @@ jobs:
     runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
+    outputs:
+      deconz_version: ${{ steps.version.outputs.deconz_version }}
+      plugin_sha: ${{ steps.version.outputs.plugin_sha }}
     steps:
       - name: Checkout the code
         uses: actions/checkout@v7
-      - name: Checkout plugin source (SHA épinglé)
+      - name: Checkout plugin source (branche deploy du fork)
         uses: actions/checkout@v7
         with:
           repository: ${{ env.PLUGIN_REPO }}
-          ref: ${{ env.PLUGIN_SHA }}
+          ref: ${{ env.PLUGIN_REF }}
           path: plugin-src
+          fetch-depth: 0
+      - name: Déterminer la version deCONZ (dernière release stable amont, ancêtre de deploy)
+        id: version
+        working-directory: plugin-src
+        run: |
+          git fetch --quiet --tags "$UPSTREAM_REPO"
+          tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' HEAD)
+          echo "deconz_version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "plugin_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Build libde_rest_plugin.so
         run: |
           plugin-src/scripts/build-plugin.sh "$RUNNER_TEMP/plugin-out"
@@ -48,8 +63,8 @@ jobs:
         run: |
           {
             echo "### Plugin REST deCONZ"
-            echo "- source : \`${PLUGIN_REPO}@${PLUGIN_SHA}\`"
-            echo "- deCONZ ciblé : \`${DECONZ_VERSION}\`"
+            echo "- source : \`${PLUGIN_REPO}@${{ steps.version.outputs.plugin_sha }}\` (branche \`${PLUGIN_REF}\`)"
+            echo "- deCONZ ciblé : \`${{ steps.version.outputs.deconz_version }}\`"
             echo "- SHA-256 : \`$(sha256sum "$RUNNER_TEMP/plugin-out/libde_rest_plugin.so" | cut -d' ' -f1)\`"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload plugin
@@ -68,6 +83,7 @@ jobs:
     permissions:
       contents: read
     env:
+      DECONZ_VERSION: ${{ needs.build-plugin.outputs.deconz_version }}
       DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
       DOCKER_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
@@ -93,4 +109,6 @@ jobs:
         if: github.ref == 'refs/heads/master'
         run: |
           echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+          docker tag "$DOCKER_IMAGE:$DECONZ_VERSION-topology" "$DOCKER_IMAGE:latest"
           docker push "$DOCKER_IMAGE:$DECONZ_VERSION-topology"
+          docker push "$DOCKER_IMAGE:latest"

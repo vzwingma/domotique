@@ -1,7 +1,9 @@
 services:
 # deCONZ
   deconz:
-    image: deconzcommunity/deconz:latest
+    # Image maison (plan 018, ADR 015) : deCONZ officiel + plugin REST avec /topology. :latest = dernière release stable
+    # (build du lundi) ; retour arrière possible via le tag versionné, par exemple 2.33.2-topology.
+    image: vzwingmadomatic/deconz:latest
     container_name: deconz    
     ports:
       - "192.168.1.83:9102:9102"

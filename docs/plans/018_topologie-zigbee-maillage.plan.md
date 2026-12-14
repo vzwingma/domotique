@@ -43,7 +43,7 @@ Constats de la revue : code **en lecture seule** (aucune écriture sur le résea
 |---|---|
 | Plugin compilé sur une base incompatible avec le cœur deCONZ | Branche `deploy` = `a844cd1` + 3 commits Topology ; image de base épinglée en `2.33.2` ; `deconz-lib` épinglé |
 | Architecture du Pi inconnue (arm64 ou armv7) : un runner arm64 sait rarement exécuter de l'armv7 | À confirmer (`uname -m` sur le Pi) ; sinon compilation sous QEMU (lente) |
-| Mise à jour de l'image deCONZ → plugin incompatible | Image épinglée ; montée de version = rebase de `deploy` sur le nouveau tag + rebuild, jamais `latest` |
+| Mise à jour de l'image deCONZ → plugin incompatible | Montée de version = PR du workflow `sync-upstream` du fork (rejeu des commits Topology sur la nouvelle release stable, validation humaine) + build planifié ; `latest` = notre image, retour arrière par tag versionné |
 | Coupure Zigbee pendant le test (un seul ConBee) | Test hors heures utiles ; retour arrière en relançant le conteneur d'origine |
 | Voisinage incomplet ou périmé | Âge du relevé affiché ; lien non observé en gris, jamais en alerte |
 | Licence | Fichiers sous BSD (en-tête dresden elektronik) : conserver les en-têtes et l'auteur des commits (`git cherry-pick`) |
@@ -56,16 +56,19 @@ Constats de la revue : code **en lecture seule** (aucune écriture sur le résea
 - **T0.3 (🔵 DEVon + 👤)** procédure dans `_docker/envs/pi/deconz-topology-test-compose.yml` : Test sur une autre image : copier `/home/pi/appli/deCONZ` vers un répertoire de test, arrêter `deconz` (un seul ConBee), lancer l'image de test, relever `/topology`, puis relancer `deconz`. Prod intacte. `deCONZ/tools/probe_deconz.py` étendu au GET `/topology` (clé en variable d'environnement).
 **👤 Gate #0 :** go/no-go sur le relevé (nombre de liens, complétude) et ADR 015 (exécuter un plugin compilé depuis un fork personnel).
 
-### Phase 1 — Modèle et génération du graphe — 📝 À faire
-- **T1.1 (🔵 DEVon)** `deCONZ/tools/zigbee_map.py` : lecture du JSON `/topology` (`source`, `target`, `lqi`, `relation`, `depth`, `lastupdated`), jointure `uniqueid` avec `ZIGBEE_DEVICES`, repli sur la carte par pièce si l'endpoint est absent.
-- **T1.2 (🔵 DEVon)** Sorties : Mermaid (sous-graphes par pièce) et **SVG statique** (cadres de pièces en pointillé, coordinateur au centre, épaisseur du lien selon le LQI, orange sous le seuil), sans JavaScript ni CDN.
-- **T1.3 (🟢 QALvin)** Jeu de données figé et tests (stdlib) : lien OK, faible, absent, appareil sans pièce, sans parent, relevé périmé.
+### Relevé réel du 2026-12-14 (Gate #0)
+`GET /topology` répond (deCONZ 2.33.2, image de test) : 31 liens (27 voisinages, 5 parents → enfants), 11 noeuds : coordinateur, 5 routeurs (Lumière Nous, Lumière TV G., Lumière Bébé, Prise TV D., Prise Veilleuse Bébé) et 5 capteurs Aqara (enfants). Absents, comme attendu : Lumière Cuisine et Lumière Salon (coupées au mur : un routeur éteint n'a pas de table), les contacts Balcon D/G, Fenêtre bébé et Porte (sans doute rattachés à ces lumières), et le capteur Chambre Bébé (muet depuis 28 jours). LQI de 54 à 255 ; tous les capteurs ≥ 190. Seuls liens sous 100 : autour des deux prises (Prise TV D. ↔ Prise Veilleuse Bébé = 54), alors que le coordinateur les entend à 163-202 : le LQI est directionnel, d'où « meilleur des deux sens » pour la notion de lien faible.
+
+### Phase 1 — Modèle et génération du graphe — 🔄 codée (Gate #2 à valider)
+- **T1.1 ✅ (🔵 DEVon)** `deCONZ/tools/zigbee_map.py` : lecture du JSON `/topology` (`source`, `target`, `lqi`, `relation`, `depth`, `lastupdated`), jointure `uniqueid` avec `ZIGBEE_DEVICES`, repli sur la carte par pièce si l'endpoint est absent.
+- **T1.2 ✅ (🔵 DEVon)** Sorties : Mermaid (sous-graphes par pièce) et **SVG statique** (cadres de pièces en pointillé, coordinateur au centre, épaisseur du lien selon le LQI, orange sous le seuil), sans JavaScript ni CDN.
+- **T1.3 ✅ (🟢 QALvin)** (13 tests Python, 372 specs busted) Jeu de données figé et tests (stdlib) : lien OK, faible, absent, appareil sans pièce, sans parent, relevé périmé.
 **👤 Gate #2 :** rendu validé visuellement (téléphone et grand écran).
 
 ### Phase 2 — Exposition, alerte et déploiement — 📝 À faire
-- **T2.1 (🔵 DEVon)** Seconde page *Custom* `ZigbeeMapTechnique` (même mécanisme que `Zigbee_map.lua`, vue technique) ; la vue normale reste inchangée.
-- **T2.2 (🔵 DEVon)** Seuil de LQI bas (à calibrer sur le relevé) : « lien faible » en **warning** dans `Zigbee_health.lua`, sans toucher aux règles existantes.
-- **T2.3 (🔵 DEVon)** Déploiement : `_docker/envs/pi/domotique-compose.yml` passe à `vzwingmadomatic/deconz:2.33.2-topology` (sans `latest`). Sans `/topology`, la carte par pièce continue de fonctionner.
+- **T2.1 ✅ (🔵 DEVon)** Seconde page *Custom* `ZigbeeMapTechnique` (même mécanisme que `Zigbee_map.lua`, vue technique) ; la vue normale reste inchangée.
+- **T2.2 ✅ (🔵 DEVon)** Seuil de LQI bas (à calibrer sur le relevé) : « lien faible » en **warning** dans `Zigbee_health.lua` (3e appel `/topology`, facultatif ; règle validée 👤 le 2026-12-14 : un appareil est signalé si son **meilleur** lien, dans les deux sens, est sous LQI 100 ; un lien faible isolé n'alerte pas), sans toucher aux règles existantes.
+- **T2.3 (🔵 DEVon)** Déploiement : `_docker/envs/pi/domotique-compose.yml` passe à `vzwingmadomatic/deconz:latest` (notre image ; tag versionné `X.Y.Z-topology` pour le retour arrière). Sans `/topology`, la carte par pièce continue de fonctionner.
 **👤 Gate #2 bis :** validation sur instance.
 
 ### Phase 3 — Tests · Phase 4 — Documentation — 📝 À faire

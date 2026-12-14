@@ -11,7 +11,7 @@ return {
     on = {
         timer         = { 'at 13:50' },
         customEvents  = { 'Zigbee Health Refresh' },
-        httpResponses = { 'zigbee_sensors_response', 'zigbee_lights_response' },
+        httpResponses = { 'zigbee_sensors_response', 'zigbee_lights_response', 'zigbee_topology_response' },
     },
     data = {
         corrId = { initial = '' }   -- uuid de la dernière exécution, relu à la réception des réponses
@@ -27,6 +27,7 @@ return {
         local SEUIL_MUET_PERIODIQUE = 24 * 60      -- capteurs qui émettent régulièrement
         local SEUIL_MUET_EVENEMENT  = 7 * 24 * 60  -- contacts, boutons : n'émettent qu'au changement
         local SEUIL_LUMIERE_COUPEE  = 24 * 60      -- lumière hors réseau (hors lumières murales)
+        local SEUIL_LQI_FAIBLE      = 100          -- maillage : meilleur lien d'un appareil sous ce LQI
 
         -- Types de capteurs qui émettent périodiquement
         local PERIODIQUES = { ZHATemperature = true, ZHAHumidity = true, ZHAPressure = true }
@@ -117,6 +118,48 @@ return {
             return resultat
         end
 
+        -- Maillage (GET /topology, facultatif) : un appareil est signalé si son MEILLEUR lien, dans les deux
+        -- sens, est sous SEUIL_LQI_FAIBLE. Un lien faible isolé n'est pas signalé (maillage normal des routeurs).
+        -- Les appareils absents du maillage (lumière coupée au mur, capteur muet) sont traités ailleurs.
+        local function analyserMaillage(json)
+            local inventaire = domoticz.helpers.ZIGBEE_DEVICES
+            local labelParEui = {}
+            for uid, connu in pairs(inventaire) do
+                if not connu.ignore then
+                    labelParEui[(uid:match('^([^-]+)') or uid):lower()] = connu
+                end
+            end
+            local meilleur = {}
+            for _, lien in ipairs(json.links or {}) do
+                if type(lien) == 'table' and type(lien.lqi) == 'number' then
+                    for _, eui in ipairs({ tostring(lien.source):lower(), tostring(lien.target):lower() }) do
+                        if meilleur[eui] == nil or lien.lqi > meilleur[eui] then meilleur[eui] = lien.lqi end
+                    end
+                end
+            end
+            local parLabel, ordre = {}, {}
+            for eui, lqi in pairs(meilleur) do
+                local connu = labelParEui[eui]
+                if connu and lqi < SEUIL_LQI_FAIBLE then
+                    local groupe = parLabel[connu.label]
+                    if groupe == nil then
+                        groupe = { label = connu.label, room = connu.room or '', anomalies = {}, lqi = lqi }
+                        parLabel[connu.label] = groupe
+                        ordre[#ordre + 1] = connu.label
+                    end
+                    if lqi < groupe.lqi then groupe.lqi = lqi end
+                end
+            end
+            table.sort(ordre)
+            local resultat = {}
+            for _, label in ipairs(ordre) do
+                local groupe = parLabel[label]
+                groupe.anomalies[1] = 'maillage faible (meilleur LQI ' .. groupe.lqi .. ')'
+                resultat[#resultat + 1] = groupe
+            end
+            return resultat
+        end
+
         -- Appel GET d'une ressource deCONZ. La clé API ne figure pas dans les logs.
         local function appelerDeconz(ressource, callback, uuid)
             local host = domoticz.variables(domoticz.helpers.VAR_DECONZ_HOST)
@@ -141,13 +184,22 @@ return {
             domoticz.data.corrId = uuid
             appelerDeconz('sensors', 'zigbee_sensors_response', uuid)
             appelerDeconz('lights', 'zigbee_lights_response', uuid)
+            appelerDeconz('topology', 'zigbee_topology_response', uuid)
 
         -- ## Réponses deCONZ
-        elseif item.isHTTPResponse and (item.callback == 'zigbee_sensors_response' or item.callback == 'zigbee_lights_response') then
+        elseif item.isHTTPResponse and (item.callback == 'zigbee_sensors_response' or item.callback == 'zigbee_lights_response'
+                                         or item.callback == 'zigbee_topology_response') then
             -- Les en-têtes d'une réponse sont ceux du serveur : l'uuid est relu depuis domoticz.data
             local corrId = (domoticz.data.corrId ~= nil and domoticz.data.corrId ~= '') and domoticz.data.corrId or 'n/a'
             local estLumiere = (item.callback == 'zigbee_lights_response')
+            local maillage = (item.callback == 'zigbee_topology_response')
 
+            if maillage and item.statusCode ~= 200 then
+                -- facultatif : un deCONZ officiel n'a pas /topology
+                domoticz.log('[' .. corrId .. '] Maillage indisponible (HTTP ' .. tostring(item.statusCode)
+                    .. ') — contrôle de maillage ignoré', domoticz.LOG_INFO)
+                return
+            end
             if item.statusCode ~= 200 then
                 domoticz.log('[' .. corrId .. '] Erreur HTTP ' .. tostring(item.statusCode)
                     .. ' deCONZ (' .. item.callback .. ') — abandon', domoticz.LOG_ERROR)
@@ -158,10 +210,10 @@ return {
                 return
             end
 
-            local problemes = analyser(item.json, estLumiere, corrId)
+            local problemes = maillage and analyserMaillage(item.json) or analyser(item.json, estLumiere, corrId)
             if #problemes == 0 then
                 domoticz.log('[' .. corrId .. '] Zigbee : aucun appareil à signaler ('
-                    .. (estLumiere and 'lumières' or 'capteurs') .. ')', domoticz.LOG_INFO)
+                    .. (maillage and 'maillage' or (estLumiere and 'lumières' or 'capteurs')) .. ')', domoticz.LOG_INFO)
                 return
             end
 

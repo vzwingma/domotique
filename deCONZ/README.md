@@ -149,7 +149,6 @@ python3 deCONZ/tools/zigbee_map.py --sensors sensors.json --lights lights.json -
 # En ligne (GET seulement)
 DECONZ_HOST=http://<ip> DECONZ_KEY=<clé> python3 deCONZ/tools/zigbee_map.py --sortie zigbee-map
 ```
-Tests : `python3 -I deCONZ/tools/tests/test_zigbee_map.py`.
 
 ### Exposition dans Domoticz (page Custom, `Zigbee_map.lua`)
 
@@ -160,3 +159,18 @@ les écrit dans `/tmp`, lance `zigbee_map.py --format fragment` et produit
 Domoticz, aucune modification Apache). Prérequis : variables `deconz_host` et `deconz_apikey` (déjà créées pour
 `Zigbee_health.lua`), script `Zigbee_map.lua` et `global_data.lua` importés dans l'éditeur dzVents. Le fichier vit dans
 le conteneur : il est régénéré au prochain déclenchement après une recréation (lancer `Zigbee Map Refresh` à la main).
+
+**Alerte maillage (`Zigbee_health.lua`)** : si `/topology` répond, un appareil de l'inventaire dont le **meilleur lien** (dans les deux sens) est sous LQI 100 est signalé « maillage faible (meilleur LQI N) ». Un lien faible isolé, normal entre routeurs, ne déclenche rien ; le coordinateur, les appareils hors inventaire et les appareils absents du maillage sont ignorés. Sans endpoint (404), ce contrôle est sauté.
+
+### Vue technique : maillage (`/topology`, plan 018)
+
+Avec l'image `vzwingmadomatic/deconz:2.33.2-topology` (plugin REST compilé par la CI depuis `vzwingma/deCONZ-rest-plugin`),
+`GET /api/<clé>/topology` renvoie les liens de voisinage (`source`, `target`, `lqi`, `relation`, `depth`). Si
+`zigbee_map.py` reçoit `--topologie <fichier>`, il produit en plus la vue technique : SVG statique (sans script), pièces en
+cadres pointillés, trait épais = lien parent → enfant, trait fin = voisinage, épaisseur selon le LQI, **orange avec le LQI
+affiché sous le seuil de 100**, appareils absents du maillage (par exemple lumières coupées au mur) en pointillé.
+Un appui sur un appareil surligne ses liens (avec leur LQI) et ses voisins, le reste est estompé ; un appui ailleurs réinitialise
+(CSS pur `:has()` + focus, sans JavaScript, car Domoticz insère la page comme fragment).
+`Zigbee_map.lua` demande `/topology` en plus (facultatif : sans l'endpoint, seule la vue par pièce est générée) et écrit
+`ZigbeeMapTechnique.html` (menu **Custom**). Aucune adresse IEEE dans les sorties.
+Les LQI sont mesurés par sens : une arête garde le meilleur des deux sens (`lqi_ab`/`lqi_ba`).
