@@ -205,19 +205,18 @@ Quand vous touchez le script concerne, renforcer la resilience de global_HTTP_re
 
 ## Architecture infrastructure (_docker/)
 
-Le systeme est deploye sur **Raspberry Pi** via Docker Compose (`_docker/domotique-compose.yml`).
+Le systeme est deploye via Docker Compose sur **NAS** (`_docker/envs/nas/domotique-compose.yml`) et **Raspberry Pi** (deCONZ, `_docker/envs/pi/domotique-compose.yml`).
 
-| Composant | Image | Ports | Role |
-|---|---|---|---|
-| `httpd-proxy` | `vzwingmadomatic/httpd` (Apache 2.4) | 8243, 8280 | Proxy frontal TLS (certificat auto-signé), point d'entree externe |
-| `domoticz` | `vzwingmadomatic/domoticz` | 8080, 8443 | Moteur domotique central |
-| `tydom-bridge` | `vzwingmadomatic/domoticz-tydom` | 9101 | Bridge HTTP <-> protocole Tydom Delta Dore |
-| `deconz` | `deconzcommunity/deconz` | 9102, 9143 | Passerelle Zigbee |
-| `acme.sh` | `neilpang/acme.sh` | — | (non actif) Renouvellement auto Let's Encrypt via DNS-01 — requiert domaine personnel |
-| `watchtower` | `containrrr/watchtower` | — | Auto-update des images Docker |
+| Composant | Hote | Image | Ports (hote → conteneur) | Role |
+|---|---|---|---|---|
+| `httpd-proxy` | NAS | `vzwingmadomatic/httpd` (Apache 2.4) | 8243, 8280 | Proxy frontal, point d'entree externe : 8243 (TLS) → `domoticz:443`, 8280 (HTTP) → `domoticz:8080` |
+| `domoticz` | NAS | `vzwingmadomatic/domoticz` | 8080, 8043 → 443 | Moteur domotique central |
+| `tydom-bridge` | NAS | `vzwingmadomatic/domoticz-tydom` | 9101 → 9001 | Bridge HTTP <-> protocole Tydom Delta Dore |
+| `deconz` | Pi | `vzwingmadomatic/deconz` (deCONZ officiel + plugin REST `/topology`, ADR 015) | 9102, 9143, 5900 | Passerelle Zigbee |
+| `portainer_agent` | Pi | `portainer/agent` | 9001 | Agent vers le Portainer du NAS (`_docker/envs/pi/portainer-compose.yml`) |
 
-**Acces externe :** `https://domatique.freeboxos.fr:38243/` — NAT Freebox 38243→8243 (HTTPS) et 80→80 (ACME challenge).
+**Acces externe :** `https://domatique.freeboxos.fr:38243/` — NAT Freebox 38243→8243 (HTTPS).
 
-**Certificat TLS :** Let's Encrypt (webroot HTTP-01), monte en volume depuis `/home/pi/appli/letsencrypt/`. Non embarque dans l'image. Voir `_docker/build_httpd/README.md` pour la procedure de bootstrap.
+**Certificat TLS :** auto-signe (CN/SAN `domatique.freeboxos.fr`), genere au premier demarrage par `_docker/build_httpd/httpd-cert-init.sh` et conserve sur le volume monte dans `/usr/local/apache2/conf/ssl_conf`. Let's Encrypt non actif (ADR 002, plan 004 suspendu : domaine personnel requis).
 
 **Configuration :** `_docker/build_httpd/httpd.conf` est la source de verite de la config Apache. Le placeholder `__SERVER_NAME__` est substitue par le secret GitHub `SERVER_NAME` au build CI/CD.

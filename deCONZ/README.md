@@ -24,7 +24,7 @@ deCONZ tourne en tant que conteneur Docker et expose :
 
 ## Déploiement Docker
 
-Le service deCONZ est déclaré dans `_docker/domotique-compose.yml` :
+Le service deCONZ est déclaré dans `_docker/envs/pi/domotique-compose.yml` :
 
 ```yaml
 deconz:

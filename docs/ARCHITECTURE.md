@@ -24,12 +24,12 @@ Le système domotique repose sur **Domoticz** comme plateforme centrale, avec de
   │  httpd-proxy (Apache 2.4)           │
   │  VHost :8243 — TLS termination      │
   │  Certificat auto-signé              │
-  │  SSLProxy → Domoticz :8443          │
+  │  SSLProxy → Domoticz :443           │
   └───────────────┬─────────────────────┘
                   │ HTTPS (SSLProxy)
                   ▼
   ┌─────────────────────────────────────┐
-  │  Domoticz :8443 (HTTPS interne)     │
+  │  Domoticz :443 (HTTPS interne)      │
   │  Auth native (login Domoticz)       │
   └─────────────────────────────────────┘
 ```
@@ -78,10 +78,9 @@ L'accès depuis Internet passe par :
 |---|---|---|
 | DNS public | `domatique.freeboxos.fr` | Domaine Free/Freebox pointant sur l'IP publique du domicile |
 | Port externe HTTPS | `38243` | Port exposé sur Internet via règle NAT Freebox |
-| Port externe ACME | `80` | Port pour le challenge Let's Encrypt (HTTP-01) via NAT Freebox |
-| NAT Freebox | Freebox (routeur FAI) | Redirige `38243` → `8243` et `80` → `80` sur le Raspberry Pi (LAN) |
-| Proxy Apache | `httpd-proxy` (container Docker) | Écoute `:8243` (HTTPS), `:80` (ACME only), `:8280` (local HTTP) |
-| Backend Domoticz | `domoticz` (container Docker) | Auth native Domoticz, écoute `:8443` |
+| NAT Freebox | Freebox (routeur FAI) | Redirige `38243` → `8243` sur le Raspberry Pi (LAN) |
+| Proxy Apache | `httpd-proxy` (container Docker) | Écoute `:8243` (HTTPS) et `:8280` (HTTP local) |
+| Backend Domoticz | `domoticz` (container Docker) | Auth native Domoticz, écoute `:443` (publié en `:8043`) |
 
 URL d'accès : **`https://domatique.freeboxos.fr:38243/`**
 
@@ -89,14 +88,14 @@ URL d'accès : **`https://domatique.freeboxos.fr:38243/`**
 
 | Propriété | Valeur |
 |---|---|
-| Type | Certificat **Let's Encrypt** (signé CA publique, 90 jours, renouvelé automatiquement) |
-| Challenge | HTTP-01 (webroot sur port 80 public, NAT Freebox 80→80 requis) |
-| Emplacement sur le Pi | `/home/pi/appli/letsencrypt/` (bind-mount vers `/etc/letsencrypt/live/` dans le container) |
-| Renouvellement | **Automatique** — container `certbot` toutes les 12h (`certbot renew --webroot`) |
-| Bootstrap initial | Procédure manuelle (voir `_docker/build_httpd/README.md`) |
+| Type | Certificat **auto-signé** (CN/SAN = `SERVER_NAME`, 10 ans) |
+| Génération | Au premier démarrage, par `_docker/build_httpd/httpd-cert-init.sh` |
+| Emplacement | `/usr/local/apache2/conf/ssl_conf/` dans le container, monté en volume |
+| Renouvellement | Manuel (supprimer les fichiers du volume avant redémarrage) |
+| Let's Encrypt | Non actif : domaine personnel requis ([ADR 002](adr/002-letsencrypt-certificat-proxy-httpd.md), plan 004 suspendu) |
 
 **Pipeline CI/CD :**
-- Le `ServerName` Apache est injecté depuis le secret GitHub `SERVER_NAME` lors du build (`__SERVER_NAME__` remplacé dans `httpd.conf` et dans les chemins de certificat)
+- Le `ServerName` Apache est injecté depuis le secret GitHub `SERVER_NAME` lors du build (`__SERVER_NAME__` remplacé dans `httpd.conf`)
 - Le certificat n'est **plus embarqué dans l'image** — il est monté via volume Docker au runtime
 - L'image est reconstruite automatiquement sur push `master` (workflow `build-httpd.yml`)
 
@@ -111,7 +110,7 @@ SSLProxyCheckPeerName off
 SSLProxyCheckPeerExpire off
 ```
 
-> ℹ️ Le certificat exposé aux clients (VHost :8243) est signé par Let's Encrypt — aucun avertissement navigateur.
+> ℹ️ Le certificat exposé aux clients (VHost :8243) est auto-signé — avertissement navigateur attendu.
 > La désactivation SSLProxy concerne uniquement la connexion interne Apache → Domoticz (certificat auto-signé Domoticz interne).
 
 ---

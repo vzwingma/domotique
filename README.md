@@ -23,7 +23,7 @@ Système domotique résidentiel basé sur **Domoticz** et une série de bridges 
         │                      Domoticz                  │
         │          (moteur central d'automatisation)     │
         │   scripts dzVents (Lua)  ←→  BDD SQLite        │
-        │   :8080 (HTTP interne)   :8443 (HTTPS interne) │
+        │   :8080 (HTTP interne)    :443 (HTTPS interne) │
         └──────────────┬─────────────────────────────────┘
                        │
         ┌──────────────▼───────────┐
@@ -54,10 +54,10 @@ Système domotique résidentiel basé sur **Domoticz** et une série de bridges 
 
 | Chemin | URL / Port exposé | Protocole | Filtrage | Cible |
 |---|---|---|---|---|
-| Accès externe public | `https://domatique.freeboxos.fr:38243/` → Pi `:8243` | HTTPS (TLS terminé par Apache) | Auth déléguée à Domoticz | Domoticz `:8443` |
+| Accès externe public | `https://domatique.freeboxos.fr:38243/` → Pi `:8243` | HTTPS (TLS terminé par Apache) | Auth déléguée à Domoticz | Domoticz `:443` |
 | Accès local LAN | `:8280` | HTTP | Aucun (`Require all granted`) + CORS `*` | Domoticz `:8080` |
 | Direct interne | `:8080` | HTTP | Réseau Docker uniquement | — |
-| Direct interne TLS | `:8443` | HTTPS | Réseau Docker uniquement | — |
+| Direct interne TLS | `:443` (publié sur l'hôte en `:8043`) | HTTPS | Aucun | — |
 
 Le **proxy httpd** est le seul point d'entrée depuis l'extérieur. Il assure :
 - la terminaison TLS avec un certificat auto-signé embarqué dans l'image Docker, aligné sur `domatique.freeboxos.fr` (CN/SAN),

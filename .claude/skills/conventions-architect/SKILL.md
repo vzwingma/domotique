@@ -17,7 +17,7 @@ cohérente avec l'existant. Absent → le signaler et suggérer à 🟣 DOCly de
 - **État partagé** : `globalData` dzVents ; `scenePhase` modifiée uniquement via l'événement custom `Scene Phase` (jamais en écriture directe), restaurée au boot par `Device_Label_Scene_Phase.lua`.
 - **Identifiants Tydom** : `TYDOM_DEVICES` dans `global_data.lua` = unique source de vérité ; prérequis Domoticz dans `Config_check.lua`.
 - **Accès externe** : HTTP via les wrappers `global_*` (résilience de `global_HTTP_response.lua` à renforcer) ; traçabilité `uuid` de bout en bout.
-- **Déploiement** : Docker Compose sur Raspberry Pi (httpd-proxy, domoticz, tydom-bridge, deconz, watchtower) ; config Apache = `_docker/build_httpd/httpd.conf`.
+- **Déploiement** : Docker Compose sur NAS (httpd-proxy, domoticz, tydom-bridge) et Raspberry Pi (deconz) ; config Apache = `_docker/build_httpd/httpd.conf`.
 - **Bibliothèques autorisées** : aucune dépendance externe sans nécessité claire ; toute nouvelle dépendance structurante = ADR.
 
 ## Décisions d'architecture (ADR)
@@ -29,7 +29,7 @@ cohérente avec l'existant. Absent → le signaler et suggérer à 🟣 DOCly de
 ## Intégrations externes
 
 - **Tydom (Delta Dore)** via `tydom-bridge` (HTTP :9101) ; **Freebox** (API + commandes shell : zone sensible) ; **deCONZ** (Zigbee, :9102) ; **api.gouv** (jours fériés, ADR 001) ; **Enedis/Linky** (ADR 008).
-- Configuration : `_docker/envs/`, `_docker/domotique-compose.yml`, secrets GitHub (`SERVER_NAME`…) ; jamais de secret en clair.
+- Configuration : `_docker/envs/nas/domotique-compose.yml`, `_docker/envs/pi/domotique-compose.yml`, secrets GitHub (`SERVER_NAME`…) ; jamais de secret en clair.
 - Distinguer écriture et réconciliation (Tydom) ; préserver la séquence d'authentification Freebox.
 
 ## Handoff vers ⚫ MAINa

@@ -77,7 +77,7 @@ Les conventions détaillées vivent dans ces fichiers de rôle ; ce fichier ne g
 
 Système domotique résidentiel : **Domoticz** (scripts **dzVents / Lua 5.3**) piloté par des bridges HTTP
 (**tydom-bridge** Node.js pour Delta Dore Tydom, Freebox), passerelle Zigbee **deCONZ**, proxy **Apache httpd**
-TLS ; déployé sur **Raspberry Pi** via **Docker Compose** (`_docker/domotique-compose.yml`). Interface et
+TLS ; déployé via **Docker Compose** sur **NAS** (`_docker/envs/nas/domotique-compose.yml`) et **Raspberry Pi** (deCONZ, `_docker/envs/pi/domotique-compose.yml`). Interface et
 documentation en **français**.
 
 ---
@@ -91,7 +91,7 @@ cd tydom-bridge && npm run test:coverage           # Jest + couverture (seuils b
 ```
 
 Pas de lint ni de build local : le build est la CI (`.github/workflows/build-*.yml`, images Docker).
-Démarrage : `docker compose -f _docker/domotique-compose.yml up` (Raspberry Pi).
+Démarrage : `docker compose -f _docker/envs/nas/domotique-compose.yml up -d` (NAS) ; `docker compose -f _docker/envs/pi/domotique-compose.yml up -d` (Raspberry Pi).
 
 ---
 

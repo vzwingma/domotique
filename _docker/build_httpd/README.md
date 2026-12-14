@@ -18,7 +18,7 @@ L'accès depuis Internet suit le chemin suivant :
           │
           ▼
   httpd-proxy :8243  (ce composant)
-  TLS termination → SSLProxy → Domoticz :8443
+  TLS termination → SSLProxy → Domoticz :443
 ```
 
 Le **routeur Freebox** assure le NAT. Aucun autre composant réseau intermédiaire entre Internet et ce proxy.
@@ -51,8 +51,8 @@ Le **routeur Freebox** assure le NAT. Aucun autre composant réseau intermédiai
    └─────────────┼─────────────────────────┼───────────────┘
                  │ SSLProxy                 │ HTTP Proxy
                  ▼                          ▼
-         Domoticz :8443 (HTTPS)     Domoticz :8080 (HTTP)
-         (192.168.1.83)             (192.168.1.83)
+          Domoticz :443 (HTTPS)     Domoticz :8080 (HTTP)
+          (réseau Docker)           (réseau Docker)
 ```
 
 ---
@@ -64,9 +64,9 @@ Le **routeur Freebox** assure le NAT. Aucun autre composant réseau intermédiai
 | URL publique | `https://domatique.freeboxos.fr:38243/` |
 | Port exposé Pi | `8243` |
 | Protocole entrant | HTTPS (TLS terminé par Apache) |
-| Protocole sortant | HTTPS vers Domoticz `:8443` (SSLProxy) |
-| Cible | `https://192.168.1.83:8443/` |
-| Certificat | Auto-signé, persistant via le volume Docker nommé `httpd_ssl_conf` |
+| Protocole sortant | HTTPS vers Domoticz `:443` (SSLProxy) |
+| Cible | `https://domoticz:443/` |
+| Certificat | Auto-signé, persistant via le volume monté sur `ssl_conf` |
 
 ### Accès et authentification
 
@@ -75,7 +75,7 @@ Le VirtualHost `:8243` est un **proxy SSL transparent** : il termine le TLS et t
 **L'authentification est entièrement déléguée à Domoticz** (login/mot de passe natif Domoticz, configurable dans `Setup → Settings → Security`).
 
 ```
-Client externe  →  httpd :8243 (TLS termination)  →  Domoticz :8443 (auth native)
+Client externe  →  httpd :8243 (TLS termination)  →  Domoticz :443 (auth native)
 ```
 
 ### Directives SSL (proxy sortant)
@@ -98,7 +98,7 @@ SSLProxyCheckPeerExpire off
 | Port | `8280` (LAN uniquement) |
 | Protocole entrant | HTTP (pas de TLS) |
 | Protocole sortant | HTTP vers Domoticz `:8080` |
-| Cible | `http://192.168.1.83:8080/` |
+| Cible | `http://domoticz:8080/` |
 | Contrôle d'accès | `Require all granted` (pas de filtrage) |
 | CORS | `Access-Control-Allow-Origin: *` |
 
@@ -127,7 +127,7 @@ Le Dockerfile (`FROM httpd:2.4-alpine`) embarque :
 | Identité TLS | `CN` + `subjectAltName` alignés sur `SERVER_NAME` |
 | Durée de validité | 10 ans |
 | Emplacement dans le container | `/usr/local/apache2/conf/ssl_conf/httpddomoticzserver.crt/.key` |
-| Persistance | volume Docker nommé `httpd_ssl_conf` |
+| Persistance | volume monté sur `ssl_conf` (compose NAS : `/volume1/home/vinz/httpd`) |
 | Impact | Avertissement navigateur sur l'accès externe — normal et attendu, mais certificat stable entre rebuilds |
 
 ### Côté Domoticz mobile
@@ -137,7 +137,7 @@ Le hostname configuré dans le plugin SSL doit rester cohérent avec `SERVER_NAM
 
 ### Rotation manuelle
 
-Pour régénérer le certificat, supprimer le volume Docker nommé `httpd_ssl_conf` ou les fichiers `httpddomoticzserver.crt/.key` dans le volume avant le prochain démarrage.
+Pour régénérer le certificat, supprimer les fichiers `httpddomoticzserver.crt/.key` du volume avant le prochain démarrage.
 
 ### Évolution vers Let's Encrypt
 
