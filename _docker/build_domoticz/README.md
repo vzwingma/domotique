@@ -108,6 +108,7 @@ python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admi
 python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admin --password … import
 python3 _docker/build_domoticz/dzvents_sync.py --url http://nas:8080 --user admin --password … export   # puis git add/commit
 
+# Dans le conteneur : `dzvents_sync` est dans le PATH (/usr/local/bin) et lié dans /opt/domoticz (`./dzvents_sync`)
 # Après un déploiement d'image : charger les scripts embarqués (copie de référence du build)
 docker exec domoticz dzvents_sync --user admin --password … diff      # --src par défaut = /opt/domoticz/dzvents-repo dans le conteneur
 docker exec domoticz dzvents_sync --user admin --password … import
