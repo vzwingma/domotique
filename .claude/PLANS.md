@@ -27,7 +27,7 @@ docs/plans/
 ├── <NO>_<slug>.plan.md          # Plan d'Action
 ├── <NO>_reports/
 │   └── PHASE_N_COMPLETION_REPORT.md
-└── archive/                     # Plans historiques
+└── archive/                     # Documents d'analyse / plans historiques non numérotés (dzVents, tydom-bridge)
 ```
 
 - `<NO>` : numéro séquentiel sur 3 chiffres (dernier plan + 1)
@@ -39,9 +39,9 @@ docs/plans/
 
 | Document | Modèle | Procédure |
 |---|---|---|
-| Plan d'Action | [`skills/plan-creation/templates/plan.template.md`](skills/plan-creation/templates/plan.template.md) | skill `plan-creation` (⚫ MAINa) |
-| Rapport de phase | [`skills/plan-phase-execution/templates/phase-report.template.md`](skills/plan-phase-execution/templates/phase-report.template.md) | skill `plan-phase-execution` (agents) |
-| Bloc handoff (fin de réponse agent) | [`skills/plan-phase-execution/templates/handoff.template.md`](skills/plan-phase-execution/templates/handoff.template.md) | skill `plan-phase-execution` (agents) |
+| Plan d'Action | modèle `plan.template.md` du skill `plan-creation` (plugin `vzw-agents`) | skill `plan-creation` (⚫ MAINa) |
+| Rapport de phase | modèle `phase-report.template.md` du skill `plan-phase-execution` (plugin) | skill `plan-phase-execution` (agents) |
+| Bloc handoff (fin de réponse agent) | modèle `handoff.template.md` du skill `plan-phase-execution` (plugin) | skill `plan-phase-execution` (agents) |
 | Gate | — | skill `gate-protocol` (⚫ MAINa) |
 
 ### Règles de rédaction
@@ -114,5 +114,5 @@ changement de statut global le met à jour **dans le même changement**.
 
 ## 📚 Exemples réels
 
-- **AP 004** — Analyse critique & remédiation infra agents : [`docs/plans/004_analyse-critique-infra-agents.plan.md`](../docs/plans/004_analyse-critique-infra-agents.plan.md) (✅ Complété)
-- **AP 005** — Refonte « Claude-first » : [`docs/plans/005_claude-first.plan.md`](../docs/plans/005_claude-first.plan.md) + [`docs/plans/005_reports/`](../docs/plans/005_reports/) (journal des gates, rapports avec preuves)
+- **AP 014** — Socle de tests dzVents : [`docs/plans/014_socle-tests-dzvents.plan.md`](../docs/plans/014_socle-tests-dzvents.plan.md) + [`docs/plans/014_reports/`](../docs/plans/014_reports/) (journal des gates, rapports avec preuves)
+- **AP 013** — Couverture et seuils du bridge Tydom : [`docs/plans/013_couverture-seuils-tydom-bridge.plan.md`](../docs/plans/013_couverture-seuils-tydom-bridge.plan.md)

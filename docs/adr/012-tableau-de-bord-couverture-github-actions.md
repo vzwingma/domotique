@@ -150,7 +150,7 @@ Voir le plan d'action [`docs/plans/015_tableau-de-bord-couverture.plan.md`](../p
   - `.github/scripts/coverage/tydom-summary.js`, `.github/scripts/coverage/dashboard.js` (et leurs tests `node --test`) ;
   - `.github/workflows/coverage-dashboard.yml` (nouveau), `.github/workflows/build-tydom.yml`, `.github/workflows/build-domoticz.yml` (`component-summary.json`, `retention-days`) ;
   - `domoticz/tests/tools/coverage_summary.lua` (statuts, tableau « Summary », mode JSON) et sa spec `domoticz/tests/spec/coverage_summary_spec.lua` ;
-  - documentation : `README.md`, `tydom-bridge/README.md`, `domoticz/tests/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`, renvois dans les ADR 009, 010 et 011.
+  - documentation : `README.md`, `tydom-bridge/README.md`, `domoticz/tests/README.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/skills/conventions-qa/SKILL.md`, renvois dans les ADR 009, 010 et 011.
   - **Non modifiés** : `domoticz/scripts/dzVents/`, `tydom-bridge/app.js`, `tydom-bridge/jest.config.js` (lu, non modifié), configuration SonarCloud ; **aucun fichier ajouté sous `tydom-bridge/`**.
 - **Tâches de suivi** :
   - 🔵 DEVon — format JSON v1 et résumés enrichis (statuts, tableau « Summary », Total), `conclusion` et âge des données, script `dashboard.js`, workflow `coverage-dashboard.yml` (permissions, filtre `workflow_run`, essai à blanc, `concurrency`), `retention-days` 90/14, badges shields.io statiques (libellé, valeur et couleur correctement encodés dans l'URL) ;

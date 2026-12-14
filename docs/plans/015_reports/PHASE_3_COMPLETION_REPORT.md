@@ -28,8 +28,8 @@ Choix : la section tableau de bord est dans le `README.md` racine (point d'entr�
 
 **Statut :** ✅ COMPLÉTÉE
 
-- `.github/instructions/qa.instructions.md` : résumé dzVents enrichi, `--json`, spec et fixtures `report.*.txt`, Summary inchangé avec `tools/` hors périmètre ; bloc « Tableau de bord de couverture (ADR 012) » (format `component-summary.json` v1, paliers, âge, « indisponible », scripts sous `.github/scripts/coverage/` jamais sous `tydom-bridge/`, commande `node --test .github/scripts/coverage/`, premier `workflow_run` après fusion) ; sorties CI tydom-bridge mises à jour.
-- `.github/instructions/dev.instructions.md` : format v1 (schéma en tête de `dashboard.js`, deux producteurs), scripts hors `tydom-bridge/` (SonarCloud), `node --test .github/scripts/coverage/`, sécurité (artefacts non fiables, 0 secret, permissions minimales), tests de ces scripts = rôle 🟢 QALvin.
+- `.claude/skills/conventions-qa/SKILL.md` : résumé dzVents enrichi, `--json`, spec et fixtures `report.*.txt`, Summary inchangé avec `tools/` hors périmètre ; bloc « Tableau de bord de couverture (ADR 012) » (format `component-summary.json` v1, paliers, âge, « indisponible », scripts sous `.github/scripts/coverage/` jamais sous `tydom-bridge/`, commande `node --test .github/scripts/coverage/`, premier `workflow_run` après fusion) ; sorties CI tydom-bridge mises à jour.
+- `.claude/skills/conventions-dev/SKILL.md` : format v1 (schéma en tête de `dashboard.js`, deux producteurs), scripts hors `tydom-bridge/` (SonarCloud), `node --test .github/scripts/coverage/`, sécurité (artefacts non fiables, 0 secret, permissions minimales), tests de ces scripts = rôle 🟢 QALvin.
 
 Cohérence avec la CI établie à partir des faits validés (rapports Phase 1 et 2) ; les workflows n'ont pas été modifiés.
 

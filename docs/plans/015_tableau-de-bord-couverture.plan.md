@@ -130,7 +130,7 @@ Pour `tydom-bridge`, mêmes colonnes calculées sur les lignes (`coverage-summar
 #### T3.2 - Mettre à jour les consignes
 - **Statut :** ✅ Complété
 - **Agent :** 🟣 DOCly
-- **Fichier(s) :** `.github/instructions/qa.instructions.md`, `.github/instructions/dev.instructions.md`
+- **Fichier(s) :** `.claude/skills/conventions-qa/SKILL.md`, `.claude/skills/conventions-dev/SKILL.md`
 - **Implémenter :** format `component-summary.json` v1, scripts hors `tydom-bridge/`, commande `node --test`.
 - **Acceptation :** consignes cohérentes avec la CI.
 

@@ -19,7 +19,7 @@ user-invocable: false
 - Changelog du harnais : `.github/CHANGELOG.md` (pas de `CHANGELOG.md` racine)
 
 ### Procédures partagées (plugin `vzw-agents`)
-Fournies par le plugin (ne pas copier). Guide des plans : `.claude/PLANS.md` (doublon `.github/PLANS.md` : garder aligné).
+Fournies par le plugin (ne pas copier). Guide des plans : `.claude/PLANS.md`.
 
 ## Conventions
 

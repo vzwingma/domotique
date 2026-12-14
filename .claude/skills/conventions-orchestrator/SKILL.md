@@ -10,7 +10,7 @@ user-invocable: false
 
 - `README.md`, `docs/ARCHITECTURE.md`, ADR existants (`docs/adr/`), index `docs/plans/README.md`
 - `.claude/REGLES_PROJET.md` (règles dzVents, non-régression, SonarCloud) — source unique des règles métier
-- dzVents : `docs/RETROCONCEPTION_dzVents.md`, `.github/tasks/todo/PLAN_ACTIONS_dzVents.md`, `domoticz/scripts/dzVents/global_data.lua`
+- dzVents : `docs/RETROCONCEPTION_dzVents.md`, `docs/plans/archive/PLAN_ACTIONS_dzVents.md`, `domoticz/scripts/dzVents/global_data.lua`
 - Bridge : `docs/RETROCONCEPTION_tydom-bridge.md`
 
 ## Règles d'orchestration propres au projet

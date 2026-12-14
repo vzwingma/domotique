@@ -32,7 +32,7 @@ Les gates suivent `le skill `gate-protocol` du plugin vzw-agents`; ne jamais pas
 ## Sources de verite
 
 - Lire docs/RETROCONCEPTION_dzVents.md avant toute evolution de comportement.
-- Lire .github/tasks/todo/PLAN_ACTIONS_dzVents.md avant toute proposition de refactoring/roadmap.
+- Lire docs/plans/archive/PLAN_ACTIONS_dzVents.md avant toute proposition de refactoring/roadmap.
 - Lire domoticz/scripts/dzVents/global_data.lua avant toute modification dzVents.
 - TYDOM_DEVICES dans global_data.lua est l'unique source de verite des IDs Tydom.
 - Config_check.lua est la liste de prerequis Domoticz (devices, groupes, scenes, variables).

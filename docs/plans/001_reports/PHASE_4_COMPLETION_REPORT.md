@@ -41,7 +41,7 @@
 **Statut :** ✅ DONE
 
 **Fichiers modifiés :**
-- `.github/tasks/todo/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 4 documentée ; procédure de remplacement matériel ; règle "pas d'ID en dur"
+- `docs/plans/archive/INSTRUCTIONS_TRAVAUX_dzVents.md` — Phase 4 documentée ; procédure de remplacement matériel ; règle "pas d'ID en dur"
 
 **Critères d'acceptation validés :**
 - ✅ Procédure de remplacement équipement Tydom tracée

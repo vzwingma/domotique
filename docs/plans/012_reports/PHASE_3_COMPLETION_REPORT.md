@@ -17,8 +17,8 @@
 **Fichiers modifiés (mises à jour ciblées) :**
 - `README.md` : sous-section « Tests et couverture » dans *CI/CD › Passerelle TYDOM* (commande, résultats locaux, CI, SonarCloud, absence de seuil, limites, lien ADR 009).
 - `tydom-bridge/README.md` : section « Couverture » après « Tests » (commande, périmètre `app.js`, trois fichiers produits, résumé/artefact CI, import SonarCloud, exclusion de `jest.config.js`, absence de seuil, lien ADR 009).
-- `.github/instructions/dev.instructions.md` : commande `test:coverage`, emplacement des résultats, périmètre, absence de seuil, interdiction d'annoncer une couverture dzVents/globale.
-- `.github/instructions/qa.instructions.md` : mêmes éléments ; le « ≥ 80 % » devient un repère indicatif (aucun seuil bloquant).
+- `.claude/skills/conventions-dev/SKILL.md` : commande `test:coverage`, emplacement des résultats, périmètre, absence de seuil, interdiction d'annoncer une couverture dzVents/globale.
+- `.claude/skills/conventions-qa/SKILL.md` : mêmes éléments ; le « ≥ 80 % » devient un repère indicatif (aucun seuil bloquant).
 
 **Résultats (preuves) :**
 - Commande documentée = script réel `test:coverage` de `tydom-bridge/package.json` ✅.

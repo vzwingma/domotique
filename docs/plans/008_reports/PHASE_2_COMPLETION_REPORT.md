@@ -24,7 +24,7 @@
    Résultat : aucune référence opérationnelle dans les instructions actives, profils, skills et prompts. Les mentions restantes sont historiques, font partie du plan/rapport 008 ou détectent l'ancien chemin lors de l'initialisation d'un projet.
 4. **Instructions actives** — vérification des cinq rôles et des profils d'agents.
    Résultat : les instructions `orchestrator`, `architect`, `dev`, `qa` et `doc` existent et sont référencées par les profils correspondants.
-5. **Invariants dzVents** — recherche et lecture de `.github/copilot-instructions.md` et des instructions QA/dev.
+5. **Invariants dzVents** — recherche et lecture de `.claude/REGLES_PROJET.md` et des instructions QA/dev.
    Résultat : DEV-1, DEV-2, DEV-4, DEV-5, les identifiants Tydom centralisés, le réalignement via `verifyGroupeFromItem`, les seuils health check et les règles de timers sont présents.
 6. **Hygiène du diff** — `git diff --check`.
    Résultat : code de sortie 0 pour les changements non indexés. Le contrôle indexé relevé par QALvin signalait des espaces de fin de ligne dans un rapport du plan 007, hors de ce plan; aucune erreur n'a été observée sur les changements non indexés de cette migration.

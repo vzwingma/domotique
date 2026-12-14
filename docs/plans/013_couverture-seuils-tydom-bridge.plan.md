@@ -105,7 +105,7 @@ La revue automatique avant le Gate #2 porte sur le diff des tests.
 
 #### T3.1 - Mettre à jour la documentation
 - **Agent :** 🟣 DOCly
-- **Fichier(s) :** `README.md`, `tydom-bridge/README.md`, `.github/instructions/dev.instructions.md`, `.github/instructions/qa.instructions.md`
+- **Fichier(s) :** `README.md`, `tydom-bridge/README.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/skills/conventions-qa/SKILL.md`
 - **Implémenter :** seuils bloquants, référence Jest, Sonar informatif, cliquet et dérogation ; périmètre `app.js` uniquement.
 - **Acceptation :** liens vérifiés, aucune couverture dzVents annoncée.
 

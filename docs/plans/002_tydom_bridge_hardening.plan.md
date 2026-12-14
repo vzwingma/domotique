@@ -17,9 +17,9 @@ Formaliser, dans un format de plan standard, les travaux de durcissement de `tyd
 
 ## 2) Sources de référence (obligatoires)
 
-- `.github/tasks/todo/PLAN_ACTIONS_tydom-bridge.md`
-- `.github/tasks/todo/QUALIFICATION_tydom-client_0.15.md`
-- `.github/instructions/doc.instructions.md`
+- `docs/plans/archive/PLAN_ACTIONS_tydom-bridge.md`
+- `docs/plans/archive/QUALIFICATION_tydom-client_0.15.md`
+- `.claude/skills/conventions-doc/SKILL.md`
 
 ---
 
@@ -128,28 +128,28 @@ Formaliser, dans un format de plan standard, les travaux de durcissement de `tyd
 
 - **T4.1** — Définir la matrice de qualification  
   **Agent :** 🟢 QALvin  
-  **Fichiers ciblés :** `.github/tasks/todo/QUALIFICATION_tydom-client_0.15.md`  
+  **Fichiers ciblés :** `docs/plans/archive/QUALIFICATION_tydom-client_0.15.md`  
   **Critères d’acceptation :**
   - scénarios local/distant explicités ;
   - critères Go/No-Go définis.
 
 - **T4.2** — Exécuter qualification comparative 0.13.4 vs 0.15.1  
   **Agent :** 🟢 QALvin  
-  **Fichiers ciblés :** `.github/tasks/todo/QUALIFICATION_tydom-client_0.15.md`  
+  **Fichiers ciblés :** `docs/plans/archive/QUALIFICATION_tydom-client_0.15.md`  
   **Critères d’acceptation :**
   - comportements comparés sur scénarios identiques ;
   - écarts objectivés (état backend, erreurs réseau).
 
 - **T4.3** — Statuer et clôturer backlog migration  
   **Agent :** 🟠 ARCos  
-  **Fichiers ciblés :** `.github/tasks/todo/QUALIFICATION_tydom-client_0.15.md`, `tydom-bridge/package.json`  
+  **Fichiers ciblés :** `docs/plans/archive/QUALIFICATION_tydom-client_0.15.md`, `tydom-bridge/package.json`  
   **Critères d’acceptation :**
   - décision explicite et non ambiguë ;
   - backlog courant mis à jour avec décision finale.
 
 - **T4.4** — Consolider la décision dans la documentation  
   **Agent :** 🟣 DOCly  
-  **Fichiers ciblés :** `tydom-bridge/README.md`, `.github/tasks/todo/QUALIFICATION_tydom-client_0.15.md`  
+  **Fichiers ciblés :** `tydom-bridge/README.md`, `docs/plans/archive/QUALIFICATION_tydom-client_0.15.md`  
   **Critères d’acceptation :**
   - mention No-Go visible ;
   - baseline maintenue clairement documentée.

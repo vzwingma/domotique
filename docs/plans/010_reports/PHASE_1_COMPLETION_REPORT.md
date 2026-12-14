@@ -106,7 +106,7 @@
 - `docs/ARCHITECTURE.md` § 5.4 : tableau « Source embarquée » (Linky : fork `vzwingma/DomoticzLinky` épinglé `f3df258…` / `v2.6.1` ; deCONZ : `95b8f8b…` / `1.0.35`) ; schéma de chaîne (sources épinglées par SHA) ; puce « Provenance non épinglée » remplacée par « Provenance épinglée » (lien [ADR 007](../../adr/007-plugins-domoticz-provenance-epinglee.md), traçabilité Step Summary, `if-no-files-found: error`, mention historique « avant l'ADR 007 ») ; nouvelle puce « Mise à jour des plugins » (Renovate, **sans automerge**, lien vers la procédure).
 - `_docker/build_domoticz/README.md` : tableau « Provenance des plugins » (dépôt, `ref`, tag) ; paragraphe **Reproductibilité** ; nouvelle sous-section « Montée de version d'un plugin » (tag publié → PR Renovate ou modification manuelle `ref: <sha> # <tag>` avec `git rev-list -n1 <tag>` → revue → merge ; **retour arrière** = revert / re-pin) ; avertissement « non reproductible » supprimé.
 - `README.md` (racine) : ligne composant Linky — fork épinglé sur le tag `v2.6.1`, mises à jour par PR Renovate revue manuellement, lien ADR 007.
-- Autres docs vérifiées (hors `docs/plans/`, `docs/adr/`) : `deCONZ/README.md`, `domoticz/README.md`, `.github/copilot-instructions.md`, `docs/RETROCONCEPTION_tydom-bridge.md` ne décrivent pas l'état de provenance → aucune modification.
+- Autres docs vérifiées (hors `docs/plans/`, `docs/adr/`) : `deCONZ/README.md`, `domoticz/README.md`, `.claude/REGLES_PROJET.md`, `docs/RETROCONCEPTION_tydom-bridge.md` ne décrivent pas l'état de provenance → aucune modification.
 
 **Hors périmètre (reporté) :** fork `DomoticzLinky/docs/RETROCONCEPTION.md` § 1 (avertissement « Upstream non épinglé ») et § 15 → **T4.1** ; le fork n'a pas été touché.
 

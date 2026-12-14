@@ -177,7 +177,7 @@ Ordre nominal : socle et CI (🔵 DEVon) → Gate #2 → tests (🟢 QALvin) →
 
 #### T3.2 - Mettre à jour les consignes ✅
 - **Agent :** 🟣 DOCly
-- **Fichier(s) :** `.github/instructions/qa.instructions.md`, `.github/instructions/dev.instructions.md`, `.github/copilot-instructions.md`
+- **Fichier(s) :** `.claude/skills/conventions-qa/SKILL.md`, `.claude/skills/conventions-dev/SKILL.md`, `.claude/REGLES_PROJET.md`
 - **Implémenter :** remplacer « pas de suite unitaire Lua » ; interdiction des tests sous `scripts/dzVents/` ; commande busted dans « Validation attendue ».
 - **Acceptation :** consignes cohérentes avec la CI.
 
