@@ -7,7 +7,7 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 
 ## Plans planifiés / en cours
 
-_Aucun plan en cours sur `master` (le plan 018 est en préparation dans sa propre PR)._
+- [018 — Topologie Zigbee : graphe maillé](./018_topologie-zigbee-maillage.plan.md) — **EN COURS** (Phase 0 ; suite du scénario B du plan 017)
 
 ## Plans suspendus
 

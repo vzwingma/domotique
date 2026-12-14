@@ -1,0 +1,96 @@
+name: Build deCONZ (plugin REST Topology) ARM64
+
+# Plan 018 : le plugin REST deCONZ est compilé depuis NOTRE fork (vzwingma/deCONZ-rest-plugin, branche deploy =
+# release amont 2.33.2 + endpoint /topology), puis embarqué dans une image dérivée de deconzcommunity/deconz.
+# Aucun binaire de tiers : la source est épinglée par SHA (même principe que l'ADR 007).
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - '_docker/build_deconz/**'
+      - '.github/workflows/build-deconz.yml'
+  pull_request:
+    branches: [ master ]
+    paths:
+      - '_docker/build_deconz/**'
+      - '.github/workflows/build-deconz.yml'
+  workflow_dispatch:
+
+env:
+  # Release deCONZ visée : image de base ET base du plugin (commit upstream « Bump version to v2.33.2 »)
+  DECONZ_VERSION: '2.33.2'
+  PLUGIN_REPO: vzwingma/deCONZ-rest-plugin
+  # Commit du plugin à compiler (branche deploy du fork). Tête de `deploy` du fork (fusion de la PR #1) ; à mettre à jour après chaque fusion.
+  PLUGIN_SHA: 3c2da3cb6bda56504812f2e8da6ad9b7efc43cb3
+  DOCKER_IMAGE: vzwingmadomatic/deconz
+
+jobs:
+  build-plugin:
+    name: Build plugin REST deCONZ (arm64)
+    # Le Pi est en aarch64 : build natif, sans QEMU
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+      - name: Checkout plugin source (SHA épinglé)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.PLUGIN_REPO }}
+          ref: ${{ env.PLUGIN_SHA }}
+          path: plugin-src
+      - name: Build libde_rest_plugin.so
+        run: |
+          plugin-src/scripts/build-plugin.sh "$RUNNER_TEMP/plugin-out"
+          file "$RUNNER_TEMP/plugin-out/libde_rest_plugin.so" | tee /dev/stderr | grep -q "ARM aarch64"
+      - name: Trace de provenance
+        run: |
+          {
+            echo "### Plugin REST deCONZ"
+            echo "- source : \`${PLUGIN_REPO}@${PLUGIN_SHA}\`"
+            echo "- deCONZ ciblé : \`${DECONZ_VERSION}\`"
+            echo "- SHA-256 : \`$(sha256sum "$RUNNER_TEMP/plugin-out/libde_rest_plugin.so" | cut -d' ' -f1)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: deconz-rest-plugin-topology
+          path: ${{ runner.temp }}/plugin-out/libde_rest_plugin.so
+          if-no-files-found: error
+          retention-days: ${{ github.ref == 'refs/heads/master' && 90 || 14 }}
+
+  build-image:
+    name: Build et vérification image deCONZ (arm64)
+    runs-on: ubuntu-24.04-arm
+    needs: build-plugin
+    environment: PROD
+    permissions:
+      contents: read
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKERHUB_TOKEN }}
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+      - name: Download plugin
+        uses: actions/download-artifact@v8
+        with:
+          name: deconz-rest-plugin-topology
+          path: _docker/build_deconz
+      - name: Build image
+        run: |
+          docker build --build-arg DECONZ_VERSION="$DECONZ_VERSION" \
+            --tag "$DOCKER_IMAGE:$DECONZ_VERSION-topology" _docker/build_deconz
+      - name: Vérifier le plugin dans l'image
+        run: |
+          expected=$(sha256sum _docker/build_deconz/libde_rest_plugin.so | cut -d' ' -f1)
+          actual=$(docker run --rm --entrypoint sha256sum "$DOCKER_IMAGE:$DECONZ_VERSION-topology" \
+                   /usr/share/deCONZ/plugins/libde_rest_plugin.so | cut -d' ' -f1)
+          echo "attendu=$expected" ; echo "image  =$actual"
+          [ "$expected" = "$actual" ]
+      - name: Publish image (master seulement)
+        if: github.ref == 'refs/heads/master'
+        run: |
+          echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+          docker push "$DOCKER_IMAGE:$DECONZ_VERSION-topology"
