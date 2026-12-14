@@ -149,7 +149,6 @@ python3 deCONZ/tools/zigbee_map.py --sensors sensors.json --lights lights.json -
 # En ligne (GET seulement)
 DECONZ_HOST=http://<ip> DECONZ_KEY=<clé> python3 deCONZ/tools/zigbee_map.py --sortie zigbee-map
 ```
-Tests : `python3 -I deCONZ/tools/tests/test_zigbee_map.py`.
 
 ### Exposition dans Domoticz (page Custom, `Zigbee_map.lua`)
 
