@@ -9,7 +9,7 @@ user-invocable: false
 ## Contexte à vérifier avant délégation
 
 - `README.md`, `docs/ARCHITECTURE.md`, ADR existants (`docs/adr/`), index `docs/plans/README.md`
-- `.github/copilot-instructions.md` (règles dzVents, non-régression, SonarCloud) — source unique des règles métier
+- `.claude/REGLES_PROJET.md` (règles dzVents, non-régression, SonarCloud) — source unique des règles métier
 - dzVents : `docs/RETROCONCEPTION_dzVents.md`, `.github/tasks/todo/PLAN_ACTIONS_dzVents.md`, `domoticz/scripts/dzVents/global_data.lua`
 - Bridge : `docs/RETROCONCEPTION_tydom-bridge.md`
 

@@ -20,7 +20,7 @@ cd tydom-bridge && npm test        # tests Jest du bridge
 ```
 
 Pas de build ni de lint local (build = CI `.github/workflows/build-*.yml`). Règles de non-régression
-(DEV-1 à DEV-5), logs, syntaxe `timer` : `.github/copilot-instructions.md`.
+(DEV-1 à DEV-5), logs, syntaxe `timer` : `.claude/REGLES_PROJET.md`.
 
 ## Structure et nommage
 

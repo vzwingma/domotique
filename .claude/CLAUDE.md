@@ -112,7 +112,7 @@ Sources de vérité : `domoticz/scripts/dzVents/global_data.lua` (`TYDOM_DEVICES
 
 ## Conventions transverses
 
-Règles métier dzVents, logs, non-régression, SonarCloud : **`.github/copilot-instructions.md`** (importé par
+Règles métier dzVents, logs, non-régression, SonarCloud : **`.claude/REGLES_PROJET.md`** (importé par
 le `CLAUDE.md` racine) — source unique, ne pas dupliquer ici.
 - Commits / branches : branche de travail dédiée par session, pas de convention de commit imposée ; PR uniquement sur demande.
 - Revue : SonarCloud avant PR si `tydom-bridge/` touché (voir `CLAUDE.md` racine).
