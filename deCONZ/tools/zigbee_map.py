@@ -364,7 +364,7 @@ def meilleur_lien(noeuds, aretes):
 
 
 COULEUR_ETAT = {"ok": "#66bb6a", "warn": "#ffb74d", "bad": "#ef5350", "inconnu": "#9e9e9e"}
-LARGEUR_NOEUD, HAUTEUR_NOEUD, COLONNES = 270, 44, 3
+LARGEUR_NOEUD, HAUTEUR_NOEUD, COLONNES = 270, 44, 4
 
 
 def disposer(noeuds):
@@ -381,7 +381,8 @@ def disposer(noeuds):
     for n in noeuds.values():
         if n["piece"] is not None:
             par_piece.setdefault(n["piece"], []).append(n["id"])
-    ordre = sorted(par_piece, key=lambda p: (p == SANS_PIECE, p))
+    # plus grosses pièces d'abord : elles occupent la première rangée, les petites comblent dessous
+    ordre = sorted(par_piece, key=lambda p: (p == SANS_PIECE, -len(par_piece[p]), p))
     hauteurs = [y0] * COLONNES
     for nom in ordre:
         # observés d'abord (routeurs avant capteurs), non observés en bas : moins de liens qui traversent la pièce
@@ -427,7 +428,7 @@ def vers_svg(noeuds, aretes, horodatage):
     positions, cadres, (largeur, hauteur) = disposer(noeuds)
     indices = {nid: i for i, nid in enumerate(sorted(positions))}
     out = [f'<svg class="zmaillage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largeur:.0f} {hauteur:.0f}" '
-           f'width="100%" style="display:block;max-width:1100px;max-height:85vh;margin:0 auto" '
+           f'width="100%" style="display:block;max-width:1300px;max-height:85vh;margin:0 auto" '
            f'role="img" aria-label="Maillage Zigbee"><style>{css_surbrillance(indices, aretes)}</style>']
     for nom, x, y, l, h in cadres:
         out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{l:.0f}" height="{h:.0f}" rx="10" fill="none" '
