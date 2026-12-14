@@ -160,3 +160,14 @@ les écrit dans `/tmp`, lance `zigbee_map.py --format fragment` et produit
 Domoticz, aucune modification Apache). Prérequis : variables `deconz_host` et `deconz_apikey` (déjà créées pour
 `Zigbee_health.lua`), script `Zigbee_map.lua` et `global_data.lua` importés dans l'éditeur dzVents. Le fichier vit dans
 le conteneur : il est régénéré au prochain déclenchement après une recréation (lancer `Zigbee Map Refresh` à la main).
+
+### Vue technique : maillage (`/topology`, plan 018)
+
+Avec l'image `vzwingmadomatic/deconz:2.33.2-topology` (plugin REST compilé par la CI depuis `vzwingma/deCONZ-rest-plugin`),
+`GET /api/<clé>/topology` renvoie les liens de voisinage (`source`, `target`, `lqi`, `relation`, `depth`). Si
+`zigbee_map.py` reçoit `--topologie <fichier>`, il produit en plus la vue technique : SVG statique (sans script), pièces en
+cadres pointillés, trait épais = lien parent → enfant, trait fin = voisinage, épaisseur selon le LQI, **orange avec le LQI
+affiché sous le seuil de 100**, appareils absents du maillage (par exemple lumières coupées au mur) en pointillé.
+`Zigbee_map.lua` demande `/topology` en plus (facultatif : sans l'endpoint, seule la vue par pièce est générée) et écrit
+`ZigbeeMapTechnique.html` (menu **Custom**). Aucune adresse IEEE dans les sorties.
+Les LQI sont mesurés par sens : une arête garde le meilleur des deux sens (`lqi_ab`/`lqi_ba`).

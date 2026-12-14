@@ -31,6 +31,8 @@ SEUIL_LUMIERE_COUPEE = 24 * 60
 PERIODIQUES = {"ZHATemperature", "ZHAHumidity", "ZHAPressure"}
 IGNORES = {"Daylight", "CLIPDaylightOffset", "Configuration tool"}
 SANS_PIECE = "Non classé"
+SEUIL_LQI_FAIBLE = 100          # un lien dont le meilleur sens est sous ce seuil est « faible » (warning)
+OUI_DRESDEN = "00:21:2e"       # préfixe IEEE des ConBee/RaspBee : identifie le coordinateur
 
 # Ordre de gravité (le pire état d'un appareil physique l'emporte)
 GRAVITE = {"ok": 0, "inconnu": 1, "warn": 2, "bad": 3}
@@ -65,6 +67,11 @@ def appeler(ressource):
     port = os.environ.get("DECONZ_PORT", "9102")
     with urllib.request.urlopen(f"{hote.rstrip('/')}:{port}/api/{cle}/{ressource}", timeout=15) as rep:
         return json.load(rep)
+
+
+def eui_de(uniqueid):
+    """Adresse IEEE d'un uniqueid deCONZ (« 00:17:88:01:09:ad:6a:62-0b » -> « 00:17:88:01:09:ad:6a:62 »)."""
+    return uniqueid.split("-")[0].lower()
 
 
 def lire_json(chemin):
@@ -133,7 +140,9 @@ def construire(sensors, lights, inventaire, murales, maintenant):
             piece = (connu or {}).get("room") or SANS_PIECE
             etat, anomalies, batterie, minutes = evaluer(entry, est_lumiere, uid in murales, maintenant)
             a = appareils.setdefault(label, {"label": label, "piece": piece, "etat": "ok", "anomalies": [],
-                                             "batterie": None, "vu": None, "role": "capteur"})
+                                             "batterie": None, "vu": None, "role": "capteur",
+                                             "euis": set()})
+            a["euis"].add(eui_de(uid))
             if est_lumiere:
                 a["role"] = "routeur"
             elif batterie is None and a["role"] == "capteur" and entry.get("type", "").startswith("ZHAOpen"):
@@ -275,6 +284,205 @@ def vers_html(pieces, horodatage, fragment=False):
     )
 
 
+
+# ---------------------------------------------------------------- topologie (GET /topology)
+def liens_depuis(json_topologie):
+    """Liste de liens {source, target, lqi, relation} valides, adresses en minuscules."""
+    liens = []
+    for l in (json_topologie or {}).get("links", []):
+        try:
+            liens.append({"source": l["source"].lower(), "target": l["target"].lower(),
+                          "lqi": int(l["lqi"]), "relation": l.get("relation", "sibling")})
+        except (KeyError, ValueError, TypeError, AttributeError):
+            continue
+    return liens
+
+
+def construire_graphe(pieces, liens):
+    """Noeuds et arêtes du maillage, sans adresse IEEE.
+
+    Noeud = appareil physique (libellé Domoticz) ; le coordinateur est reconnu par le préfixe IEEE dresden.
+    Une arête = une paire de noeuds ; lqi = meilleur sens connu (lqi_ab / lqi_ba gardent les deux sens),
+    parent -> enfant pour les liens `child`, `faible` si le meilleur sens est sous SEUIL_LQI_FAIBLE.
+    """
+    noeuds, par_eui = {}, {}
+    for p in pieces:
+        for a in p["appareils"]:
+            noeuds[a["label"]] = {"id": a["label"], "label": a["label"], "piece": p["nom"], "etat": a["etat"],
+                                  "role": a["role"], "texte": etiquette(a), "observe": False}
+            for e in a["euis"]:
+                par_eui[e] = a["label"]
+    coordinateur = None
+    inconnus = 0
+
+    def noeud_de(eui):
+        nonlocal coordinateur, inconnus
+        if eui in par_eui:
+            return par_eui[eui]
+        if eui.startswith(OUI_DRESDEN) and coordinateur is None:
+            coordinateur = "ConBee III"
+            noeuds[coordinateur] = {"id": coordinateur, "label": "ConBee III", "piece": None, "etat": "ok",
+                                    "role": "coordinateur", "texte": "coordinateur", "observe": True}
+            par_eui[eui] = coordinateur
+            return coordinateur
+        inconnus += 1
+        nom = f"Appareil inconnu {inconnus}"
+        noeuds[nom] = {"id": nom, "label": nom, "piece": SANS_PIECE, "etat": "inconnu", "role": "capteur",
+                       "texte": "hors inventaire", "observe": True}
+        par_eui[eui] = nom
+        return nom
+
+    paires = {}
+    for l in liens:
+        a, b = noeud_de(l["source"]), noeud_de(l["target"])
+        if a == b:
+            continue
+        noeuds[a]["observe"] = noeuds[b]["observe"] = True
+        cle = tuple(sorted((a, b)))
+        p = paires.setdefault(cle, {"a": cle[0], "b": cle[1], "lqi_ab": None, "lqi_ba": None, "parent": None})
+        sens = "lqi_ab" if a == cle[0] else "lqi_ba"
+        p[sens] = max(p[sens] or 0, l["lqi"])
+        if l["relation"] == "child":
+            p["parent"] = a
+    aretes = []
+    for p in paires.values():
+        connus = [v for v in (p["lqi_ab"], p["lqi_ba"]) if v is not None]
+        p["lqi"] = max(connus)
+        p["faible"] = p["lqi"] < SEUIL_LQI_FAIBLE
+        aretes.append(p)
+    aretes.sort(key=lambda x: (x["a"], x["b"]))
+    return noeuds, aretes
+
+
+def meilleur_lien(noeuds, aretes):
+    """{noeud: meilleur LQI} sur les noeuds observés (base du warning « noeud mal connecté »)."""
+    meilleur = {}
+    for ar in aretes:
+        for n in (ar["a"], ar["b"]):
+            meilleur[n] = max(meilleur.get(n, 0), ar["lqi"])
+    return meilleur
+
+
+COULEUR_ETAT = {"ok": "#66bb6a", "warn": "#ffb74d", "bad": "#ef5350", "inconnu": "#9e9e9e"}
+LARGEUR_NOEUD, HAUTEUR_NOEUD, COLONNES = 270, 44, 3
+
+
+def disposer(noeuds):
+    """Positions {noeud: (cx, cy)}, cadres de pièces [(nom, x, y, l, h)], dimensions (L, H)."""
+    marge, ecart, haut_titre = 16, 16, 30
+    larg_piece = LARGEUR_NOEUD + 2 * 12
+    largeur = COLONNES * larg_piece + (COLONNES + 1) * ecart
+    positions, cadres = {}, []
+    y0 = marge
+    if "ConBee III" in noeuds:
+        positions["ConBee III"] = (largeur / 2, y0 + HAUTEUR_NOEUD / 2)
+        y0 += HAUTEUR_NOEUD + 2 * ecart
+    par_piece = {}
+    for n in noeuds.values():
+        if n["piece"] is not None:
+            par_piece.setdefault(n["piece"], []).append(n["id"])
+    ordre = sorted(par_piece, key=lambda p: (p == SANS_PIECE, p))
+    hauteurs = [y0] * COLONNES
+    for nom in ordre:
+        # observés d'abord (routeurs avant capteurs), non observés en bas : moins de liens qui traversent la pièce
+        ids = sorted(par_piece[nom], key=lambda i: (not noeuds[i]["observe"], noeuds[i]["role"] != "routeur", i))
+        col = min(range(COLONNES), key=lambda c: hauteurs[c])
+        x = ecart + col * (larg_piece + ecart)
+        y = hauteurs[col]
+        h = haut_titre + len(ids) * (HAUTEUR_NOEUD + 8) + 8
+        for i, nid in enumerate(ids):
+            positions[nid] = (x + larg_piece / 2, y + haut_titre + i * (HAUTEUR_NOEUD + 8) + HAUTEUR_NOEUD / 2)
+        cadres.append((nom, x, y, larg_piece, h))
+        hauteurs[col] = y + h + ecart
+    return positions, cadres, (largeur, max(hauteurs) + marge)
+
+
+def vers_svg(noeuds, aretes, horodatage):
+    """SVG statique (sans script) : pièces en pointillé, liens épais = LQI élevé, orange = lien faible."""
+    e = html.escape
+    positions, cadres, (largeur, hauteur) = disposer(noeuds)
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largeur:.0f} {hauteur:.0f}" '
+           f'width="100%" role="img" aria-label="Maillage Zigbee">']
+    for nom, x, y, l, h in cadres:
+        out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{l:.0f}" height="{h:.0f}" rx="10" fill="none" '
+                   f'stroke="#757575" stroke-width="1.5" stroke-dasharray="6 5"/>'
+                   f'<text x="{x + 12:.0f}" y="{y + 20:.0f}" fill="#e0e0e0" font-size="14" font-weight="bold">{e(nom)}</text>')
+    for i, ar in enumerate(aretes):
+        (x1, y1), (x2, y2) = positions[ar["a"]], positions[ar["b"]]
+        couleur = "#ffb74d" if ar["faible"] else "#64b5f6"
+        # hiérarchie visuelle : parent -> enfant (arbre) en trait épais ; voisins (maillage) en trait fin,
+        # l'épaisseur suit le LQI dans chaque catégorie
+        if ar["parent"]:
+            epaisseur, opacite = 3 + ar["lqi"] / 255 * 2, 0.9
+        else:
+            epaisseur, opacite = 0.8 + ar["lqi"] / 255 * 1.7, 0.45
+        if ar["faible"]:
+            opacite = 1
+        titre = f'{ar["a"]} / {ar["b"]} : LQI {ar["lqi_ab"] if ar["lqi_ab"] is not None else "?"} / ' \
+                f'{ar["lqi_ba"] if ar["lqi_ba"] is not None else "?"}' + (" (parent → enfant)" if ar["parent"] else "")
+        # courbe décalée (alternée) pour éviter que les liens se superposent
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        dx, dy = x2 - x1, y2 - y1
+        decal = 0.14 * (1 if i % 2 else -1)
+        cx, cy = mx - dy * decal, my + dx * decal
+        out.append(f'<path d="M{x1:.0f},{y1:.0f} Q{cx:.0f},{cy:.0f} {x2:.0f},{y2:.0f}" fill="none" stroke="{couleur}" '
+                   f'stroke-width="{epaisseur:.1f}" stroke-opacity="{opacite}" stroke-linecap="round">'
+                   f'<title>{e(titre)}</title></path>')
+        if ar["faible"]:
+            lx, ly = (x1 + 2 * cx + x2) / 4, (y1 + 2 * cy + y2) / 4
+            out.append(f'<text x="{lx:.0f}" y="{ly - 5:.0f}" fill="#ffb74d" font-size="12" text-anchor="middle" '
+                       f'font-weight="bold" stroke="#121212" stroke-width="3" paint-order="stroke">LQI {ar["lqi"]}</text>')
+    for nid, n in noeuds.items():
+        if nid not in positions:
+            continue
+        cx, cy = positions[nid]
+        x, y = cx - LARGEUR_NOEUD / 2, cy - HAUTEUR_NOEUD / 2
+        couleur = "#90caf9" if n["role"] == "coordinateur" else COULEUR_ETAT[n["etat"]]
+        trait = ' stroke-dasharray="3 3"' if not n["observe"] else ""
+        fond = "#0d47a1" if n["role"] == "coordinateur" else "#262626"
+        rx = 18 if n["role"] == "capteur" else 6
+        sous = n["texte"] if n["observe"] or n["role"] == "coordinateur" else "non observé dans le maillage"
+        out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{LARGEUR_NOEUD}" height="{HAUTEUR_NOEUD}" rx="{rx}" '
+                   f'fill="{fond}" stroke="{couleur}" stroke-width="2"{trait}/>'
+                   f'<text x="{x + 12:.0f}" y="{y + 18:.0f}" fill="#fff" font-size="13" font-weight="bold">{e(n["label"])}</text>'
+                   f'<text x="{x + 12:.0f}" y="{y + 35:.0f}" fill="#bdbdbd" font-size="11">{e(sous[:52])}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def vers_html_technique(noeuds, aretes, horodatage, fragment=False):
+    e = html.escape
+    meilleur = meilleur_lien(noeuds, aretes)
+    faibles = [a for a in aretes if a["faible"]]
+    mal_connectes = sorted(n for n, v in meilleur.items() if v < SEUIL_LQI_FAIBLE and n != "ConBee III")
+    items = "".join(f'<li>{e(a["a"])} ↔ {e(a["b"])} : LQI {a["lqi"]}</li>' for a in faibles) or "<li>aucun</li>"
+    resume = (f'<div class="meta">Généré le {e(horodatage)} · {len(noeuds)} appareils · {len(aretes)} liens · '
+              f'{len(faibles)} liens faibles (LQI &lt; {SEUIL_LQI_FAIBLE}) · '
+              f'{len(mal_connectes)} appareil(s) sans bon lien</div>')
+    legende = ('<div class="barre"><span class="leg"><i class="pt" style="background:#64b5f6"></i>lien (épaisseur = LQI)</span>'
+               '<span class="leg"><i class="pt" style="background:#ffb74d"></i>lien faible</span>'
+               '<span class="leg">trait épais = parent → enfant, trait fin = voisins · cadre pointillé = pièce · appareil en pointillé = non observé</span></div>')
+    contenu = ('<div class="zmap"><h1>Maillage Zigbee</h1>' + resume + legende + vers_svg(noeuds, aretes, horodatage)
+               + f'<h2>Liens faibles</h2><ul>{items}</ul></div><style>{CSS}</style>')
+    if fragment:
+        return contenu + "\n"
+    return ('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Maillage Zigbee</title><style>{CSS_PAGE}</style></head><body>{contenu}</body></html>\n")
+
+
+def aretes_mermaid(noeuds, aretes):
+    """Lignes Mermaid des liens (ajoutées au diagramme par pièce)."""
+    ids = {nom: f"M{i}" for i, nom in enumerate(sorted(noeuds))}
+    lignes = []
+    for nom, mid in ids.items():
+        lignes.append(f'  {mid}["{nom.replace(chr(34), chr(39))}"]')
+    for ar in aretes:
+        lien = "-.->" if ar["faible"] else "-->"
+        lignes.append(f'  {ids[ar["a"]]} {lien}|"LQI {ar["lqi"]}"| {ids[ar["b"]]}')
+    return "\n".join(lignes) + "\n"
+
+
 # ---------------------------------------------------------------- main
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -282,6 +490,7 @@ def main(argv=None):
     ap.add_argument("--lights")
     ap.add_argument("--inventaire", default=os.path.join(os.path.dirname(__file__), "..", "..", "domoticz",
                                                          "scripts", "dzVents", "global_data.lua"))
+    ap.add_argument("--topologie", help="export JSON de GET /topology (sinon appel en ligne si --en-ligne)")
     ap.add_argument("--sortie", default="zigbee-map", help="préfixe des fichiers de sortie")
     ap.add_argument("--format", choices=("complet", "fragment"), default="complet",
                     help="fragment : seul <sortie>.html, sans document, pour une page Custom Domoticz")
@@ -297,6 +506,15 @@ def main(argv=None):
             f.write(vers_mermaid(pieces, horodatage))
     with open(args.sortie + ".html", "w", encoding="utf-8") as f:
         f.write(vers_html(pieces, horodatage, fragment=args.format == "fragment"))
+    if args.topologie:
+        noeuds, aretes = construire_graphe(pieces, liens_depuis(lire_json(args.topologie)))
+        fragment = args.format == "fragment"
+        suffixe = "Technique" if fragment else "-technique"
+        with open(args.sortie + suffixe + ".html", "w", encoding="utf-8") as f:
+            f.write(vers_html_technique(noeuds, aretes, horodatage, fragment=fragment))
+        if not fragment:
+            with open(args.sortie + "-liens.mmd", "w", encoding="utf-8") as f:
+                f.write("flowchart LR\n" + aretes_mermaid(noeuds, aretes))
     print(f"{sum(len(p['appareils']) for p in pieces)} appareils, {len(pieces)} pièces -> {args.sortie}.mmd/.html")
 
 

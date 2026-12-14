@@ -88,6 +88,71 @@ class CarteTest(unittest.TestCase):
         self.assertIn('id="zmaj"', f)
         self.assertNotIn('id="zmaj"', zm.vers_html(pieces, "t"))
 
+    def topologie(self):
+        return zm.liens_depuis({"links": [
+            {"source": "00:21:2e:ff:ff:06:4c:fd", "target": "FF", "lqi": 200, "relation": "sibling"},
+            {"source": "ff", "target": "00:21:2E:FF:FF:06:4C:FD", "lqi": 210, "relation": "sibling"},
+            {"source": "ff", "target": "bb", "lqi": 255, "relation": "child"},
+            {"source": "00:21:2e:ff:ff:06:4c:fd", "target": "aa", "lqi": 193, "relation": "child"},
+            {"source": "ff", "target": "inconnu-x", "lqi": 40, "relation": "sibling"},
+            {"source": "casse"},
+        ]})
+
+    def test_liens_invalides_ignores_et_adresses_normalisees(self):
+        self.assertEqual(len(self.topologie()), 5)
+        self.assertEqual(self.topologie()[0]["target"], "ff")
+
+    def test_graphe_noeuds_aretes_et_coordinateur(self):
+        _, pieces = self.carte()
+        noeuds, aretes = zm.construire_graphe(pieces, self.topologie())
+        self.assertEqual(noeuds["ConBee III"]["role"], "coordinateur")
+        self.assertEqual(noeuds["Lumière Bébé"]["role"], "routeur")
+        paire = [a for a in aretes if {a["a"], a["b"]} == {"ConBee III", "Lumière Bébé"}]
+        self.assertEqual(len(paire), 1)                      # deux sens fusionnés en une arête
+        self.assertEqual(paire[0]["lqi"], 210)               # meilleur sens
+        parent = [a for a in aretes if a["parent"]]
+        self.assertEqual({a["parent"] for a in parent}, {"Lumière Bébé", "ConBee III"})
+        self.assertTrue(noeuds["Temp+H - Cuisine"]["observe"])
+        self.assertFalse(noeuds["Porte"]["observe"])         # absent du maillage
+
+    def test_lien_faible_et_inconnu(self):
+        _, pieces = self.carte()
+        noeuds, aretes = zm.construire_graphe(pieces, self.topologie())
+        faibles = [a for a in aretes if a["faible"]]
+        self.assertEqual(len(faibles), 1)
+        self.assertIn("Appareil inconnu 1", noeuds)
+        self.assertEqual(zm.meilleur_lien(noeuds, aretes)["Appareil inconnu 1"], 40)
+
+    def test_svg_et_technique_sans_adresse_ni_script(self):
+        _, pieces = self.carte()
+        noeuds, aretes = zm.construire_graphe(pieces, self.topologie())
+        page = zm.vers_html_technique(noeuds, aretes, "t")
+        frag = zm.vers_html_technique(noeuds, aretes, "t", fragment=True)
+        for sortie in (page, frag):
+            self.assertIn("<svg", sortie)
+            self.assertIn("stroke-dasharray", sortie)          # pièces en pointillé
+            self.assertNotIn("<script", sortie)
+            for interdit in ("00:21", "inconnu-x", "aa-0402"):
+                self.assertNotIn(interdit, sortie)
+        self.assertNotIn("<html", frag)
+        self.assertIn("LQI 40", page)                          # lien faible annoté
+        self.assertIn("-.->", zm.aretes_mermaid(noeuds, aretes))
+
+    def test_main_ecrit_technique(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            for nom, data in (("s.json", self.sensors), ("l.json", self.lights),
+                              ("t.json", {"links": [{"source": "ff", "target": "aa", "lqi": 120, "relation": "child"}]})):
+                with open(os.path.join(d, nom), "w") as f:
+                    json.dump(data, f)
+            base = [ "--sensors", os.path.join(d, "s.json"), "--lights", os.path.join(d, "l.json"),
+                     "--inventaire", INV, "--topologie", os.path.join(d, "t.json")]
+            zm.main(base + ["--sortie", os.path.join(d, "carte")])
+            self.assertTrue(os.path.exists(os.path.join(d, "carte-technique.html")))
+            self.assertTrue(os.path.exists(os.path.join(d, "carte-liens.mmd")))
+            zm.main(base + ["--format", "fragment", "--sortie", os.path.join(d, "ZigbeeMap")])
+            self.assertTrue(os.path.exists(os.path.join(d, "ZigbeeMapTechnique.html")))
+
     def test_mermaid_structure(self):
         _, pieces = self.carte()
         m = zm.vers_mermaid(pieces, "t")

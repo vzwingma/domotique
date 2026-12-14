@@ -24,16 +24,17 @@ describe('Zigbee_map.lua', function()
     local script = loader.load(SCRIPT)
     assert.are.same({ 'at 13:55' }, script.on.timer)
     assert.are.same({ 'Zigbee Map Refresh' }, script.on.customEvents)
-    assert.are.same({ 'zigbee_map_sensors', 'zigbee_map_lights' }, script.on.httpResponses)
+    assert.are.same({ 'zigbee_map_sensors', 'zigbee_map_lights', 'zigbee_map_topology' }, script.on.httpResponses)
   end)
 
   it('timer et bouton : appellent /sensors et /lights, uuid mémorisé', function()
     for _, trigger in ipairs({ fake.timer('at 13:55'), fake.customEvent('Zigbee Map Refresh', 'x') }) do
       local dz = run(trigger, VARS)
       local calls = dz.fake.calls.openURL
-      assert.are.equal(2, #calls)
+      assert.are.equal(3, #calls)
       assert.are.equal('http://deconz.local:9102/api/SECRETKEY/sensors', calls[1].url)
       assert.are.equal('zigbee_map_lights', calls[2].callback)
+      assert.are.equal('http://deconz.local:9102/api/SECRETKEY/topology', calls[3].url)
       assert.is_true(support.isUuidShape(dz.data.corrId))
     end
   end)
@@ -59,6 +60,22 @@ describe('Zigbee_map.lua', function()
     assert.is_truthy(cmd:find('zigbee_map.py', 1, true))
     assert.is_truthy(cmd:find('--format fragment', 1, true))
     assert.is_nil(cmd:find('SECRETKEY', 1, true))
+  end)
+
+  it('topologie : ajoute --topologie à la commande ; 404 ignoré sans erreur', function()
+    local script = loader.load(SCRIPT)
+    local dz = fake.new{ script = script, variables = VARS }
+    script.execute(dz, fake.httpResponse{ callback = 'zigbee_map_topology', statusCode = 404, data = '[]' })
+    assert.are.equal(0, #(dz.fake.calls.executeShellCommand or {}))
+    script.execute(dz, fake.httpResponse{ callback = 'zigbee_map_sensors', statusCode = 200, data = '{}' })
+    script.execute(dz, fake.httpResponse{ callback = 'zigbee_map_lights', statusCode = 200, data = '{}' })
+    local cmd = dz.fake.calls.executeShellCommand[1].command or dz.fake.calls.executeShellCommand[1]
+    assert.is_nil(cmd:find('--topologie', 1, true))
+    script.execute(dz, fake.httpResponse{ callback = 'zigbee_map_topology', statusCode = 200, data = '{"links":[]}' })
+    local cmds = dz.fake.calls.executeShellCommand
+    local dern = cmds[#cmds].command or cmds[#cmds]
+    assert.is_truthy(dern:find('--topologie /tmp/zigbee_map_topology.json', 1, true))
+    assert.is_nil(dern:find('SECRETKEY', 1, true))
   end)
 
   it('erreur HTTP : pas de génération', function()
