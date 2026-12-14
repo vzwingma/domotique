@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/015_tableau-de-bord-couverture.plan.md`
 **Date de création :** 2026-12-01
-**Statut :** ✅ Terminé (réserve : premier déclenchement `workflow_run` sur `master` à constater après fusion de la PR #251)
+**Statut :** ✅ Terminé — réserve levée : déclenchements `workflow_run` sur `master` constatés avec succès
 **Objectif Prioritaire :** MEDIUM
 **ADR associé :** `docs/adr/012-tableau-de-bord-couverture-github-actions.md` — `Acceptée` (Gate #1)
 **Plan précédent :** [014 — Socle de tests des scripts dzVents](./014_socle-tests-dzvents.plan.md)

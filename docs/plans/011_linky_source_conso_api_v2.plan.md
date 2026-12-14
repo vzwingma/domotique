@@ -2,7 +2,7 @@
 
 **Document :** `docs/plans/011_linky_source_conso_api_v2.plan.md`
 **Date de création :** 2026-11-25
-**Statut :** 🟢 Phases 0-3 terminées, Phase 4 (livraison) à démarrer — Gate #2 ✅ GO ; Gate #0 ✅ GO ; Gate #1 ✅ GO (2026-11-27)
+**Statut :** ✅ Complété (2026-12-14) — Phases 0-4 ✅ ; plugin v3.x (Conso API V2) validé en production
 **Objectif Prioritaire :** HIGH (plus aucune donnée Linky depuis le 24/11/2026)
 **ADR associé :** [`docs/adr/008-source-donnees-linky-conso-api-v2.md`](../adr/008-source-donnees-linky-conso-api-v2.md) — `Proposée` → `Acceptée` au Gate #1
 **Issues :** vzwingma/DomoticzLinky#1 · upstream guillaumezin/DomoticzLinky#258 (API V2) et guillaumezin/DomoticzLinky#259 (502/500)
@@ -219,7 +219,7 @@ Constantes d'adresses l. 137-160 · `SENSITIVE_KEYS`/masquage l. 166-183 · `get
 
 ---
 
-### Phase 4 — Livraison et validation en production (🔵 DEVon + 👤 + 🟢 QALvin) — ⏳ Planifié
+### Phase 4 — Livraison et validation en production (🔵 DEVon + 👤 + 🟢 QALvin) — ✅ Terminée (validée en production)
 
 #### T4.1 - Publier v3.0.0
 - **Agent :** 🔵 DEVon

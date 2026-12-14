@@ -2,9 +2,9 @@
 
 **Document :** `docs/plans/018_topologie-zigbee-maillage.plan.md`
 **Date de création :** 2026-12-14
-**Statut :** 📝 PLANIFIÉ (Gate #0 à valider)
+**Statut :** 🚧 EN COURS (Phase 0 : fork fusionné, image `vzwingmadomatic/deconz:2.33.2-topology` publiée ; test sur le Pi à faire par 👤, Gate #0 à valider)
 **Objectif Prioritaire :** LOW (confort : dessin du maillage)
-**ADR associé :** à créer au Gate #0 (`docs/adr/015-...`) : plugin REST deCONZ compilé depuis un fork personnel
+**ADR associé :** `docs/adr/015-plugin-rest-deconz-topologie-fork.md` — `Proposée` (à passer `Acceptée` ou `Rejetée` au Gate #0)
 **Plan précédent :** [017 — Supervision Zigbee et cartographie](./017_supervision-zigbee-cartographie.plan.md) (scénario A livré et validé sur l'instance)
 
 ---
@@ -51,9 +51,9 @@ Constats de la revue : code **en lecture seule** (aucune écriture sur le résea
 ## 🛠️ Phases
 
 ### Phase 0 — Fork, build et test — 📝 À faire
-- **T0.1 ✅ (🔵 DEVon, repo `deCONZ-rest-plugin`)** [PR #1](https://github.com/vzwingma/deCONZ-rest-plugin/pull/1) : Créer la branche `deploy` à partir de `a844cd1` et y reprendre par `git cherry-pick` les commits `089b845`, `dab83fe`, `0187ef4` (auteur conservé), plus les scripts de build adaptés. Une PR par lot, relue par 👤.
-- **T0.2 ✅ code (🔵 DEVon, repo `domotique`)** `.github/workflows/build-deconz.yml` + `_docker/build_deconz/Dockerfile` ; runner `ubuntu-24.04-arm` (Pi en aarch64, confirmé) : CI : un job qui récupère `vzwingma/deCONZ-rest-plugin` à un **SHA épinglé** (même principe que l'[ADR 007](../adr/007-plugins-domoticz-provenance-epinglee.md)), compile `libde_rest_plugin.so` dans le conteneur Debian 12 / Qt 5.15, publie le `.so` en artefact avec son SHA-256 dans le *Step Summary*, puis une image **`vzwingmadomatic/deconz:2.33.2-topology`** (`FROM deconzcommunity/deconz:2.33.2` + le `.so` sur `/usr/share/deCONZ/plugins/libde_rest_plugin.so`). Intégré à la CI existante (`build-domoticz.yml` ou workflow voisin), lancé sur PR sans publication.
-- **T0.3 (🔵 DEVon + 👤)** procédure (compose de test éphémère, depuis retiré du dépôt) : Test sur une autre image : copier `/home/pi/appli/deCONZ` vers un répertoire de test, arrêter `deconz` (un seul ConBee), lancer l'image de test, relever `/topology`, puis relancer `deconz`. Prod intacte. `deCONZ/tools/probe_deconz.py` étendu au GET `/topology` (clé en variable d'environnement).
+- **T0.1 ✅ (fusionnée, `deploy` = `3c2da3c`) (🔵 DEVon, repo `deCONZ-rest-plugin`)** [PR #1](https://github.com/vzwingma/deCONZ-rest-plugin/pull/1) : Créer la branche `deploy` à partir de `a844cd1` et y reprendre par `git cherry-pick` les commits `089b845`, `dab83fe`, `0187ef4` (auteur conservé), plus les scripts de build adaptés. Une PR par lot, relue par 👤.
+- **T0.2 ✅ (PR #269 fusionnée, image publiée) (🔵 DEVon, repo `domotique`)** `.github/workflows/build-deconz.yml` + `_docker/build_deconz/Dockerfile` ; runner `ubuntu-24.04-arm` (Pi en aarch64, confirmé) : CI : un job qui récupère `vzwingma/deCONZ-rest-plugin` à un **SHA épinglé** (même principe que l'[ADR 007](../adr/007-plugins-domoticz-provenance-epinglee.md)), compile `libde_rest_plugin.so` dans le conteneur Debian 12 / Qt 5.15, publie le `.so` en artefact avec son SHA-256 dans le *Step Summary*, puis une image **`vzwingmadomatic/deconz:2.33.2-topology`** (`FROM deconzcommunity/deconz:2.33.2` + le `.so` sur `/usr/share/deCONZ/plugins/libde_rest_plugin.so`). Intégré à la CI existante (`build-domoticz.yml` ou workflow voisin), lancé sur PR sans publication.
+- **T0.3 (🔵 DEVon + 👤)** procédure dans `_docker/envs/pi/deconz-topology-test-compose.yml` : Test sur une autre image : copier `/home/pi/appli/deCONZ` vers un répertoire de test, arrêter `deconz` (un seul ConBee), lancer l'image de test, relever `/topology`, puis relancer `deconz`. Prod intacte. `deCONZ/tools/probe_deconz.py` étendu au GET `/topology` (clé en variable d'environnement).
 **👤 Gate #0 :** go/no-go sur le relevé (nombre de liens, complétude) et ADR 015 (exécuter un plugin compilé depuis un fork personnel).
 
 ### Relevé réel du 2026-12-14 (Gate #0)

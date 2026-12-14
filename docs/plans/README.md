@@ -7,9 +7,7 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 
 ## Plans planifiés / en cours
 
-- [011 — Plugin Linky : source de données Conso API (Enedis V2)](./011_linky_source_conso_api_v2.plan.md) — **PLANIFIÉ**
-- [017 — Supervision de la santé Zigbee et cartographie du réseau](./017_supervision-zigbee-cartographie.plan.md) — **PLANIFIÉ** (Gate #0 à valider)
-- [018 — Topologie Zigbee : graphe maillé](./018_topologie-zigbee-maillage.plan.md) — **PLANIFIÉ** (Gate #0 à valider ; suite du scénario B du plan 017)
+- [018 — Topologie Zigbee : graphe maillé](./018_topologie-zigbee-maillage.plan.md) — **EN COURS** (Phase 0 ; suite du scénario B du plan 017)
 
 ## Plans suspendus
 
@@ -26,8 +24,10 @@ Cet index contient uniquement la liste des plans et leur **statut global**.
 - [008 — Harmonisation des consignes et migration des plans](./008_harmonisation-templates-et-plans.plan.md) — **COMPLÉTÉ**
 - [009 — Rétrodocumentation technique du plugin DomoticzLinky](./009_retrodoc_domoticzlinky.plan.md) — **COMPLÉTÉ**
 - [010 — Plugin Linky : provenance CI épinglée, correctifs, sécurité des logs, supervision](./010_linky_suites.plan.md) — **COMPLÉTÉ**
+- [011 — Plugin Linky : source de données Conso API (Enedis V2)](./011_linky_source_conso_api_v2.plan.md) — **COMPLÉTÉ**
 - [012 — Visibilité des tests et de la couverture](./012_visibilite-tests-couverture.plan.md) — **COMPLÉTÉ**
 - [013 — Couverture et seuils du bridge Tydom](./013_couverture-seuils-tydom-bridge.plan.md) — **COMPLÉTÉ**
 - [014 — Socle de tests des scripts dzVents](./014_socle-tests-dzvents.plan.md) — **COMPLÉTÉ**
 - [015 — Tableau de bord de couverture (GitHub Actions)](./015_tableau-de-bord-couverture.plan.md) — **COMPLÉTÉ**
-- [016 — Synchronisation des scripts dzVents (dépôt ↔ éditeur Domoticz)](./016_synchronisation-scripts-dzvents.plan.md) — **COMPLÉTÉ** (validation sur instance réelle à faire)
+- [016 — Synchronisation des scripts dzVents (dépôt ↔ éditeur Domoticz)](./016_synchronisation-scripts-dzvents.plan.md) — **COMPLÉTÉ**
+- [017 — Supervision de la santé Zigbee et cartographie du réseau](./017_supervision-zigbee-cartographie.plan.md) — **COMPLÉTÉ** (topologie maillée reprise par le plan 018)
