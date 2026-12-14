@@ -22,4 +22,6 @@ curl -s "https://sonarcloud.io/api/qualitygates/project_status?projectKey=tydom_
 curl -s "https://sonarcloud.io/api/issues/search?componentKeys=tydom_bridge&pullRequest=<n>&resolved=false"
 ```
 
+Sessions cloud : un Network secret (hôtes `sonarcloud.io` et `api.sonarcloud.io`, en-tête `Authorization`) authentifie ces appels ; ne jamais afficher ni copier le jeton. L'API v2 (`https://api.sonarcloud.io/...`) n'est joignable que si l'hôte est autorisé dans l'environnement.
+
 Si aucune des deux n'est accessible, le dire : ne jamais annoncer une vérification non exécutée. dzVents, `_docker/` et `.github/scripts/` ne sont pas analysés par SonarCloud.
