@@ -14,8 +14,8 @@ user-invocable: false
 
 ### `docs/` et documentation de composants
 - `docs/ARCHITECTURE.md` (**obligatoire**), `docs/adr/` (ADR sur contenu 🟠 ARCos, skill `adr-writing`)
-- `docs/RETROCONCEPTION_dzVents.md`, `docs/RETROCONCEPTION_tydom-bridge.md`, `docs/scenarios.puml` (diagramme des scènes), `docs/diagrams/`
-- `domoticz/README.md`, `domoticz/tests/README.md`, `tydom-bridge/README.md`, `_docker/build_httpd/README.md`
+- `docs/Orchestration.md`, `docs/Retroconception.md`, `docs/RETROCONCEPTION_dzVents.md`, `docs/RETROCONCEPTION_tydom-bridge.md`, `docs/scenarios.puml` (diagramme des scènes), `docs/diagrams/`
+- `domoticz/README.md`, `domoticz/tests/README.md`, `tydom-bridge/README.md`, `deCONZ/README.md`, `_docker/build_httpd/README.md`
 - Changelog du harnais : `.github/CHANGELOG.md` (pas de `CHANGELOG.md` racine)
 
 ### Procédures partagées (plugin `vzw-agents`)

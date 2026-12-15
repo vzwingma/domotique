@@ -10,7 +10,7 @@ user-invocable: false
 
 - **Lua 5.3** — scripts **dzVents** (`domoticz/scripts/dzVents/*.lua`), runtime Domoticz
 - **Node.js 26** (image `node:26.15.0-bookworm-slim`) — `tydom-bridge/app.js`, tests **Jest 30** + supertest
-- Docker / Docker Compose (Raspberry Pi), Apache httpd 2.4, deCONZ ; CI GitHub Actions
+- Docker Compose : NAS (httpd, domoticz, tydom-bridge) et Raspberry Pi (deCONZ) ; Apache httpd 2.4 ; CI GitHub Actions
 
 ## Commandes de vérification (preuves avant handoff)
 
@@ -24,7 +24,7 @@ Pas de build ni de lint local (build = CI `.github/workflows/build-*.yml`). Règ
 
 ## Structure et nommage
 
-- Scripts dzVents à plat dans `domoticz/scripts/dzVents/` ; préfixes `global_`, `Device_`, `Devices_`, `Groupes_`, `Scene_`, `Freebox_`, `Tydom_`.
+- Scripts dzVents à plat dans `domoticz/scripts/dzVents/` ; préfixes `global_`, `Device_`, `Devices_`, `Groupes_`, `Scene_`, `Freebox_`, `Tydom_`, `Zigbee_`.
 - Ne pas renommer devices/groupes/scènes/variables Domoticz ni les événements existants sans plan de migration.
 
 ## Conventions de code

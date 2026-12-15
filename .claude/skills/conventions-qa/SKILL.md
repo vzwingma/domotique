@@ -10,6 +10,7 @@ user-invocable: false
 
 - **dzVents** : **busted 2.3.0** + **luacov 0.17.0** sous **Lua 5.3**, faux contexte `domoticz` écrit à la main ; specs `domoticz/tests/spec/*_spec.lua`, support `domoticz/tests/support/` (ADR 011).
 - **tydom-bridge** : **Jest 30** + supertest ; `tydom-bridge/tests/*.test.js`.
+- **Tableau de bord de couverture** : `.github/scripts/coverage/*.test.js`, runner `node --test` (ADR 012).
 - **Règle absolue** : aucun fichier de test sous `domoticz/scripts/dzVents/` (Domoticz y charge tous les `*.lua`).
 
 ## Commandes
@@ -20,6 +21,7 @@ cd domoticz/tests && busted spec/<fichier>_spec.lua      # un fichier
 cd tydom-bridge && npm test                              # tests Jest
 cd tydom-bridge && npm run test:coverage                 # Jest + couverture (seuils bloquants)
 cd tydom-bridge && npx jest tests/app.test.js -t "<nom>" # un test par nom
+node --test .github/scripts/coverage/                    # tests du tableau de bord (depuis la racine du dépôt)
 ```
 
 Couverture : Jest = référence bloquante (`coverageThreshold` à cliquet, ADR 010), rapport `tydom-bridge/coverage/` ;

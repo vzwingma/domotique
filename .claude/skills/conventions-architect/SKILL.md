@@ -28,7 +28,7 @@ cohérente avec l'existant. Absent → le signaler et suggérer à 🟣 DOCly de
 
 ## Intégrations externes
 
-- **Tydom (Delta Dore)** via `tydom-bridge` (HTTP :9101) ; **Freebox** (API + commandes shell : zone sensible) ; **deCONZ** (Zigbee, :9102) ; **api.gouv** (jours fériés, ADR 001) ; **Enedis/Linky** (ADR 008).
+- **Tydom (Delta Dore)** via `tydom-bridge` (HTTP :9101) ; **Freebox** (API + commandes shell : zone sensible) ; **deCONZ** (Zigbee, :9102 ; dzVents interroge l'API REST via `ZIGBEE_DEVICES`, clé = uniqueid, plugin REST `/topology`, ADR 014/015) ; **api.gouv** (jours fériés, ADR 001) ; **Enedis/Linky** (ADR 008).
 - Configuration : `_docker/envs/nas/domotique-compose.yml`, `_docker/envs/pi/domotique-compose.yml`, secrets GitHub (`SERVER_NAME`…) ; jamais de secret en clair.
 - Distinguer écriture et réconciliation (Tydom) ; préserver la séquence d'authentification Freebox.
 

@@ -88,6 +88,7 @@ documentation en **français**.
 cd domoticz/tests && busted                        # tests dzVents (Linux/WSL, Lua 5.3 ; couverture : domoticz/tests/README.md)
 cd tydom-bridge && npm test                        # tests Jest du bridge Tydom
 cd tydom-bridge && npm run test:coverage           # Jest + couverture (seuils bloquants, ADR 010)
+node --test .github/scripts/coverage/              # tests du tableau de bord de couverture (ADR 012)
 ```
 
 Pas de lint ni de build local : le build est la CI (`.github/workflows/build-*.yml`, images Docker).
@@ -98,10 +99,11 @@ Démarrage : `docker compose -f _docker/envs/nas/domotique-compose.yml up -d` (N
 ## Architecture
 
 ```
-domoticz/scripts/dzVents/   # scripts événementiels (global_*, Device_*, Groupes_*, Scene_*, Freebox_*, Tydom_*)
+domoticz/scripts/dzVents/   # scripts événementiels (global_*, Device_*, Groupes_*, Scene_*, Freebox_*, Tydom_*, Zigbee_*)
 domoticz/tests/             # busted + luacov, faux contexte domoticz (jamais de test sous scripts/dzVents/)
 tydom-bridge/               # bridge HTTP <-> Tydom (app.js, Jest)
 deCONZ/  _docker/           # passerelle Zigbee ; images, compose, config httpd
+.github/scripts/coverage/   # tableau de bord de couverture (Node, `node --test`, ADR 012)
 docs/                       # ARCHITECTURE.md, adr/, plans/, RETROCONCEPTION_*.md
 ```
 
@@ -122,6 +124,7 @@ le `CLAUDE.md` racine) — source unique, ne pas dupliquer ici.
 
 ## État du projet et points d'attention
 
+- Plan 018 (topologie Zigbee maillée) EN COURS : voir `docs/plans/README.md`.
 - En évolution (priorité : bugs confirmés → état partagé / `scenePhase` → robustesse HTTP → couplage → observabilité → features).
 - Pas de lint, ni `CHANGELOG.md` racine, ni `CONTRIBUTING.md` ; changelog du harnais : `.github/CHANGELOG.md`.
 - Le faux `domoticz` des tests n'est pas le runtime dzVents : un test vert ne remplace pas une validation sur Domoticz.

@@ -59,7 +59,7 @@ Regles de coherence:
 - La restauration au boot est geree par Device_Label_Scene_Phase.lua.
 - Preserver la propagation uuid et la correlaton des logs de bout en bout.
 
-Les plans et rapports sont dans `docs/plans/`; le guide reste `.claude/PLANS.md`. Les modeles generiques de plan, rapport, handoff, ADR et architecture restent dans leurs repertoires `templates/`.
+Les plans et rapports sont dans `docs/plans/`; le guide reste `.claude/PLANS.md`. Modeles : `docs/ARCHITECTURE.template.md` et `docs/adr/ADR-TEMPLATE.md`.
 
 ## Priorites de travail
 
@@ -104,6 +104,7 @@ Jusqu'a stabilisation:
   - globalData.joursFeries non vide (emet JoursFeries Refresh si vide)
   - plugin Linky (devices dont le nom commence par 'Linky') : aucun device = anomalie ; lastUpdate > 36h = plugin inactif ; sinon timedOut (plugin : aucune donnee Enedis > 1,5 j) = anomalie ; messages avec idx uniquement (jamais le nom/ID/PRM)
 - Config_check.lua exige au moins un device dont le nom commence par 'Linky' (prerequis "Linky*")
+- Zigbee_health.lua (13:50 + customEvent `Zigbee Health Refresh`) supervise deCONZ separement : variables utilisateur `deconz_host` et `deconz_apikey`, cle API jamais journalisee
 
 ## Conventions de logs
 
