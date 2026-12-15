@@ -35,3 +35,4 @@ _docker/envs/pi/.env
 
 __pycache__/
 deCONZ/tools/releve/deconz_*
+graphify-out/*
