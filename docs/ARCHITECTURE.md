@@ -344,7 +344,7 @@ API publique officielle du gouvernement français listant les jours fériés en 
 
 ### 5.4 Plugins Python Domoticz (Linky, deCONZ)
 
-Deux plugins Python sont embarqués dans l'image Docker Domoticz du projet (`vzwingmadomatic/domoticz`) : **Linky** (compteur Enedis) et **deCONZ** (Zigbee). Contrairement aux bridges 5.1 et 5.2, ils s'exécutent **dans le processus Domoticz** (framework de plugins Python) et sont **supervisés côté dzVents** pour Linky uniquement (contrôle de présence par `Config_check.lua`, indicateur n° 6 de `Health_check_dzVents.lua` — voir [§ 6](#6-supervision-et-observabilité)) ; aucun script dzVents ne référence le plugin deCONZ.
+Deux plugins Python sont embarqués dans l'image Docker Domoticz du projet (`vzwingmadomatic/domoticz`) : **Linky** (compteur Enedis) et **deCONZ** (Zigbee). Contrairement aux bridges 5.1 et 5.2, ils s'exécutent **dans le processus Domoticz** (framework de plugins Python) et sont **supervisés côté dzVents** pour Linky (contrôle de présence par `Config_check.lua`, indicateur n° 6 de `Health_check_dzVents.lua` — voir [§ 6](#6-supervision-et-observabilité)). Le plugin deCONZ n'est pas référencé par dzVents, mais `Zigbee_health.lua` et `Zigbee_map.lua` interrogent directement l'API REST de la passerelle deCONZ (variables utilisateur `deconz_host` et `deconz_apikey`, voir [§ 2.2](#22-device_--devices_--logique-métier-événementielle)).
 
 | Plugin | Rôle | Source embarquée par la CI | Documentation |
 |---|---|---|---|
