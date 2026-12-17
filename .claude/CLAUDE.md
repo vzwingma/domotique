@@ -99,7 +99,7 @@ Démarrage : `docker compose -f _docker/envs/nas/domotique-compose.yml up -d` (N
 ## Architecture
 
 ```
-domoticz/scripts/dzVents/   # scripts événementiels (global_*, Device_*, Groupes_*, Scene_*, Freebox_*, Tydom_*, Zigbee_*)
+domoticz/scripts/dzVents/   # scripts événementiels (global_*, Config_*, Device(s)_*, Groupes_*, Scene_*, Freebox_*, Tydom_*, Zigbee_*, Health_*, JoursFeries_*)
 domoticz/tests/             # busted + luacov, faux contexte domoticz (jamais de test sous scripts/dzVents/)
 tydom-bridge/               # bridge HTTP <-> Tydom (app.js, Jest)
 deCONZ/  _docker/           # passerelle Zigbee ; images, compose, config httpd

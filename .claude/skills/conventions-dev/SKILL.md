@@ -24,7 +24,7 @@ Pas de build ni de lint local (build = CI `.github/workflows/build-*.yml`). Règ
 
 ## Structure et nommage
 
-- Scripts dzVents à plat dans `domoticz/scripts/dzVents/` ; préfixes `global_`, `Device_`, `Devices_`, `Groupes_`, `Scene_`, `Freebox_`, `Tydom_`, `Zigbee_`.
+- Scripts dzVents à plat dans `domoticz/scripts/dzVents/` ; préfixes `global_`, `Config_`, `Device_`, `Devices_`, `Groupes_`, `Scene_`, `Freebox_`, `Tydom_`, `Zigbee_`, `Health_`, `JoursFeries_`.
 - Ne pas renommer devices/groupes/scènes/variables Domoticz ni les événements existants sans plan de migration.
 
 ## Conventions de code
