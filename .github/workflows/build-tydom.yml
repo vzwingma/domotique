@@ -84,7 +84,7 @@ jobs:
           name: tydom-bridge-coverage
           path: tydom-bridge/coverage
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         with:
           projectBaseDir: tydom-bridge
           args: >
