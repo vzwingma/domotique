@@ -18,7 +18,7 @@ user-invocable: false
 - `domoticz/README.md`, `domoticz/tests/README.md`, `tydom-bridge/README.md`, `deCONZ/README.md`, `_docker/build_httpd/README.md`
 - Changelog du harnais : `.github/CHANGELOG.md` (pas de `CHANGELOG.md` racine)
 
-### Procédures partagées (plugin `vzw-agents`)
+### Procédures partagées (plugin `prisme`)
 Fournies par le plugin (ne pas copier). Guide des plans : `.claude/PLANS.md`.
 
 ## Conventions

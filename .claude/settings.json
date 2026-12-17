@@ -4,13 +4,12 @@
     "vzwingma": {
       "source": {
         "source": "github",
-        "repo": "vzwingma/vzwingma",
-        "ref": "main-ai"
+        "repo": "vzwingma/prisme"
       }
     }
   },
   "enabledPlugins": {
-    "vzw-agents@vzwingma": true
+    "prisme@vzwingma": true
   },
   "permissions": {
     "deny": [

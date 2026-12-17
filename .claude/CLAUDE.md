@@ -33,7 +33,7 @@ Projet **domotique** : architecture multi-agents orchestrée par le **👤 Déve
 | 🟢 **QALvin** | Tests nominal / erreurs / limites | Tests verts, couverture, détection de régression |
 | 🟣 **DOCly** | Documentation | README, `docs/`, ADR à jour |
 
-Détails : agents du plugin `vzw-agents`. Les sous-agents ne s'adressent pas au 👤 : questions +
+Détails : agents du plugin `prisme`. Les sous-agents ne s'adressent pas au 👤 : questions +
 bloc `handoff` rendus à MAINa, qui les pose au gate.
 
 ---
@@ -52,8 +52,8 @@ Pas de parallélisation entre phases séparées par un gate ; possible *au sein*
 
 🚀 **Lancement** : `claude --agent MAINa` (MAINa agent principal, gates interactifs) ou `/maina <besoin>`.
 Travail ciblé : `/arcos`, `/devon`, `/qalvin`, `/docly` `<demande>` · aide : `/maina-help`.
-Harnais installé comme plugin `vzw-agents` : préfixer agents et commandes (`claude --agent vzw-agents:MAINa`,
-`/vzw-agents:maina`, `/vzw-agents:arcos`…).
+Harnais installé comme plugin `prisme` : préfixer agents et commandes (`claude --agent prisme:MAINa`,
+`/prisme:maina`, `/prisme:arcos`…).
 
 ---
 
