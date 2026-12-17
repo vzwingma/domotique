@@ -27,7 +27,7 @@ Toute initiative architecturale ou infrastructure (nouvelle fonctionnalite, migr
 3. Une mise a jour de l'index `docs/plans/README.md`
 
 Ces livrables sont crees dans le meme lot que l'implementation, pas apres coup.
-Les gates suivent `le skill `gate-protocol` du plugin vzw-agents`; ne jamais passer a la phase suivante sans decision explicite `GO`.
+Les gates suivent `le skill `gate-protocol` du plugin prisme`; ne jamais passer a la phase suivante sans decision explicite `GO`.
 
 ## Sources de verite
 

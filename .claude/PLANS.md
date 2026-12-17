@@ -39,7 +39,7 @@ docs/plans/
 
 | Document | Modèle | Procédure |
 |---|---|---|
-| Plan d'Action | modèle `plan.template.md` du skill `plan-creation` (plugin `vzw-agents`) | skill `plan-creation` (⚫ MAINa) |
+| Plan d'Action | modèle `plan.template.md` du skill `plan-creation` (plugin `prisme`) | skill `plan-creation` (⚫ MAINa) |
 | Rapport de phase | modèle `phase-report.template.md` du skill `plan-phase-execution` (plugin) | skill `plan-phase-execution` (agents) |
 | Bloc handoff (fin de réponse agent) | modèle `handoff.template.md` du skill `plan-phase-execution` (plugin) | skill `plan-phase-execution` (agents) |
 | Gate | — | skill `gate-protocol` (⚫ MAINa) |
