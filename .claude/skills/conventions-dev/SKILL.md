@@ -41,3 +41,11 @@ Pas de build ni de lint local (build = CI `.github/workflows/build-*.yml`). Règ
 - Modifier les fichiers de test `domoticz/tests/**` et `tydom-bridge/tests/**` (rôle 🟢 QALvin).
 - Mettre à jour `README.md`, `docs/` ou les instructions d'agents (rôle 🟣 DOCly).
 - Introduire une dépendance ou un pattern structurant sans tâche 🟠 ARCos dans le Plan d'Action.
+
+## Outils d'analyse (optionnels)
+
+> Règles génériques : skills `prisme:graphify-usage` / `prisme:archify-usage` (plugin `prisme` ≥ 0.11.0). Outil absent
+> du poste → `Grep`/`Read` ; installation ou mise à jour **proposée** au 👤, jamais faite seul.
+
+- **Knowledge graph** : skill `prisme:graphify-usage` — avant de toucher `global_data.lua` (`TYDOM_DEVICES`), `global_*`, `Config_check.lua`, `Device_Label_Scene_Phase.lua` : `graphify explain` / `path` ;
+  impacts hors périmètre → `handoff`.

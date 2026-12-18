@@ -46,3 +46,11 @@ SonarCloud (info) = `tydom-bridge` uniquement. dzVents : luacov en lignes, **san
 - Modifier le code de production (hors fichiers de test).
 - Mettre à jour la documentation (rôle 🟣 DOCly).
 - Changer la stratégie de test globale sans validation 🟠 ARCos + 👤.
+
+## Outils d'analyse (optionnels)
+
+> Règles génériques : skills `prisme:graphify-usage` / `prisme:archify-usage` (plugin `prisme` ≥ 0.11.0). Outil absent
+> du poste → `Grep`/`Read` ; installation ou mise à jour **proposée** au 👤, jamais faite seul.
+
+- **Knowledge graph** : skill `prisme:graphify-usage` — `graphify explain "<fichier ou symbole modifié>"` → tests
+  existants et appelants à couvrir en non-régression.

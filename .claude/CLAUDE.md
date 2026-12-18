@@ -122,6 +122,16 @@ le `CLAUDE.md` racine) — source unique, ne pas dupliquer ici.
 
 ---
 
+## 🕸️ Outils d'analyse (Graphify, Archify)
+
+- **Graphify** : graphe dans `graphify-out/` (local, ignoré par git). Question structurelle (impact, appelants, liens
+  doc ↔ code) → graphe d'abord ; skill **`prisme:graphify-usage`**, valeurs projet dans `conventions-<rôle>`.
+  Graphe = carte, pas vérité. Graphe ancien ou fin de plan → mise à jour **proposée** au 👤.
+- **Archify** : non installé ; skill **`prisme:archify-usage`**. Installation proposée au 👤 si une analyse
+  d'architecture aurait servi.
+
+---
+
 ## État du projet et points d'attention
 
 - Plan 018 (topologie Zigbee maillée) EN COURS : voir `docs/plans/README.md`.
