@@ -1,4 +1,4 @@
-FROM node:26.15.1-bookworm-slim@sha256:f0998f07e1c8e9b5a537a36d4ca451c4a396716763543034a03d417f437af702
+FROM node:26.15.1-bookworm-slim@sha256:7aca44a7e957ff8170d0ea1fcfdc4c5828cd31927abd829007d4e5b668ad207e
 LABEL vzwingma.domatic.tydom.image.authors="vincent.zwingmann@github.com"
 
 ENV NODE_ENV=production
