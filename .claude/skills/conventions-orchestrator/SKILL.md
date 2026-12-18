@@ -50,3 +50,14 @@ Attendu : docs synchronisées sans réécriture inutile, liens cohérents, ADR s
 - Décider une architecture majeure sans ARCos ni validation 👤.
 - Clôturer une initiative sans validation 👤 des livrables.
 - Inventer des conventions absentes du code ou de la documentation.
+
+## Outils d'analyse (optionnels)
+
+> Règles génériques : skills `prisme:graphify-usage` / `prisme:archify-usage` (plugin `prisme` ≥ 0.11.0). Outil absent
+> du poste → `Grep`/`Read` ; installation ou mise à jour **proposée** au 👤, jamais faite seul.
+
+- **Knowledge graph** : skill `prisme:graphify-usage` — au cadrage, `graphify query` / `explain` sur les composants visés,
+  extrait joint à la délégation ARCos ; avant Gate #2, `explain` sur les fichiers modifiés. Graphe ancien ou fin de
+  plan → proposer `graphify update .` (code) ou `/graphify --update` (docs incluses).
+- **Architecture** : skill `prisme:archify-usage` — Archify **non installé** à date. Proposer son installation au 👤
+  quand une analyse aurait servi (choix d'architecture, refonte, revue de gate) ; langage visé : Lua (dzVents) non pris en charge, JS pour `tydom-bridge/`.
